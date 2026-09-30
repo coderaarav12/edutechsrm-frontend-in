@@ -108,7 +108,6 @@ const sections = [
       "AI infrastructure (Cloudflare Workers AI / external LLM providers) is used for chatbot responses when you choose to use AI features.",
       "Razorpay is used for processing support/donation payments. No sensitive payment details are stored by edutechsrm.",
       "Google Maps is used to embed interactive campus maps and provide navigation directions. Google's privacy policy applies when you open directions in Google Maps.",
-      "Vercel is used for frontend hosting and deployment.",
     ],
   },
   {
