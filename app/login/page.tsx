@@ -28,15 +28,12 @@ function isDemoCredentials(emailVal: string, passVal: string): boolean {
 export default function LoginPage() {
   const router = useRouter()
   const { login, isAuthenticated } = useAuth()
-  const { fetchCaptcha, loginPortal } = useStudentPortal()
+  const { loginPortal } = useStudentPortal()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [portalPassword, setPortalPassword] = useState("")
-  const [portalCaptcha, setPortalCaptcha] = useState("")
-  const [portalCaptchaImage, setPortalCaptchaImage] = useState("")
   const [portalSessionId, setPortalSessionId] = useState("")
   const [portalError, setPortalError] = useState("")
-  const [portalLoading, setPortalLoading] = useState(false)
   const [captchaAnswer, setCaptchaAnswer] = useState("")
   const [captchaImage, setCaptchaImage] = useState<string | null>(null)
   const [cdigest, setCdigest] = useState<string | null>(null)
@@ -54,30 +51,6 @@ export default function LoginPage() {
 
   const derivedNetId = netIdFromEmail(email || "")
   const isDemo = isDemoCredentials(email, password)
-
-  const loadPortalCaptcha = useCallback(async (existingSessionId?: string) => {
-    setPortalLoading(true)
-    setPortalError("")
-    try {
-      const res = await fetchCaptcha(existingSessionId || portalSessionId)
-      if (!res.success) {
-        setPortalError(res.error || "Could not load Student Portal CAPTCHA.")
-        return
-      }
-      if (res.sessionId) setPortalSessionId(res.sessionId)
-      if (res.captchaImage) {
-        setPortalCaptchaImage(res.captchaImage.startsWith("data:") ? res.captchaImage : `data:image/png;base64,${res.captchaImage}`)
-      }
-    } catch {
-      setPortalError("Student Portal scraper is unreachable.")
-    } finally {
-      setPortalLoading(false)
-    }
-  }, [fetchCaptcha, portalSessionId])
-
-  useEffect(() => {
-    void loadPortalCaptcha()
-  }, [])
 
   useEffect(() => {
     try {
@@ -130,39 +103,22 @@ export default function LoginPage() {
 
   const finishLogin = async (token: string, normalizedEmail: string) => {
     const isDemoAuth = isDemoCredentials(email, password)
-    const wantsPortalSync = !isDemoAuth && !skipPortal && Boolean(portalPassword.trim() || portalCaptcha.trim())
+    const wantsPortalSync = !isDemoAuth && !skipPortal && Boolean(portalPassword.trim())
     if (wantsPortalSync) {
       setPortalError("")
       if (!portalPassword.trim()) {
         setPortalError("Enter your Student Portal password, or leave both portal fields empty to skip portal sync.")
         return
       }
-      if (!portalCaptcha.trim()) {
-        setPortalError("Enter the Student Portal CAPTCHA, or leave both portal fields empty to skip portal sync.")
-        return
-      }
-      if (!portalSessionId) {
-        setPortalError("Refresh the Student Portal CAPTCHA and try again.")
-        return
-      }
-
       const cleanNetId = netIdFromEmail(normalizedEmail)
-      const portalResult = await loginPortal(cleanNetId, portalPassword, portalCaptcha, portalSessionId)
+      const portalResult = await loginPortal(cleanNetId, portalPassword, portalSessionId)
       if (!portalResult.success) {
         const message =
-          portalResult.errorCode === "INVALID_CAPTCHA"
-            ? "Student Portal CAPTCHA is incorrect. A new CAPTCHA has been loaded."
-            : portalResult.errorCode === "INVALID_CREDENTIALS"
+          portalResult.errorCode === "LOGIN_FAILED" || portalResult.errorCode === "INVALID_CREDENTIALS"
             ? "Student Portal password is incorrect for this NetID."
             : portalResult.error || "Student Portal login failed."
         setPortalError(message)
-        if (portalResult.captchaImage) {
-          setPortalCaptchaImage(portalResult.captchaImage.startsWith("data:") ? portalResult.captchaImage : `data:image/png;base64,${portalResult.captchaImage}`)
-        } else {
-          void loadPortalCaptcha(portalResult.sessionId || portalSessionId)
-        }
         if (portalResult.sessionId) setPortalSessionId(portalResult.sessionId)
-        setPortalCaptcha("")
         return
       }
     }
@@ -722,50 +678,9 @@ export default function LoginPage() {
                               </div>
                             </div>
 
-                            <div className="flex flex-col gap-1.5">
-                              <div className="flex items-center justify-between">
-                                <label className="login-field-label text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-400">
-                                  Student Portal Captcha
-                                </label>
-                                <button
-                                  type="button"
-                                  onClick={() => loadPortalCaptcha(portalSessionId)}
-                                  disabled={portalLoading}
-                                  className="login-forgot-link inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-emerald-400 transition-colors disabled:opacity-50"
-                                  title="Refresh Student Portal CAPTCHA"
-                                >
-                                  <RefreshCw className={`h-3 w-3 ${portalLoading ? "animate-spin" : ""}`} />
-                                  <span>{portalLoading ? "Refreshing..." : "Refresh"}</span>
-                                </button>
-                              </div>
-                              <div className="flex items-center gap-2.5">
-                                <div
-                                  className="login-captcha-box flex h-[50px] w-[134px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-white px-1.5 cursor-pointer"
-                                  onClick={() => loadPortalCaptcha(portalSessionId)}
-                                  title="Click to refresh CAPTCHA"
-                                >
-                                  {portalCaptchaImage ? (
-                                    <img src={portalCaptchaImage} alt="Student Portal CAPTCHA" className="h-[42px] max-w-[124px] object-contain" />
-                                  ) : (
-                                    <span className="px-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
-                                      {portalLoading ? "Loading..." : "Refresh"}
-                                    </span>
-                                  )}
-                                </div>
-                                <input
-                                  value={portalCaptcha}
-                                  onChange={(e) => setPortalCaptcha(e.target.value)}
-                                  placeholder="Enter captcha"
-                                  autoCapitalize="none"
-                                  autoCorrect="off"
-                                  autoComplete="off"
-                                  spellCheck={false}
-                                  required={!isDemo && !skipPortal}
-                                  className="login-input login-captcha-input flex-1 min-w-0"
-                                  style={{ paddingLeft: 14 }}
-                                />
-                              </div>
-                            </div>
+                            <p className="text-[11px] text-zinc-500 leading-relaxed">
+                              Portal verification is handled automatically during sign-in. No CAPTCHA entry is needed.
+                            </p>
 
                             {portalError && (
                               <div className="login-portal-error flex items-start gap-2.5 rounded-xl border border-amber-500/25 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-300">

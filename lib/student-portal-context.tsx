@@ -99,8 +99,7 @@ interface StudentPortalContextType {
   closePortalLogin: () => void
   openGradesModal: () => void
   closeGradesModal: () => void
-  fetchCaptcha: (sessionId?: string) => Promise<{ success: boolean; sessionId?: string; captchaImage?: string; error?: string; errorCode?: string }>
-  loginPortal: (netId: string, pass: string, captcha: string, sessionId: string) => Promise<{ success: boolean; error?: string; errorCode?: string; requiresCaptcha?: boolean; captchaImage?: string; sessionId?: string }>
+  loginPortal: (netId: string, pass: string, sessionId: string) => Promise<{ success: boolean; error?: string; errorCode?: string; sessionId?: string }>
   syncPortalData: (options?: { forceRefresh?: boolean }) => Promise<boolean>
   disconnectPortal: () => void
 }
@@ -267,31 +266,8 @@ export function StudentPortalProvider({ children }: { children: ReactNode }) {
     setIsGradesModalOpen(false)
   }, [])
 
-  const fetchCaptcha = useCallback(async (sessionId?: string) => {
-    try {
-      const url = new URL("/api/student-portal/captcha", window.location.origin)
-      if (sessionId) url.searchParams.set("sessionId", sessionId)
-      const res = await fetch(url.toString(), { cache: "no-store", credentials: "include" })
-      const data = await readJson(res)
-      if (!res.ok || !data.success) {
-        return { success: false, error: data?.error || "Failed to fetch captcha from portal scraper", errorCode: data?.errorCode }
-      }
-      if (data.sessionId) {
-        writeStoredSessionId(data.sessionId)
-        setStoredSessionId(data.sessionId)
-      }
-      return {
-        success: true,
-        sessionId: data.sessionId,
-        captchaImage: data.captchaImage || data.captchaDataUrl,
-      }
-    } catch (err: any) {
-      return { success: false, error: err?.message || "Network error fetching captcha" }
-    }
-  }, [])
-
   const loginPortal = useCallback(
-    async (netId: string, pass: string, captcha: string, sessionId: string) => {
+    async (netId: string, pass: string, sessionId: string) => {
       setIsSyncing(true)
       try {
         const res = await fetch("/api/student-portal/login", {
@@ -301,7 +277,7 @@ export function StudentPortalProvider({ children }: { children: ReactNode }) {
           body: JSON.stringify({
             netId: netId.trim().toLowerCase(),
             password: pass,
-            captcha: captcha.trim(),
+            captcha: "",
             sessionId,
           }),
         })
@@ -312,8 +288,6 @@ export function StudentPortalProvider({ children }: { children: ReactNode }) {
             success: false,
             error: data?.error || "Student portal authentication failed",
             errorCode: data?.errorCode,
-            requiresCaptcha: data?.requiresCaptcha,
-            captchaImage: data?.captchaImage || data?.captchaDataUrl,
             sessionId: data?.sessionId || sessionId,
           }
         }
@@ -490,7 +464,6 @@ export function StudentPortalProvider({ children }: { children: ReactNode }) {
         closePortalLogin,
         openGradesModal,
         closeGradesModal,
-        fetchCaptcha,
         loginPortal,
         syncPortalData,
         disconnectPortal,
