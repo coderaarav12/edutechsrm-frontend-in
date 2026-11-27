@@ -687,10 +687,6 @@ export default function LoginPage() {
                               </div>
                             </div>
 
-                            <p className="text-[11px] text-zinc-500 leading-relaxed">
-                              Portal verification is handled automatically during sign-in. No CAPTCHA entry is needed.
-                            </p>
-
                             {portalError && (
                               <div className="login-portal-error flex items-start gap-2.5 rounded-xl border border-amber-500/25 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-300">
                                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
