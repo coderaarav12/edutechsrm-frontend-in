@@ -8,7 +8,7 @@ import { PublicFooter } from "@/components/public-footer"
 const updatedAt = "August 16, 2026"
 
 const commitments = [
-  "Your SRM password is never stored by edutechsrm.",
+  "Your SRM passwords are saved in local storage on this device to restore your session automatically, and are cleared when you log out.",
   "Credentials are used only to authenticate with SRM Academia and are forwarded to SRM's servers in real time.",
   "Your password passes through our server briefly for authentication and is not retained in logs, databases, or caches.",
   "Academic data is used to show your dashboard and power app features.",
@@ -20,7 +20,7 @@ const sections = [
   {
     title: "1. Information We Collect",
     body: [
-      "SRM login details (email and password) you enter for authentication. Your credentials are forwarded to SRM Academia's official servers and are not stored, logged, or retained by edutechsrm.",
+      "SRM login details (email and passwords) you enter for authentication. The passwords are stored in local storage on your device so the app can sign in again if SRM invalidates the session. They are not stored in edutechsrm server databases or logs, and app logout clears them.",
       "Session token and auth state required to keep you signed in.",
       "Academic data fetched from SRM Academia, including timetable, attendance, courses, marks, calendar, circulars, assignments, and profile information (name, registration number, program, department, batch, semester).",
       "AI chat messages and voice recordings when you choose to use the AI chatbot feature.",
@@ -60,7 +60,7 @@ const sections = [
     title: "4. Data Sharing",
     body: [
       "We do not sell, rent, or share your personal information with third parties for marketing or any other purpose.",
-      "SRM Academia receives your credentials directly for authentication — this is the core function of the app and is performed with your explicit consent at login.",
+      "Your credentials are sent to SRM's official authentication service through the app's login endpoint when you sign in.",
       "Razorpay processes support/donation payments directly within a WebView. No payment details (card numbers, UPI IDs, bank details) pass through or are stored by edutechsrm servers.",
       "Cloudflare provides hosting, CDN, serverless workers (backend API), and DDoS protection. Cloudflare acts as a service provider and processes data only on our behalf.",
       "AI providers receive academic context (timetable, marks, attendance, courses) when you voluntarily use the AI chatbot feature. Your SRM password is never sent to any AI provider.",
@@ -70,9 +70,9 @@ const sections = [
   {
     title: "5. Storage and Security",
     body: [
-      "Passwords are not stored in local storage, databases, logs, or persistent server storage.",
-      "When you log in, your credentials are forwarded to SRM Academia's official servers for authentication. They pass through our server in memory only and are discarded immediately after the authentication response.",
-      "We do not log, cache, or retain passwords at any point in the authentication flow.",
+      "Your Academia and Student Portal passwords are stored in this device's browser local storage to allow automatic sign-in after SRM invalidates a session. App logout removes the saved passwords.",
+      "Credentials are sent to SRM's official servers for authentication. edutechsrm does not store them in server databases or logs.",
+      "Local browser storage is available to code running on this device and is not encrypted by the website. Keep your device protected and log out on shared devices.",
       "Session tokens may be stored temporarily so you can stay signed in.",
       "Some academic data may be cached in your browser for offline display and faster reloads.",
       "Data in transit uses HTTPS and industry-standard encryption. All API communication is over TLS.",
@@ -234,12 +234,12 @@ export default function PrivacyPage() {
               <span className="font-serif italic font-normal text-emerald-400">Written with complete transparency.</span>
             </h1>
             <p className="privacy-editorial-sub mx-auto mt-5 max-w-2xl text-base leading-relaxed text-zinc-400">
-              Last updated: {updatedAt}. This document details precisely what edutechsrm accesses, why it is required, and how your credentials pass in-memory to SRM Academia without persistent storage.
+              Last updated: {updatedAt}. This document explains what edutechsrm accesses, why it is required, and how credentials are stored on your device until logout.
             </p>
 
             <div className="mt-4 inline-block transform -rotate-1 rounded-xl bg-amber-400/10 border border-amber-400/30 px-4 py-1.5">
               <span className="font-handwriting text-amber-300 text-sm sm:text-base font-medium" style={{ fontFamily: "var(--font-caveat, 'Caveat', cursive)", fontSize: "18px" }}>
-                "Zero passwords stored. Zero analytics selling. Verified student architecture."
+                "Passwords stay on device until logout. Zero analytics selling."
               </span>
             </div>
           </motion.div>
@@ -266,7 +266,7 @@ export default function PrivacyPage() {
 
           <div className="legal-summary-grid mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              [Lock, "SRM Passwords", "Forwarded in-memory, never stored or cached."],
+              [Lock, "SRM Passwords", "Stored in local browser storage until logout; not stored on our servers."],
               [Database, "Session State", "Stored locally on your device for fast re-sync."],
               [Bot, "Contextual AI", "Only receives academic context, never passwords."],
               [MapPin, "Campus GPS", "Optional, processed client-side with zero tracking."],

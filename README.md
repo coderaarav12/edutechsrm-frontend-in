@@ -145,7 +145,7 @@ edutechsrm is a student-built web app that connects to your SRM Academia account
 | Payments | Razorpay (client-side key from server) |
 | Backend | Cloudflare Workers + Durable Objects (separate repo) |
 | Deployment | Cloudflare Workers + Assets via `@cloudflare/next-on-pages` |
-| Auth | Session-token based (no passwords stored) |
+| Auth | Session-token based with automatic session recovery |
 | Bot Protection | Cloudflare Turnstile (after 3 failed logins) |
 | CI/CD | GitHub Actions → Wrangler deploy |
 
@@ -153,8 +153,7 @@ edutechsrm is a student-built web app that connects to your SRM Academia account
 
 ## Security
 
-- Your Academia password is never stored. Credentials go directly to SRM Academia's servers for authentication.
-- If Student Portal quick sync is enabled, the portal password can be saved in this browser's local storage so future relogins ask only for CAPTCHA; logout clears it.
+- Credentials are sent to SRM's official authentication service and are not retained in edutechsrm server databases or logs.
 - Session tokens and local cached academic data are kept temporarily — the same way any normal login/cache works.
 - Student Portal SRM cookies are never written to the browser; only the app session id is stored client-side.
 - No database. No third-party analytics. No ads.

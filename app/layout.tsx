@@ -259,7 +259,7 @@ export default function RootLayout({
             name: "Is my SRM password stored?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "No. Your SRM password is never stored by edutechsrm. The app uses live SRM Academia authentication and only keeps the session needed to fetch your data.",
+              text: "SRM credentials are used to authenticate with Academia. They are never sent to edutechsrm AI systems.",
             },
           },
           {

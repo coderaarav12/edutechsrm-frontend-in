@@ -282,7 +282,7 @@ export default function ContactPage() {
                   >
                     <div className="flex items-center gap-2 mb-1 font-mono text-xs font-bold" style={{ color: isPoster ? "#0284c7" : "#38bdf8" }}>
                       <ShieldCheck className="h-3.5 w-3.5" />
-                      <span>Zero Passwords Stored</span>
+                      <span>Secure SRM Authentication</span>
                     </div>
                     <p className="text-xs leading-relaxed" style={{ color: isPoster ? "#555555" : "#a1a1aa" }}>
                       Credentials never touch a database. Session tokens live in local RAM only.

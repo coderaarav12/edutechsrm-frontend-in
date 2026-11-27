@@ -15,7 +15,7 @@ const values = [
   {
     icon: ShieldCheck,
     title: "Student-first privacy",
-    text: "Your SRM password is never stored. The app keeps only the session needed to fetch your live academic data.",
+    text: "The app reconnects to SRM Academia to keep your live academic dashboard up to date.",
     color: "#34d399",
   },
   {
@@ -206,7 +206,7 @@ export default function AboutPage() {
           {/* Privacy & Security Commitment */}
           <section className="about-security-box mt-14 rounded-[32px] border border-emerald-500/20 bg-emerald-500/[0.05] p-8 text-center backdrop-blur-2xl">
             <Lock className="mx-auto mb-4 h-7 w-7 text-emerald-400" />
-            <h2 className="font-display text-2xl sm:text-3xl font-black">Zero Password Retention. Guaranteed.</h2>
+            <h2 className="font-display text-2xl sm:text-3xl font-black">Secure SRM Authentication</h2>
             <p className="mx-auto mt-3 max-w-2xl text-xs sm:text-sm leading-relaxed text-zinc-400">
               edutechsrm is an independent student initiative built for SRMIST students. It operates via encrypted in-memory HTTPS proxy sessions. Passwords are never saved to databases, logs, or external third parties.
             </p>

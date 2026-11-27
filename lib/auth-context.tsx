@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react"
+import { createContext, useContext, useEffect, useState, useCallback, useRef, type ReactNode } from "react"
 import type {
   SRMUser,
   SRMAttendance,
@@ -15,7 +15,9 @@ import {
   fetchTimetable,
   syncData,
   SessionExpiredClientError,
+  loginToSRM,
 } from "./srm-api"
+import { clearAcademiaCredentials, readAcademiaCredentials } from "./local-credentials"
 
 interface TimetableMetadata {
   section?: string
@@ -349,7 +351,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     state.lastSyncTime,
   ])
 
-  const forceSessionExpiry = (message = "Your session was replaced by a new sign-in. Please sign in again to continue.") => {
+  const autoReauthInProgress = useRef(false)
+
+  const forceSessionExpiry = async (message = "Your session was replaced by a new sign-in. Please sign in again to continue.") => {
+    if (autoReauthInProgress.current) {
+      localStorage.removeItem("srm_token")
+      localStorage.removeItem("srm_section")
+      localStorage.removeItem("srm_batch")
+      clearPersistedSnapshot()
+      setState(createSignedOutState(message, true))
+      return
+    }
+
+    const savedCredentials = readAcademiaCredentials()
+    if (savedCredentials && typeof navigator !== "undefined" && navigator.onLine) {
+      autoReauthInProgress.current = true
+      try {
+        const result = await loginToSRM(savedCredentials.email, savedCredentials.password)
+        if (result.success && result.token) {
+          await login(
+            result.token,
+            localStorage.getItem("srm_section") || undefined,
+            localStorage.getItem("srm_batch") || undefined,
+            true,
+            { silent: true },
+          )
+          return
+        }
+      } catch {
+        // Fall through to the sign-in prompt; saved credentials remain on this device.
+      } finally {
+        autoReauthInProgress.current = false
+      }
+    }
+
     localStorage.removeItem("srm_token")
     localStorage.removeItem("srm_section")
     localStorage.removeItem("srm_batch")
@@ -513,6 +548,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem("srm_token")
     localStorage.removeItem("srm_section")
     localStorage.removeItem("srm_batch")
+    clearAcademiaCredentials()
     clearPersistedSnapshot()
     clearStudentPortalSnapshot()
     setState(createSignedOutState(null, false))

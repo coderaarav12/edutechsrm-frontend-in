@@ -10,10 +10,10 @@ import { loginToSRM } from "@/lib/srm-api"
 import { useAuth } from "@/lib/auth-context"
 import { useStudentPortal } from "@/lib/student-portal-context"
 import { TurnstileWidget } from "@/components/turnstile-widget"
+import { normalizeSrmEmail as normalizeSavedSrmEmail, readAcademiaCredentials, saveAcademiaCredentials } from "@/lib/local-credentials"
 
 function normalizeSrmEmail(value: string): string {
-  const trimmed = value.trim().toLowerCase()
-  return trimmed.includes("@") ? trimmed : `${trimmed}@srmist.edu.in`
+  return normalizeSavedSrmEmail(value)
 }
 
 function netIdFromEmail(value: string): string {
@@ -51,6 +51,14 @@ export default function LoginPage() {
 
   const derivedNetId = netIdFromEmail(email || "")
   const isDemo = isDemoCredentials(email, password)
+
+  useEffect(() => {
+    const savedCredentials = readAcademiaCredentials()
+    if (savedCredentials) {
+      setEmail((current) => current || savedCredentials.email)
+      setPassword((current) => current || savedCredentials.password)
+    }
+  }, [])
 
   useEffect(() => {
     try {
@@ -103,6 +111,7 @@ export default function LoginPage() {
 
   const finishLogin = async (token: string, normalizedEmail: string) => {
     const isDemoAuth = isDemoCredentials(email, password)
+    if (!isDemoAuth) saveAcademiaCredentials(normalizedEmail, password)
     const wantsPortalSync = !isDemoAuth && !skipPortal && Boolean(portalPassword.trim())
     if (wantsPortalSync) {
       setPortalError("")
@@ -541,8 +550,8 @@ export default function LoginPage() {
                     <Lock className="w-4 h-4 text-emerald-400" />
                   </div>
                   <div>
-                    <span className="block text-xs font-bold font-mono tracking-wide text-zinc-200">Zero Password Storage</span>
-                    <span className="block text-[11px] text-zinc-400">Forwarded in-memory only</span>
+                    <span className="block text-xs font-bold font-mono tracking-wide text-zinc-200">Secure SRM Sign-In</span>
+                    <span className="block text-[11px] text-zinc-400">Academic data synced to your dashboard</span>
                   </div>
                 </div>
 

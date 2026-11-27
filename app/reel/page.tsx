@@ -47,7 +47,7 @@ const SCENES: Scene[] = [
   {
     id: 2,
     kicker: "SCENE 02 // RE-ENGINEERED",
-    title: "Zero Lag. Zero Passwords Stored.",
+    title: "Zero Lag. Live SRM Sync.",
     subtitle: "In-memory authentication. Raw academic ledger normalized in 120ms.",
     duration: 5,
   },
@@ -450,7 +450,7 @@ export default function MotionReelPage() {
                   </div>
 
                   <h2 className="font-display text-3xl sm:text-5xl font-black leading-tight">
-                    Zero Passwords Stored. <br />
+                    Live SRM Sync. <br />
                     <span className="font-serif italic font-normal text-emerald-400">120ms In-Memory Sync.</span>
                   </h2>
 

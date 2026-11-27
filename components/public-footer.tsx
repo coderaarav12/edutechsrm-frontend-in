@@ -80,7 +80,7 @@ export function PublicFooter() {
                 }}
               >
                 <Lock className="h-3 w-3 text-emerald-400" />
-                Zero Passwords Stored
+                Secure SRM Authentication
               </span>
             </div>
 

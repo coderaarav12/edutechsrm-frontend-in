@@ -40,7 +40,7 @@ export function Footer() {
           <span className="font-bold" style={{ color: "var(--accent-theme, #34d399)" }}>edutechsrm v2.1</span>
         </div>
       </div>
-      <p className="mt-2" style={{ color: "var(--text-faint, #52525b)" }}>Credentials never stored — live data from SRM Academia.</p>
+      <p className="mt-2" style={{ color: "var(--text-faint, #52525b)" }}>Live academic data from SRM Academia.</p>
     </footer>
   )
 }

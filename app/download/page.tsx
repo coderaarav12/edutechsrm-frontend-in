@@ -538,7 +538,7 @@ export default function DownloadPage() {
             >
               <Shield className="h-3.5 w-3.5 text-emerald-400" />
               <span className="text-xs font-mono">
-                Independent student-built project · Not affiliated with SRMIST · Zero passwords stored
+                Independent student-built project · Not affiliated with SRMIST · Live SRM Academia sync
               </span>
             </div>
           </div>

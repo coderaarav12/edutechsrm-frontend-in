@@ -35,7 +35,7 @@ const sections = [
     title: "4. Credentials and Account Use",
     body: [
       "You may need to provide SRM Academia credentials to access protected dashboard features.",
-      "Your password is never stored by edutechsrm.",
+      "Your Academia and Student Portal passwords are stored in local browser storage on your device for automatic sign-in until you log out. They are not retained in edutechsrm server databases or logs.",
       "Do not share your credentials or allow others to use your session.",
       "Access may be limited or blocked if misuse, abuse, or suspicious activity is detected.",
     ],

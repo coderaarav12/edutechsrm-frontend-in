@@ -1,12 +1,13 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Eye, EyeOff, Loader2, Lock, Mail, X, AlertCircle, ExternalLink, Shield } from "lucide-react"
 import { loginToSRM } from "@/lib/srm-api"
 import { useAuth } from "@/lib/auth-context"
 import { useTheme } from "@/lib/theme-context"
 import { TurnstileWidget } from "@/components/turnstile-widget"
+import { normalizeSrmEmail, readAcademiaCredentials, saveAcademiaCredentials } from "@/lib/local-credentials"
 
 interface LoginModalProps {
   isOpen: boolean
@@ -30,6 +31,15 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
   const [turnstileKey, setTurnstileKey] = useState(0)
   const { login } = useAuth()
 
+  useEffect(() => {
+    if (!isOpen) return
+    const savedCredentials = readAcademiaCredentials()
+    if (savedCredentials) {
+      setEmail((current) => current || savedCredentials.email)
+      setPassword((current) => current || savedCredentials.password)
+    }
+  }, [isOpen])
+
   if (!isOpen) return null
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -41,13 +51,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
       return
     }
 
-    let normalizedEmail = email.trim()
-    if (!normalizedEmail.includes("@")) {
-      normalizedEmail = `${normalizedEmail}@srmist.edu.in`
-    } else if (!normalizedEmail.endsWith("@srmist.edu.in")) {
-      setError("Please use your SRM email address (@srmist.edu.in)")
-      return
-    }
+    const normalizedEmail = normalizeSrmEmail(email)
 
     setIsLoading(true)
     try {
@@ -66,6 +70,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
           const netId = normalizedEmail.split("@")[0].trim().toLowerCase()
           window.localStorage.setItem("edutechsrm_srm_email", normalizedEmail)
           window.localStorage.setItem("edutechsrm_netid", netId)
+          saveAcademiaCredentials(normalizedEmail, password)
         } catch {}
         login(result.token)
         onClose()
@@ -93,8 +98,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
     setIsLoading(true)
     try {
-      let normalizedEmail = email.trim()
-      if (!normalizedEmail.includes("@")) normalizedEmail = `${normalizedEmail}@srmist.edu.in`
+      const normalizedEmail = normalizeSrmEmail(email)
 
       const result = await loginToSRM(normalizedEmail, password, captchaAnswer, cdigest || "")
       if (result.success && result.token) {
@@ -102,6 +106,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
           const netId = normalizedEmail.split("@")[0].trim().toLowerCase()
           window.localStorage.setItem("edutechsrm_srm_email", normalizedEmail)
           window.localStorage.setItem("edutechsrm_netid", netId)
+          saveAcademiaCredentials(normalizedEmail, password)
         } catch {}
         login(result.token)
         onClose()
@@ -491,8 +496,8 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   <Shield size={15} color={isPoster ? "#111111" : "#34d399"} style={{ marginTop: 1, flexShrink: 0 }} />
                   <div>
                     <p style={{ fontSize: 12, fontWeight: 700, color: isPoster ? "#111111" : "#34d399", margin: "0 0 2px" }}>Secure Connection</p>
-                  <p style={{ fontSize: 11.5, color: isPoster ? "#666666" : "rgba(255,255,255,0.35)", margin: 0, lineHeight: 1.5 }}>
-                    Connects directly to SRM Academia. We never store your password.
+                  <p style={{ fontSize: 11.5, color: isPoster ? "#666666" : "rgba(255,255,255,0.45)", margin: 0, lineHeight: 1.5 }}>
+                    Use your SRM Academia account to securely connect your academic dashboard.
                   </p>
                 </div>
               </div>
@@ -622,7 +627,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
           {/* Footer */}
           <div className="lm-footer" style={{ marginTop: 22, paddingTop: 16, borderTop: isPoster ? "1.5px solid #111111" : "1px solid rgba(255,255,255,0.07)", textAlign: "center" }}>
             <p style={{ fontSize: 11, color: isPoster ? "#666666" : "rgba(148,163,184,0.7)", margin: "0 0 10px", lineHeight: 1.6 }}>
-              Your credentials go only to SRM for authentication. edutechsrm never stores your password.
+              Your credentials are used to authenticate with SRM Academia. See our <a href="/privacy" style={{ color: isPoster ? "#111111" : "#34d399", textDecoration: "underline" }}>Privacy Policy</a> for details.
             </p>
             <a href="https://academia.srmist.edu.in/" target="_blank" rel="noopener noreferrer"
               style={{ fontSize: 12, color: isPoster ? "#111111" : "#34d399", display: "inline-flex", alignItems: "center", gap: 4, textDecoration: isPoster ? "underline" : "none", fontWeight: 700 }}>

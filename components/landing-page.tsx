@@ -226,12 +226,12 @@ const GRID_FEATURES = [
   { icon: IdCard, title: "Faculty Finder", desc: "400+ faculty — designation, department, and cabin in one search.", color: "#34d399" },
   { icon: Calculator, title: "Calculator Plus", desc: "Scientific, unit converters, logic gates, and binary operations.", color: "#fbbf24" },
   { icon: Bot, title: "edutechsrm AI", desc: "Instant answers grounded in your timetable, attendance, and syllabus.", color: "#a78bfa" },
-  { icon: Shield, title: "Zero Credentials Stored", desc: "Direct SRM authentication only. Session token, nothing else kept.", color: "#34d399" },
+  { icon: Shield, title: "Session Recovery", desc: "Stay signed in across visits and reconnect automatically when needed.", color: "#34d399" },
 ]
 
 const FAQS = [
   { q: "What is edutechsrm?", a: "A free SRMIST KTR student dashboard — timetable, attendance, internal marks, CGPA, calendar, notes, PYQs, assignments and AI in one fast interface, synced live from SRM Academia." },
-  { q: "Is my SRM password safe?", a: "Yes. Credentials go only to SRM Academia for authentication. edutechsrm never stores your password — only the temporary session needed to fetch data." },
+  { q: "Is my SRM password safe?", a: "Your SRM credentials are used for authentication and are never sent to AI systems. Review the Privacy Policy for details about data handling." },
   { q: "How do I check attendance and bunk limit?", a: "Log in once. Every subject shows its percentage, shortage risk below 75%, and exactly how many classes you can skip or must attend — OD/ML aware." },
   { q: "Does it have PYQs and notes?", a: "Yes. Notes & PYQs are organized by course code so DBMS, DAA or OS material is two taps away." },
   { q: "Is edutechsrm free?", a: "Completely free for SRMIST KTR students. No subscriptions, no hidden premium." },
@@ -2743,7 +2743,7 @@ export function LandingPage({ onEnterApp }: { onEnterApp?: () => void }) {
                 </span>
                 <span className="hidden h-1 w-1 rounded-full bg-zinc-700 sm:inline-block" />
                 <span className="inline-flex items-center gap-1.5">
-                  <Shield className="h-3.5 w-3.5 text-cyan-400/80" /> Credentials never stored
+                  <Shield className="h-3.5 w-3.5 text-cyan-400/80" /> Secure SRM authentication
                 </span>
                 {isAndroidUser && (
                   <>
