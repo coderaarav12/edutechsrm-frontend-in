@@ -30,6 +30,7 @@ import { TimetableSection } from "@/components/timetable-section"
 import { AttendanceSection } from "@/components/attendance-section"
 import { CoursesSection } from "@/components/courses-section"
 import { MarksSection } from "@/components/marks-section"
+import { ExamTimetableSection } from "@/components/exam-timetable-section"
 import { CalendarSection } from "@/components/calendar-section"
 import { GradeXSection } from "@/components/gradex-section"
 import { CalculatorSection } from "@/components/calculator-section"
@@ -65,6 +66,7 @@ const SECTION_MAP: Record<TabType, (props: { onNavigate: (tab: TabType) => void;
   attendance: (props) => <AttendanceSection {...props} />,
   courses:    ()      => <CoursesSection />,
   marks:      ()      => <MarksSection />,
+  exams:      ()      => <ExamTimetableSection />,
   calendar:   (props) => <CalendarSection onNavigate={(tab) => props.onNavigate(tab as TabType)} />,
   gradex:     ()      => <GradeXSection />,
   calculator: ()      => <CalculatorSection />,

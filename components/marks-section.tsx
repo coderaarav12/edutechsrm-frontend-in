@@ -25,9 +25,10 @@ export function MarksSection() {
   const [isLoginOpen, setIsLoginOpen] = useState(false)
   const [expandedCard, setExpandedCard] = useState<string | null>(null)
 
-  const handlePortalResync = async () => {
-    const ok = await syncPortalData({ forceRefresh: true })
-    if (!ok && !isPortalConnected) openPortalLogin()
+  const refreshMarks = async () => {
+    const portalSync = isPortalConnected ? syncPortalData({ forceRefresh: true }) : Promise.resolve(false)
+    await Promise.allSettled([refreshData(), portalSync])
+    if (!isPortalConnected) openPortalLogin()
   }
 
   // Map internal marks from Academia and Student Portal scraper directly into subjects
@@ -299,21 +300,14 @@ export function MarksSection() {
           <AIPromoBadge page="marks" />
           <motion.button
             whileTap={{ scale: 0.95 }}
-            onClick={handlePortalResync}
+            onClick={refreshMarks}
             disabled={isLoading || isSyncing}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/25 transition-all shadow-sm disabled:opacity-50"
+            aria-label="Refresh marks and resync Student Portal"
+            title="Refresh marks and resync Student Portal"
+            className="flex h-8 items-center justify-center gap-1.5 rounded-xl border border-cyan-500/25 bg-cyan-500/10 px-2.5 text-xs font-bold text-cyan-300 transition-all hover:bg-cyan-500/20 disabled:opacity-40 sm:px-3"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}`} />
-            <span className="hidden sm:inline">Resync Portal</span>
-            <span className="sm:hidden">Resync</span>
-          </motion.button>
-          <motion.button
-            whileTap={{ scale: 0.9 }}
-            onClick={refreshData}
-            disabled={isLoading}
-            className="flex items-center justify-center w-8 h-8 rounded-lg text-zinc-500 bg-zinc-900/60 ring-1 ring-white/5 hover:text-zinc-300 transition-all disabled:opacity-40"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading || isSyncing ? "animate-spin" : ""}`} />
+            <span>Resync</span>
           </motion.button>
         </div>
       </motion.div>

@@ -87,12 +87,9 @@ export function AttendanceSection({ onNavigate }: AttendanceSectionProps) {
   }, [attendanceSource, attendance, portalData?.attendance])
 
   const refreshAttendance = async () => {
-    await Promise.allSettled([refreshData(), syncPortalData()])
-  }
-
-  const handlePortalResync = async () => {
-    const ok = await syncPortalData({ forceRefresh: true })
-    if (!ok && !isPortalConnected) openPortalLogin()
+    const portalSync = isPortalConnected ? syncPortalData({ forceRefresh: true }) : Promise.resolve(false)
+    await Promise.allSettled([refreshData(), portalSync])
+    if (attendanceSource === "portal" && !isPortalConnected) openPortalLogin()
   }
 
   const toDate = (value: string) => new Date(`${value}T00:00:00`)
@@ -376,33 +373,20 @@ export function AttendanceSection({ onNavigate }: AttendanceSectionProps) {
         </div>
         <div className="flex items-center gap-2">
           <AIPromoBadge page="attendance" />
-          {attendanceSource === "portal" && (
-            <motion.button
-              whileTap={{ scale: 0.95 }}
-              onClick={handlePortalResync}
-              disabled={isLoading || isSyncing}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all disabled:opacity-50 ${
-                isPoster
-                  ? "bg-white text-[#111111] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] hover:bg-zinc-50"
-                  : "bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/25 shadow-sm"
-              }`}
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}`} />
-              <span className="hidden sm:inline">Resync Portal</span>
-              <span className="sm:hidden">Resync</span>
-            </motion.button>
-          )}
           <motion.button
-            whileTap={{ scale: 0.9 }}
+            whileTap={{ scale: 0.95 }}
             onClick={refreshAttendance}
-            disabled={isLoading}
-            className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all disabled:opacity-40 ${
+            disabled={isLoading || isSyncing}
+            aria-label={attendanceSource === "portal" ? "Resync attendance" : "Refresh attendance"}
+            title={attendanceSource === "portal" ? "Resync attendance" : "Refresh attendance"}
+            className={`flex h-8 items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-bold transition-all disabled:opacity-40 sm:px-3 ${
               isPoster
                 ? "bg-white text-[#111111] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] hover:bg-zinc-50"
-                : "text-zinc-500 bg-zinc-900/60 ring-1 ring-white/5 hover:text-zinc-300"
+                : "text-cyan-300 bg-cyan-500/10 border border-cyan-500/25 hover:bg-cyan-500/20"
             }`}
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading || isSyncing ? "animate-spin" : ""}`} />
+            <span>{attendanceSource === "portal" ? "Resync" : "Refresh"}</span>
           </motion.button>
         </div>
       </div>

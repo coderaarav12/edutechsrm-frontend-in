@@ -37,6 +37,8 @@ edutechsrm is a student-built web app that connects to your SRM Academia account
 
 ### Dashboard
 - A single overview of today's next event, attendance snapshot, assignment alerts, and profile card
+- Highlights the next end-semester exam when it is within seven days and opens the exam schedule when selected
+- One dashboard search switches between campus buildings, faculty, and the AI assistant, with matching suggestions for campus and faculty searches
 - **Dock** — customizable app launcher. Tap the pencil icon on mobile to pick which apps appear; desktop shows all automatically
 - **Assignment alerts** — shows today-due assignments with inline In Progress / Done buttons
 - **Support card** — Razorpay-powered contribution modal with preset amounts or custom donations
@@ -50,6 +52,12 @@ edutechsrm is a student-built web app that connects to your SRM Academia account
 - Current class highlighted with a live indicator
 - Tap any class in grid view to see full details
 - Assignments shown inline for each class
+
+### End-Semester Exam Schedule
+- Shows each subject's exam date and session from the SRM Student Portal
+- Displays room, floor, venue, and seat separately when the portal provides them
+- Keeps subjects with no published date visible as having no scheduled end-semester exam; scheduled exams without seating details are marked as pending allocation
+- Upcoming exams also appear in the dashboard and academic calendar
 
 ### Attendance Tracker
 - Real-time attendance percentage for every subject
@@ -100,10 +108,10 @@ edutechsrm is a student-built web app that connects to your SRM Academia account
 ### Student Portal Sync
 - Main login can also connect SRM Student Portal alongside Academia.
 - Student Portal NetID is derived from the Academia email prefix: `ag0892@srmist.edu.in` becomes `ag0892`.
-- The login route asks only for Student Portal password and CAPTCHA; portal errors are shown separately from Academia errors.
+- CAPTCHA solving is handled automatically by the scraper during Student Portal authentication; users do not enter a CAPTCHA.
 - Browser storage keeps the app `sessionId` plus cached portal data for fast reloads. SRM portal cookies stay in the scraper backend.
-- Normal app sync now reuses the stored portal session and refreshes attendance, semester grades, CGPA, and internal marks without reopening the portal popup.
-- If the scraper returns `SESSION_EXPIRED`, the cached portal session is cleared and the Student Portal login popup appears again.
+- Normal app sync reuses the stored portal session and refreshes attendance, semester grades, CGPA, internal marks, and the exam timetable.
+- If the portal session expires, the app automatically reconnects using the saved Student Portal credentials when available.
 - Internal marks render component-level entries when the scraper can open SRM's "view details" response for a subject.
 
 ### Profile

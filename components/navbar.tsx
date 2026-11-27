@@ -47,6 +47,7 @@ type TabType =
   | "attendance"
   | "courses"
   | "marks"
+  | "exams"
   | "calendar"
   | "gradex"
   | "planner"
@@ -74,6 +75,7 @@ const NAV = [
   { id: "attendance" as const, label: "Attendance", short: "Attend", icon: BarChart3, color: "#34d399" },
   { id: "courses" as const, label: "Courses", short: "Courses", icon: BookOpen, color: "#60a5fa" },
   { id: "marks" as const, label: "Marks", short: "Marks", icon: Award, color: "#f59e0b" },
+  { id: "exams" as const, label: "Exam Schedule", short: "Exams", icon: CalendarDays, color: "#fb7185" },
   { id: "calendar" as const, label: "Calendar", short: "Cal", icon: CalendarDays, color: "#a78bfa" },
   { id: "gradex" as const, label: "GradeX", short: "Grade", icon: TrendingUp, color: "#fb923c" },
   { id: "planner" as const, label: "Planner", short: "Plan", icon: BookMarked, color: "#34d399" },
@@ -103,7 +105,7 @@ const MOBILE_TABS = [
 ] as const
 
 function tabCategory(tab: string): string | null {
-  if (["timetable", "attendance", "marks", "courses", "calendar", "planner", "gradex", "notes"].includes(tab)) return "academics"
+  if (["timetable", "attendance", "marks", "exams", "courses", "calendar", "planner", "gradex", "notes"].includes(tab)) return "academics"
   if (["finder", "calculator", "mess", "map"].includes(tab)) return "tools"
   if (["about", "settings", "updates", "feedback"].includes(tab)) return "account"
   if (tab === "ai") return "ai"
@@ -116,6 +118,7 @@ const SUBTITLES: Record<TabType, string> = {
   attendance: "Track shortage and risk",
   courses: "Subjects and faculty",
   marks: "Internal score view",
+  exams: "End-sem exam dates and sessions",
   calendar: "Day order and holidays",
   gradex: "Prediction tools",
   planner: "All 5 day orders",

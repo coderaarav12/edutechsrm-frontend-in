@@ -249,6 +249,12 @@ export function DashboardSection({ onNavigate }: DashboardSectionProps) {
   }, [])
 
   const todayStr = fmtLocalDateKey(now)
+  const nextExam = (portalData?.examTimetable || [])
+    .filter((exam: any) => exam.scheduled && exam.examDate && exam.examDate >= todayStr)
+    .sort((a: any, b: any) => a.examDate.localeCompare(b.examDate))[0] ?? null
+  const nextExamDays = nextExam?.examDate
+    ? Math.floor((new Date(`${nextExam.examDate}T00:00:00`).getTime() - new Date(`${todayStr}T00:00:00`).getTime()) / 86_400_000)
+    : Infinity
   const nowMinutes = now.getHours() * 60 + now.getMinutes()
   const customClassesByDate = expandCustomClassesByDate(customClasses, dateToDoMap)
 
@@ -729,6 +735,28 @@ export function DashboardSection({ onNavigate }: DashboardSectionProps) {
               </div>
             </div>
 
+            {nextExam && nextExamDays <= 7 && (
+              <button
+                onClick={() => onNavigate("exams")}
+                className="group flex w-full items-center gap-2.5 rounded-2xl border px-4 py-3 text-left transition-all active:scale-[0.98] md:hidden"
+                style={{
+                  background: isPoster ? "#ffffff" : "var(--card-bg, rgba(24,24,27,0.7))",
+                  borderColor: isPoster ? "#111111" : "rgba(244,63,94,0.22)",
+                  boxShadow: isPoster ? "3px 3px 0px #111111" : undefined,
+                  WebkitTapHighlightColor: "transparent",
+                }}
+              >
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" style={{ background: isPoster ? "#fff1f2" : "rgba(251,113,133,0.12)" }}>
+                  <CalendarDays className="h-3.5 w-3.5" style={{ color: isPoster ? "#be123c" : "#fb7185" }} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: isPoster ? "#be123c" : "#fb7185" }}>Next end-sem exam · {new Date(`${nextExam.examDate}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}</p>
+                  <p className="truncate text-sm font-semibold leading-snug" style={{ color: isPoster ? "#111111" : "var(--text-primary, #f4f4f5)" }}>{nextExam.code} · {nextExam.name}</p>
+                </div>
+                <ChevronRight className="-mr-1 h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" style={{ color: isPoster ? "#111111" : "#71717a" }} />
+              </button>
+            )}
+
             <div ref={statsRef} className="flex gap-4 self-center md:self-auto md:justify-end">
             <button
               onClick={() => onNavigate("attendance")}
@@ -820,38 +848,34 @@ export function DashboardSection({ onNavigate }: DashboardSectionProps) {
               </div>
             </div>
           )}
+
+          {nextExam && nextExamDays <= 7 && (
+            <div className="hidden w-full justify-center md:flex">
+              <button
+                onClick={() => onNavigate("exams")}
+                className={`group flex w-full max-w-5xl items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-all duration-200 active:scale-[0.99] ${
+                  isPoster ? "border-2 border-[#111111] bg-white shadow-[3px_3px_0px_#111111]" : "hover:bg-rose-500/[0.08]"
+                }`}
+                style={{
+                  background: isPoster ? "#ffffff" : "var(--card-bg, rgba(24,24,27,0.7))",
+                  borderColor: isPoster ? "#111111" : "rgba(244,63,94,0.22)",
+                  WebkitTapHighlightColor: "transparent",
+                }}
+              >
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={{ background: isPoster ? "#fff1f2" : "rgba(251,113,133,0.12)" }}>
+                  <CalendarDays className="h-4 w-4" style={{ color: isPoster ? "#be123c" : "#fb7185" }} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: isPoster ? "#be123c" : "#fb7185" }}>Next end-sem exam · {new Date(`${nextExam.examDate}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}</p>
+                  <p className="truncate text-sm font-semibold leading-snug" style={{ color: isPoster ? "#111111" : "var(--text-primary, #f4f4f5)" }}>{nextExam.code} · {nextExam.name}</p>
+                </div>
+                <ChevronRight className="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" style={{ color: isPoster ? "#111111" : "#71717a" }} />
+              </button>
+            </div>
+          )}
         </div>
 
-        <div className="-mt-6 space-y-3">
-
-
-          <button
-            onClick={() => onNavigate("map")}
-            className={`w-full group rounded-2xl border overflow-hidden transition-all duration-200 active:scale-[0.98] ${
-              isPoster
-                ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
-                : ""
-            }`}
-            style={{
-              background: isPoster ? "#ffffff" : "var(--card-bg, rgba(24,24,27,0.7))",
-              borderColor: isPoster ? "#111111" : "rgba(56,189,248,0.18)",
-              WebkitTapHighlightColor: "transparent",
-            }}
-          >
-            <div className="flex items-center gap-2.5 px-4 py-3">
-              <div className="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center" style={{
-                background: isPoster ? "#f7f5f0" : "rgba(56,189,248,0.12)",
-                border: isPoster ? "1px solid #111111" : "none",
-              }}>
-                <MapIcon className="w-3.5 h-3.5" style={{ color: isPoster ? "#111111" : "#38bdf8" }} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold leading-snug" style={{ color: isPoster ? "#111111" : "var(--text-primary, #f4f4f5)" }}>Explore Campus</p>
-                <p className="text-[11px] truncate" style={{ color: isPoster ? "#555555" : "var(--text-faint, #52525b)" }}>Blocks, hostels, food & more around SRM</p>
-              </div>
-              <ChevronRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" style={{ color: isPoster ? "#111111" : "var(--text-faint, #52525b)" }} />
-            </div>
-          </button>
+        <div className="-mt-6 md:mx-auto md:w-full md:max-w-5xl">
           <AiQuickInput onNavigate={onNavigate} />
         </div>
 

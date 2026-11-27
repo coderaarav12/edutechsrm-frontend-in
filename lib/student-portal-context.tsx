@@ -1,6 +1,6 @@
 "use client"
 
-import React, { createContext, useContext, useEffect, useState, useCallback, useMemo, type ReactNode } from "react"
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo, useRef, type ReactNode } from "react"
 import { useAuth } from "@/lib/auth-context"
 
 export interface PortalAttendanceRow {
@@ -78,8 +78,25 @@ export interface StudentPortalData {
   marksOutput?: string
   internalMarks: InternalMarkRow[]
   internalMarksOutput?: string
+  examTimetable: ExamTimetableRow[]
+  examTimetableOutput?: string
   unifiedSubjects: UnifiedSubjectRecord[]
   lastUpdated: string
+}
+
+export interface ExamTimetableRow {
+  semester: string
+  code: string
+  name: string
+  monthYear?: string
+  dateSession: string
+  examDate?: string
+  hall: string
+  room?: string
+  floor?: string
+  venue?: string
+  seat: string
+  scheduled: boolean
 }
 
 interface StoredCredentials {
@@ -194,6 +211,7 @@ export function StudentPortalProvider({ children }: { children: ReactNode }) {
   const [isGradesModalOpen, setIsGradesModalOpen] = useState(false)
 
   const [storedSessionId, setStoredSessionId] = useState(() => readStoredSessionId())
+  const autoReauthInProgress = useRef(false)
 
   const isPortalConnected = useMemo(() => {
     return Boolean(
@@ -300,6 +318,8 @@ export function StudentPortalProvider({ children }: { children: ReactNode }) {
           marksOutput: data.marksOutput,
           internalMarks: data.internalMarks || [],
           internalMarksOutput: data.internalMarksOutput,
+          examTimetable: data.examTimetable || [],
+          examTimetableOutput: data.examTimetableOutput,
           unifiedSubjects: data.unifiedSubjects || [],
           lastUpdated: new Date().toISOString(),
         }
@@ -341,10 +361,9 @@ export function StudentPortalProvider({ children }: { children: ReactNode }) {
     []
   )
 
-  const markPortalSessionExpired = useCallback((stale?: Partial<StudentPortalData>) => {
+  const markPortalSessionExpired = useCallback(async (stale?: Partial<StudentPortalData>) => {
     clearStoredSessionId()
     setStoredSessionId("")
-    setIsSessionExpired(true)
     if (stale && portalData) {
       const merged: StudentPortalData = {
         ...portalData,
@@ -355,12 +374,25 @@ export function StudentPortalProvider({ children }: { children: ReactNode }) {
         internalMarks: (stale.internalMarks as InternalMarkRow[]) || portalData.internalMarks,
         internalMarksOutput: stale.internalMarksOutput || portalData.internalMarksOutput,
         unifiedSubjects: (stale.unifiedSubjects as UnifiedSubjectRecord[]) || portalData.unifiedSubjects,
+        examTimetable: (stale.examTimetable as ExamTimetableRow[]) || portalData.examTimetable || [],
+        examTimetableOutput: stale.examTimetableOutput || portalData.examTimetableOutput,
       }
       setPortalData(merged)
       writeCachedPortalData(merged)
     }
+    if (!autoReauthInProgress.current) {
+      const credentials = readStoredCredentials()
+      if (credentials?.netId && credentials.password) {
+        autoReauthInProgress.current = true
+        const result = await loginPortal(credentials.netId, credentials.password, "")
+        autoReauthInProgress.current = false
+        if (result.success) return
+      }
+    }
+
+    setIsSessionExpired(true)
     setIsLoginModalOpen(true)
-  }, [portalData])
+  }, [loginPortal, portalData])
 
   const syncPortalData = useCallback(
     async (options?: { forceRefresh?: boolean }) => {
@@ -402,6 +434,9 @@ export function StudentPortalProvider({ children }: { children: ReactNode }) {
         const intRes = await fetch(`/api/student-portal/internal-marks${query}`, requestInit).catch(() => null)
         const intData = intRes?.ok ? await readJson(intRes) : {}
 
+        const examRes = await fetch(`/api/student-portal/exam-timetable${query}`, requestInit).catch(() => null)
+        const examData = examRes?.ok ? await readJson(examRes) : {}
+
         if (intRes?.status === 401 || intData?.sessionExpired || intData?.errorCode === "SESSION_EXPIRED") {
           markPortalSessionExpired({ ...attData, ...marksData, ...intData })
           return false
@@ -416,6 +451,8 @@ export function StudentPortalProvider({ children }: { children: ReactNode }) {
             internalMarks: intData.internalMarks || cached?.internalMarks || [],
             internalMarksOutput: intData.internalMarksOutput,
             unifiedSubjects: intData.unifiedSubjects || cached?.unifiedSubjects || [],
+            examTimetable: examData.examTimetable || cached?.examTimetable || [],
+            examTimetableOutput: examData.examTimetableOutput || cached?.examTimetableOutput,
             lastUpdated: new Date().toISOString(),
           }
 

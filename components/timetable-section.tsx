@@ -5,13 +5,14 @@ import { motion, AnimatePresence } from "framer-motion"
 import {
   RefreshCw, MapPin, User, BookOpen, LogIn,
   ChevronLeft, ChevronRight, Calendar, List, Grid3X3,
-  GraduationCap, Users, Moon, Coffee, Sunset, X, Hash, Award, Download, Sparkles, Clock3, Trash2,
+  GraduationCap, Users, Moon, Coffee, Sunset, X, Hash, Award, Download, Sparkles, Clock3, Trash2, CalendarDays,
 } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { useTheme, useIsPosterTheme } from "@/lib/theme-context"
 import { LoginModal } from "./login-modal"
 import { expandCustomClassesByDate, getCoveredHoursForClass, useCustomPlanner } from "@/lib/custom-planner"
 import { AIPromoBadge } from "@/components/ai-promo-badge"
+import { useStudentPortal } from "@/lib/student-portal-context"
 
 const TIME_SLOTS = [
   { hour: 1,  time: "08:00 - 08:50", short: "8:00"  },
@@ -637,7 +638,7 @@ function DayClassesList({
   )
 }
 
-type TabType = "dashboard" | "timetable" | "attendance" | "courses" | "marks" | "calendar" | "gradex" | "about" | "planner" | "notes" | "updates"
+type TabType = "dashboard" | "timetable" | "attendance" | "courses" | "marks" | "calendar" | "gradex" | "about" | "planner" | "notes" | "updates" | "exams"
 
 // ─── Main component ──────────────────────────────────────────────────────────
 
@@ -649,6 +650,7 @@ export function TimetableSection({ onNavigate }: { onNavigate?: (tab: TabType) =
   } = useAuth()
   const { theme } = useTheme()
   const isPoster = useIsPosterTheme()
+  const { portalData } = useStudentPortal()
   const { customClasses, assignments, updateAssignment, removeAssignment } = useCustomPlanner()
 
   const [isLoginOpen,      setIsLoginOpen]      = useState(false)
@@ -671,6 +673,7 @@ export function TimetableSection({ onNavigate }: { onNavigate?: (tab: TabType) =
   const navDays = useMemo(() => getDaysFrom(navStartDate, 21), [navStartDate])
 
   const [selectedDayIndex, setSelectedDayIndex] = useState(() => new Date().getDay() + 7)
+  const hasEndsemExamSchedule = (portalData?.examTimetable || []).some((exam) => exam.scheduled && Boolean(exam.examDate))
 
   useEffect(() => {
     const el = dayScrollRef.current
@@ -1218,6 +1221,22 @@ export function TimetableSection({ onNavigate }: { onNavigate?: (tab: TabType) =
             Add class
           </motion.button>
         </div>
+
+        {hasEndsemExamSchedule && (
+          <motion.button
+            whileTap={{ scale: 0.98 }}
+            onClick={() => onNavigate?.("exams")}
+            className={`md:hidden -mt-3 mb-6 flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-xs font-bold uppercase tracking-wider transition-all ${
+              isPoster
+                ? "bg-white text-rose-700 border-2 border-[#111111] shadow-[3px_3px_0px_#111111] hover:bg-rose-50"
+                : "border-rose-400/25 bg-rose-400/[0.08] text-rose-300 hover:bg-rose-400/[0.14]"
+            }`}
+          >
+            <CalendarDays className="h-4 w-4" />
+            Endsem Exam Timetable
+            <ChevronRight className="h-4 w-4" />
+          </motion.button>
+        )}
 
         {/* ── 3-Week Navigation ── */}
         {viewMode === "today" && (

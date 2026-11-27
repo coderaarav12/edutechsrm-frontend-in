@@ -72,6 +72,24 @@ export function CampusMapSection({
   const searchContainerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    if (initialQuery) return
+    try {
+      const pendingQuery = sessionStorage.getItem("edutechsrm_pending_campus_search")
+      const pendingBuildingId = sessionStorage.getItem("edutechsrm_pending_campus_building_id")
+      if (pendingQuery) {
+        sessionStorage.removeItem("edutechsrm_pending_campus_search")
+        setSearchQuery(pendingQuery)
+      }
+      if (pendingBuildingId) {
+        const parsedId = Number(pendingBuildingId)
+        sessionStorage.removeItem("edutechsrm_pending_campus_building_id")
+        if (Number.isFinite(parsedId)) setSelectedId(parsedId)
+      }
+      if (pendingQuery || pendingBuildingId) setIsSearchFocused(true)
+    } catch {}
+  }, [initialQuery])
+
+  useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (searchContainerRef.current && !searchContainerRef.current.contains(e.target as Node)) {
         setIsSearchFocused(false)

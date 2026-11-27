@@ -292,6 +292,17 @@ export function FinderSection({
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
 
+  useEffect(() => {
+    if (initialQuery) return
+    try {
+      const pendingQuery = sessionStorage.getItem("edutechsrm_pending_faculty_search")
+      if (!pendingQuery) return
+      sessionStorage.removeItem("edutechsrm_pending_faculty_search")
+      setSearch(pendingQuery)
+      setShowSuggestions(true)
+    } catch {}
+  }, [initialQuery])
+
   const [isPoster, setIsPoster] = useState(false)
   useEffect(() => {
     const check = () => {

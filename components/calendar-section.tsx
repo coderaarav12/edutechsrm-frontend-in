@@ -8,6 +8,7 @@ import {
   ClipboardCheck, CheckCircle2, Clock3, Plus, Trash2,
 } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
+import { useStudentPortal } from "@/lib/student-portal-context"
 import { useIsPosterTheme } from "@/lib/theme-context"
 import { LoginModal } from "./login-modal"
 import { AIPromoBadge } from "@/components/ai-promo-badge"
@@ -45,6 +46,7 @@ function getClassTypeColor(type: string): string {
 export function CalendarSection({ onNavigate }: { onNavigate: (tab: string) => void }) {
   const isPoster = useIsPosterTheme()
   const { isAuthenticated, calendar, dateToDoMap, timetable, isLoading, refreshData } = useAuth()
+  const { portalData } = useStudentPortal()
   const { customClasses, assignments, updateAssignment, removeAssignment } = useCustomPlanner()
   const [isLoginOpen, setIsLoginOpen] = useState(false)
   const [currentDate, setCurrentDate] = useState(new Date())
@@ -59,6 +61,10 @@ export function CalendarSection({ onNavigate }: { onNavigate: (tab: string) => v
   const todayStr     = `${todayDate.getFullYear()}-${String(todayDate.getMonth()+1).padStart(2,"0")}-${String(todayDate.getDate()).padStart(2,"0")}`
 
   const dateToDayOrder = useMemo(() => dateToDoMap || {}, [dateToDoMap])
+  const examEvents = useMemo(() => (portalData?.examTimetable || [])
+    .filter((exam) => exam.scheduled && exam.examDate)
+    .map((exam) => ({ id: `portal-exam-${exam.code}-${exam.examDate}`, date: exam.examDate!, title: `${exam.code} · ${exam.name}`, type: "exam", portalExam: true })), [portalData?.examTimetable])
+  const allCalendarEvents = useMemo(() => [...((calendar as any[]) || []), ...examEvents], [calendar, examEvents])
 
   const activeAssignments = useMemo(() => (assignments || []).filter((a) => a.status !== "done"), [assignments])
 
@@ -92,13 +98,13 @@ export function CalendarSection({ onNavigate }: { onNavigate: (tab: string) => v
   const getDateStr      = (day: number) => `${currentYear}-${String(currentMonth+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`
   const getEventsForDay = (day: number) => {
     const date = getDateStr(day)
-    return (calendar as any[]).filter((e: any) => e.date === date)
+    return allCalendarEvents.filter((e: any) => e.date === date)
   }
   const isToday         = (day: number) => day === todayDate.getDate() && currentMonth === todayDate.getMonth() && currentYear === todayDate.getFullYear()
   const isWeekend       = (day: number) => { const d = new Date(currentYear, currentMonth, day).getDay(); return d === 0 || d === 6 }
 
   const todayDayOrder = dateToDayOrder[todayStr]
-  const todayEvents   = (calendar as any[]).filter((e: any) => e.date === todayStr)
+  const todayEvents   = allCalendarEvents.filter((e: any) => e.date === todayStr)
   const todayHoliday  = todayEvents.find((e: any) => e.type === "holiday")
 
   const selectedDayStr     = selectedDay ? getDateStr(selectedDay) : null
@@ -162,7 +168,7 @@ export function CalendarSection({ onNavigate }: { onNavigate: (tab: string) => v
             <h1 className={`text-3xl font-bold tracking-tight font-display ${isPoster ? "text-[#111111]" : "text-zinc-100"}`}>Calendar</h1>
             <p className={`text-[11px] mt-1 flex items-center gap-1.5 ${isPoster ? "text-[#555555]" : "text-zinc-500"}`}>
               <span className={`w-1.5 h-1.5 rounded-full ${isPoster ? "bg-[#111111]" : "bg-emerald-400"}`} />
-              {(calendar as any[]).length + customClasses.length} calendar items
+              {allCalendarEvents.length + customClasses.length} calendar items
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -458,7 +464,7 @@ export function CalendarSection({ onNavigate }: { onNavigate: (tab: string) => v
                         const do_ = selectedDayStr ? dateToDayOrder[selectedDayStr] : undefined
                         const expanded = expandedEvents.has(event.id)
                         return (
-                          <button key={event.id} onClick={() => setExpandedEvents(prev => { const n = new Set(prev); expanded ? n.delete(event.id) : n.add(event.id); return n })}
+                          <button key={event.id} onClick={() => event.portalExam ? onNavigate("exams") : setExpandedEvents(prev => { const n = new Set(prev); expanded ? n.delete(event.id) : n.add(event.id); return n })}
                             className="flex items-center gap-3 px-3 py-2 rounded-xl w-full text-left"
                             style={{ background: meta.bg, border: `1px solid ${meta.border}` }}>
                             <div className="w-1 self-stretch rounded-full shrink-0" style={{ background: meta.color }} />
