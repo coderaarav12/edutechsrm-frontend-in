@@ -12,6 +12,12 @@ export interface SRMProfile {
   batch: number
   enrollment_status: string
   photo_id: string
+  faculty_advisor_name?: string
+  faculty_advisor_email?: string
+  faculty_advisor_phone?: string
+  academic_advisor_name?: string
+  academic_advisor_email?: string
+  academic_advisor_phone?: string
 }
 
 export interface SRMAttendanceRecord {
@@ -142,6 +148,12 @@ export interface SRMUser {
   semester: string
   program: string
   specialization: string
+  faculty_advisor_name?: string
+  faculty_advisor_email?: string
+  faculty_advisor_phone?: string
+  academic_advisor_name?: string
+  academic_advisor_email?: string
+  academic_advisor_phone?: string
 }
 
 export interface SRMAttendance {
@@ -403,6 +415,12 @@ function transformUserFromDashboard(data: SRMScraperResponse): SRMUser | null {
     semester: String(data.semester || 1),
     program: data.profile.program,
     specialization: data.profile.specialization,
+    faculty_advisor_name: data.profile.faculty_advisor_name,
+    faculty_advisor_email: data.profile.faculty_advisor_email,
+    faculty_advisor_phone: data.profile.faculty_advisor_phone,
+    academic_advisor_name: data.profile.academic_advisor_name,
+    academic_advisor_email: data.profile.academic_advisor_email,
+    academic_advisor_phone: data.profile.academic_advisor_phone,
   }
 }
 
@@ -527,6 +545,12 @@ export async function fetchUserDetails(token: string): Promise<SRMUser | null | 
         semester:       String(data.semester || 1),
         program:        data.profile.program,
         specialization: data.profile.specialization,
+        faculty_advisor_name: data.profile.faculty_advisor_name,
+        faculty_advisor_email: data.profile.faculty_advisor_email,
+        faculty_advisor_phone: data.profile.faculty_advisor_phone,
+        academic_advisor_name: data.profile.academic_advisor_name,
+        academic_advisor_email: data.profile.academic_advisor_email,
+        academic_advisor_phone: data.profile.academic_advisor_phone,
       }
     }
     // 200 OK but no profile — backend returned partial/empty data
