@@ -723,11 +723,11 @@ export function AboutSection() {
                </span>
              </div>
              <p className={`text-sm font-bold ${isPoster ? "text-[#111111]" : "text-zinc-100"}`}>
-               {(user as any)?.faculty_advisor_name || (user as any)?.["Faculty Advisor"] || (user as any)?.advisor || "Dr. P. Sridevi Ponmalar"}
+               {(user as any)?.faculty_advisor_name || (user as any)?.["Faculty Advisor"] || "Not available"}
              </p>
              <div className="flex flex-wrap gap-2 mt-3">
                <a
-                 href={`mailto:${(user as any)?.faculty_advisor_email || (user as any)?.["Faculty Advisor Email"] || "sridevip@srmist.edu.in"}`}
+                 href={(user as any)?.faculty_advisor_email || (user as any)?.["Faculty Advisor Email"] ? `mailto:${(user as any)?.faculty_advisor_email || (user as any)?.["Faculty Advisor Email"]}` : undefined}
                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
                    isPoster
                      ? "bg-[#f7f5f0] border border-[#111111] text-[#111111] hover:bg-zinc-100"
@@ -735,10 +735,10 @@ export function AboutSection() {
                  }`}
                >
                  <Mail className="w-3 h-3 text-blue-500" />
-                 <span>{(user as any)?.faculty_advisor_email || (user as any)?.["Faculty Advisor Email"] || "sridevip@srmist.edu.in"}</span>
+                 <span>{(user as any)?.faculty_advisor_email || (user as any)?.["Faculty Advisor Email"] || "Not available"}</span>
                </a>
                <a
-                 href={`tel:${(user as any)?.faculty_advisor_phone || (user as any)?.["Faculty Advisor Mobile"] || "9710488283"}`}
+                 href={(user as any)?.faculty_advisor_phone || (user as any)?.["Faculty Advisor Mobile"] ? `tel:${(user as any)?.faculty_advisor_phone || (user as any)?.["Faculty Advisor Mobile"]}` : undefined}
                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
                    isPoster
                      ? "bg-[#f7f5f0] border border-[#111111] text-[#111111] hover:bg-zinc-100"
@@ -746,7 +746,7 @@ export function AboutSection() {
                  }`}
                >
                  <Phone className="w-3 h-3 text-emerald-500" />
-                 <span>{(user as any)?.faculty_advisor_phone || (user as any)?.["Faculty Advisor Mobile"] || "9710488283"}</span>
+                 <span>{(user as any)?.faculty_advisor_phone || (user as any)?.["Faculty Advisor Mobile"] || "Not available"}</span>
                </a>
              </div>
            </div>
@@ -766,11 +766,11 @@ export function AboutSection() {
                </span>
              </div>
              <p className={`text-sm font-bold ${isPoster ? "text-[#111111]" : "text-zinc-100"}`}>
-               {(user as any)?.academic_advisor_name || (user as any)?.["Academic Advisor"] || "Dr. Sudha Rajesh"}
+               {(user as any)?.academic_advisor_name || (user as any)?.["Academic Advisor"] || "Not available"}
              </p>
              <div className="flex flex-wrap gap-2 mt-3">
                <a
-                 href={`mailto:${(user as any)?.academic_advisor_email || (user as any)?.["Academic Advisor Email"] || "sudhar3@srmist.edu.in"}`}
+                 href={(user as any)?.academic_advisor_email || (user as any)?.["Academic Advisor Email"] ? `mailto:${(user as any)?.academic_advisor_email || (user as any)?.["Academic Advisor Email"]}` : undefined}
                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
                    isPoster
                      ? "bg-[#f7f5f0] border border-[#111111] text-[#111111] hover:bg-zinc-100"
@@ -778,10 +778,10 @@ export function AboutSection() {
                  }`}
                >
                  <Mail className="w-3 h-3 text-blue-500" />
-                 <span>{(user as any)?.academic_advisor_email || (user as any)?.["Academic Advisor Email"] || "sudhar3@srmist.edu.in"}</span>
+                 <span>{(user as any)?.academic_advisor_email || (user as any)?.["Academic Advisor Email"] || "Not available"}</span>
                </a>
                <a
-                 href={`tel:${(user as any)?.academic_advisor_phone || (user as any)?.["Academic Advisor Mobile"] || "9445959163"}`}
+                 href={(user as any)?.academic_advisor_phone || (user as any)?.["Academic Advisor Mobile"] ? `tel:${(user as any)?.academic_advisor_phone || (user as any)?.["Academic Advisor Mobile"]}` : undefined}
                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
                    isPoster
                      ? "bg-[#f7f5f0] border border-[#111111] text-[#111111] hover:bg-zinc-100"
@@ -789,7 +789,7 @@ export function AboutSection() {
                  }`}
                >
                  <Phone className="w-3 h-3 text-emerald-500" />
-                 <span>{(user as any)?.academic_advisor_phone || (user as any)?.["Academic Advisor Mobile"] || "9445959163"}</span>
+                 <span>{(user as any)?.academic_advisor_phone || (user as any)?.["Academic Advisor Mobile"] || "Not available"}</span>
                </a>
              </div>
            </div>
