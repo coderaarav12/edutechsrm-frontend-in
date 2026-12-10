@@ -673,7 +673,17 @@ export function TimetableSection({ onNavigate }: { onNavigate?: (tab: TabType) =
   const navDays = useMemo(() => getDaysFrom(navStartDate, 21), [navStartDate])
 
   const [selectedDayIndex, setSelectedDayIndex] = useState(() => new Date().getDay() + 7)
-  const hasEndsemExamSchedule = (portalData?.examTimetable || []).some((exam) => exam.scheduled && Boolean(exam.examDate))
+  const hasUpcomingEndsemExam = useMemo(() => {
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    const twoWeeksLater = new Date(today)
+    twoWeeksLater.setDate(today.getDate() + 14)
+    return (portalData?.examTimetable || []).some((exam) => {
+      if (!exam.scheduled || !exam.examDate) return false
+      const parsed = new Date(`${exam.examDate}T00:00:00`)
+      return !Number.isNaN(parsed.getTime()) && parsed >= today && parsed <= twoWeeksLater
+    })
+  }, [portalData?.examTimetable])
 
   useEffect(() => {
     const el = dayScrollRef.current
@@ -1222,7 +1232,7 @@ export function TimetableSection({ onNavigate }: { onNavigate?: (tab: TabType) =
           </motion.button>
         </div>
 
-        {hasEndsemExamSchedule && (
+        {hasUpcomingEndsemExam ? (
           <motion.button
             whileTap={{ scale: 0.98 }}
             onClick={() => onNavigate?.("exams")}
@@ -1234,6 +1244,20 @@ export function TimetableSection({ onNavigate }: { onNavigate?: (tab: TabType) =
           >
             <CalendarDays className="h-4 w-4" />
             Endsem Exam Timetable
+            <ChevronRight className="h-4 w-4" />
+          </motion.button>
+        ) : (
+          <motion.button
+            whileTap={{ scale: 0.98 }}
+            onClick={() => onNavigate?.("calendar")}
+            className={`md:hidden -mt-3 mb-6 flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-xs font-bold uppercase tracking-wider transition-all ${
+              isPoster
+                ? "bg-white text-[#111111] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] hover:bg-zinc-50"
+                : "border-white/10 bg-zinc-900/70 text-zinc-300 hover:bg-zinc-800/80"
+            }`}
+          >
+            <CalendarDays className="h-4 w-4" />
+            Academic Calendar
             <ChevronRight className="h-4 w-4" />
           </motion.button>
         )}
