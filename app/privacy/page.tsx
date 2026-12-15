@@ -5,11 +5,11 @@ import { Bot, CheckCircle2, Database, Eye, Lock, Mail, MapPin, Shield, Sparkles 
 import { Header } from "@/components/Header"
 import { PublicFooter } from "@/components/public-footer"
 
-const updatedAt = "August 16, 2026"
+const updatedAt = "December 15, 2026"
 
 const commitments = [
   "Your SRM passwords are saved in local storage on this device to restore your session automatically, and are cleared when you log out.",
-  "Credentials are used only to authenticate with SRM Academia and are forwarded to SRM's servers in real time.",
+  "Credentials are used only to authenticate with SRM Academia or the SRM Student Portal and are forwarded to SRM's servers in real time.",
   "Your password passes through our server briefly for authentication and is not retained in logs, databases, or caches.",
   "Academic data is used to show your dashboard and power app features.",
   "edutechsrm AI receives academic context only when you use AI features, never your password.",
@@ -20,6 +20,8 @@ const sections = [
   {
     title: "1. Information We Collect",
     body: [
+      "EdutechSRM integrates with the SRM Student Portal through an embedded browser. Following successful authentication, the application accesses the student's academic information, including attendance, marks, registered subjects, examination schedules and semester grades.",
+      "The authenticated browser session may be retained locally to enable automatic synchronization. Users may be required to authenticate again when their session expires.",
       "SRM login details (email and passwords) you enter for authentication. The passwords are stored in local storage on your device so the app can sign in again if SRM invalidates the session. They are not stored in edutechsrm server databases or logs, and app logout clears them.",
       "Session token and auth state required to keep you signed in.",
       "Academic data fetched from SRM Academia, including timetable, attendance, courses, marks, calendar, circulars, assignments, and profile information (name, registration number, program, department, batch, semester).",
@@ -35,9 +37,9 @@ const sections = [
   {
     title: "2. How We Use Information",
     body: [
-      "To authenticate your SRM Academia session.",
+      "To sign you in to SRM Academia or the SRM Student Portal.",
       "To fetch, transform, and display your academic data in the app.",
-      "To keep your session active until logout or expiry.",
+      "To automatically refresh your academic data while your Student Portal session is active.",
       "To power AI features — academic context (timetable, attendance, marks, courses, profile) is sent to the AI backend only when you use the AI chatbot.",
       "To send push notifications for low attendance warnings or class reminders (if enabled).",
       "To calculate your distance from campus buildings and provide directions when you use the campus map explorer.",
@@ -103,7 +105,7 @@ const sections = [
   {
     title: "8. Third-Party Services",
     body: [
-      "SRM Academia is used to verify credentials and fetch official academic data.",
+      "SRM Academia and the SRM Student Portal verify your credentials and provide your academic records.",
       "Cloudflare is used for hosting, security, routing, DNS, and serverless workers (backend API).",
       "AI infrastructure (Cloudflare Workers AI / external LLM providers) is used for chatbot responses when you choose to use AI features.",
       "Razorpay is used for processing support/donation payments. No sensitive payment details are stored by edutechsrm.",
@@ -136,7 +138,7 @@ const sections = [
   {
     title: "11. Children's Privacy",
     body: [
-      "edutechsrm is intended for use by students of SRM Institute of Science and Technology who are typically 18 years or older. The app accesses official SRM Academia data and does not knowingly collect personal information from children under 13.",
+      "edutechsrm is intended for use by students of SRM Institute of Science and Technology who are typically 18 years or older. The app accesses official data from SRM Academia and the SRM Student Portal and does not knowingly collect personal information from children under 13.",
       "If you believe a child under 13 has provided personal information, contact admin@edutechsrm.in for removal.",
     ],
   },
@@ -267,7 +269,7 @@ export default function PrivacyPage() {
           <div className="legal-summary-grid mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               [Lock, "SRM Passwords", "Stored in local browser storage until logout; not stored on our servers."],
-              [Database, "Session State", "Stored locally on your device for fast re-sync."],
+              [Database, "Session State", "The app may save your Student Portal session on this device for automatic updates."],
               [Bot, "Contextual AI", "Only receives academic context, never passwords."],
               [MapPin, "Campus GPS", "Optional, processed client-side with zero tracking."],
             ].map(([Icon, title, text]) => (

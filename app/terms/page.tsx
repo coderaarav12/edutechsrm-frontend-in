@@ -5,7 +5,7 @@ import { AlertTriangle, BookOpen, CheckCircle2, Mail, Scale, ShieldCheck, Sparkl
 import { Header } from "@/components/Header"
 import { PublicFooter } from "@/components/public-footer"
 
-const updatedAt = "July 2, 2026"
+const updatedAt = "December 15, 2026"
 
 const sections = [
   {
@@ -20,7 +20,7 @@ const sections = [
     body: [
       "edutechsrm is an independent student-built dashboard for SRMIST KTR students.",
       "The service provides timetable, attendance, internal marks, courses, academic calendar, mess menu, notes, PYQs, CGPA tools, assignments, announcements, and AI-assisted academic help.",
-      "Data is fetched from SRM Academia and displayed through a cleaner interface.",
+      "EdutechSRM displays academic records from SRM Academia and the SRM Student Portal.",
       "The mess menu is based on available SRM data. Menu items change frequently and may not always be complete or accurate.",
     ],
   },
@@ -34,7 +34,9 @@ const sections = [
   {
     title: "4. Credentials and Account Use",
     body: [
-      "You may need to provide SRM Academia credentials to access protected dashboard features.",
+      "You may need to sign in to SRM Academia or the SRM Student Portal to access protected dashboard features.",
+      "When you sign in to the SRM Student Portal through the embedded browser, EdutechSRM accesses your attendance, marks, registered subjects, examination schedules and semester grades.",
+      "EdutechSRM may keep your browser session on this device to synchronize your records automatically. If the session expires, you may need to sign in again to resume synchronization.",
       "Your Academia and Student Portal passwords are stored in local browser storage on your device for automatic sign-in until you log out. They are not retained in edutechsrm server databases or logs.",
       "Do not share your credentials or allow others to use your session.",
       "Access may be limited or blocked if misuse, abuse, or suspicious activity is detected.",
@@ -79,7 +81,7 @@ const sections = [
   {
     title: "9. Academic Accuracy",
     body: [
-      "edutechsrm aims to display data accurately, but SRM Academia data may change, fail to load, or be temporarily unavailable.",
+      "edutechsrm aims to display data accurately, but records from SRM Academia and the SRM Student Portal may change, fail to load, or be temporarily unavailable.",
       "The mess menu is based on available SRM data — menu items change frequently and may not always be complete or up to date.",
       "The app is an interface and planning tool, not an official source of academic truth.",
       "You are responsible for checking official SRM systems before making important academic decisions.",
@@ -226,8 +228,8 @@ export default function TermsPage() {
           <div className="legal-summary-grid mt-8 grid gap-4 sm:grid-cols-3">
             {[
               [ShieldCheck, "Community Project", "Not an official SRM product or enterprise entity."],
-              [BookOpen, "Academic Planning", "Calculations for planning; official grades rest on Academia."],
-              [Zap, "Dynamic Uptime", "Reverse-proxy updates as SRM portal updates in real time."],
+              [BookOpen, "Academic Planning", "Check your grades in the official SRM records."],
+              [Zap, "Automatic Updates", "If your Student Portal session expires, you may need to sign in again."],
             ].map(([Icon, title, text]) => (
               <div key={String(title)} className="terms-summary-card rounded-[24px] border border-white/10 bg-white/[0.03] p-5 backdrop-blur-md">
                 <Icon className="mb-4 h-5 w-5 text-amber-400" />
