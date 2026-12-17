@@ -76,3 +76,13 @@ test("Next route isolates Worker credentials and requires the current explicit c
   assert.match(submitted.headers.get("set-cookie"),/Max-Age=0/i)
   assert.equal(count,3)
 })
+
+test("Worker fetch rejects redirects without sending credentials to a second host",async t=>{
+  const {fetchDirect}=load("lib/fetch-direct.ts")
+  const mock=t.mock.method(globalThis,"fetch",async(url,init)=>{
+    assert.equal(init.redirect,"manual")
+    return Response.redirect("https://other.invalid/",307)
+  })
+  await assert.rejects(fetchDirect("https://academia-worker.invalid/api/login",{method:"POST"}),/Unexpected upstream redirect/)
+  assert.equal(mock.mock.calls.length,1)
+})

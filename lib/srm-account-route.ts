@@ -1,3 +1,4 @@
+import { fetchDirect } from "@/lib/fetch-direct"
 import { NextResponse } from "next/server"
 import { validateOrigin } from "@/lib/origin-validator"
 import { applySecurityHeaders, stripInternalSecrets } from "@/lib/security"
@@ -15,11 +16,10 @@ export async function accountRoute(request: Request, action: string) {
   if (!backend) return failure(503, "Backend not configured")
   try {
     const photo = action === "photo"
-    const upstream = await fetch(backend.replace(/\/$/, "") + "/api/" + action, {
+    const upstream = await fetchDirect(backend.replace(/\/$/, "") + "/api/" + action, {
       method: action === "sync" ? "POST" : "GET",
       headers: { Accept: photo ? "image/*" : "application/json", "x-access-token": token },
       cache: "no-store",
-      redirect: "error",
     })
     if (!upstream.ok) {
       return failure(upstream.status, upstream.status === 401 ? "Session expired. Please sign in again." : "Account request failed")

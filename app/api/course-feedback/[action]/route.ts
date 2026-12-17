@@ -1,3 +1,4 @@
+import { fetchDirect } from "@/lib/fetch-direct"
 import { NextRequest, NextResponse } from "next/server"
 import { validateOrigin } from "@/lib/origin-validator"
 import { applySecurityHeaders } from "@/lib/security"
@@ -43,8 +44,8 @@ export async function POST(req: NextRequest, context: { params: Promise<{ action
     }
   }
   try {
-    const response = await fetch(base.replace(/\/$/,"")+path+"/"+action,{
-      method:"POST", headers, body:JSON.stringify(payload), cache:"no-store",redirect:"error",
+    const response = await fetchDirect(base.replace(/\/$/,"")+path+"/"+action,{
+      method:"POST", headers, body:JSON.stringify(payload), cache:"no-store",
     })
     const result = await response.json() as Record<string,unknown>
     if (!response.ok) {

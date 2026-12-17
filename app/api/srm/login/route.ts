@@ -1,3 +1,4 @@
+import { fetchDirect } from "@/lib/fetch-direct"
 import { type NextRequest, NextResponse } from "next/server"
 import { validateOrigin } from "@/lib/origin-validator"
 import {
@@ -30,8 +31,7 @@ function getClientIP(request: NextRequest): string {
 
 async function verifyTurnstileToken(token: string): Promise<boolean | "error"> {
   try {
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      redirect: "error",
+    const res = await fetchDirect("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       cache: "no-store",
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -188,8 +188,7 @@ export async function POST(request: NextRequest) {
 
     let loginResponse
     try {
-      loginResponse = await fetch(resolvedUrl, {
-        redirect: "error",
+      loginResponse = await fetchDirect(resolvedUrl, {
         cache: "no-store",
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },

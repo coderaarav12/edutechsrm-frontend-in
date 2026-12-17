@@ -1,3 +1,4 @@
+import { fetchDirect } from "@/lib/fetch-direct"
 import { applySecurityHeaders } from "@/lib/security"
 import { type NextRequest, NextResponse } from "next/server"
 import { validateOrigin } from "@/lib/origin-validator"
@@ -23,8 +24,7 @@ export async function GET(request: NextRequest) {
   if (refresh) backendUrl.searchParams.set("refresh", refresh)
 
   try {
-    const captchaResponse = await fetch(backendUrl.toString(), {
-      redirect: "error",
+    const captchaResponse = await fetchDirect(backendUrl.toString(), {
       cache: "no-store",
       method: "GET",
       headers: { Accept: "application/json" },
@@ -87,8 +87,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const id = request.cookies.get("srm_session_id")?.value
-    const loginResponse = await fetch(`${STUDENT_PORTAL_BACKEND_URL}/api/login`, {
-      redirect: "error",
+    const loginResponse = await fetchDirect(`${STUDENT_PORTAL_BACKEND_URL}/api/login`, {
       cache: "no-store",
       method: "POST",
       headers: {

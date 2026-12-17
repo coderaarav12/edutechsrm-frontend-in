@@ -1,3 +1,4 @@
+import { fetchDirect } from "@/lib/fetch-direct"
 import { type NextRequest, NextResponse } from "next/server"
 import { validateOrigin } from "@/lib/origin-validator"
 import {
@@ -40,10 +41,9 @@ export async function GET(request: NextRequest) {
 
 
   try {
-    const res = await fetch(targetUrl.toString(), {
+    const res = await fetchDirect(targetUrl.toString(), {
       method: "GET",
       headers: portalHeaders(request),
-      redirect: "error",
       cache: "no-store",
     })
     const rawData = await res.json().catch(() => ({}))
@@ -103,11 +103,10 @@ export async function POST(request: NextRequest) {
     const path = url.pathname.replace(/^\/api\/student-portal/, "/api")
     const targetUrl = new URL(`${PORTAL_BACKEND_URL.replace(/\/$/, "")}${path}`)
 
-    const res = await fetch(targetUrl.toString(), {
+    const res = await fetchDirect(targetUrl.toString(), {
       method: "POST",
       headers: portalHeaders(request, true),
       body: outgoingBody,
-      redirect: "error",
       cache: "no-store",
     })
     const rawData = await res.json().catch(() => ({}))
