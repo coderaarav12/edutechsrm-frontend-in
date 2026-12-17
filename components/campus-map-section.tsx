@@ -470,17 +470,7 @@ export function CampusMapSection({
               </div>
             </div>
             <div className="relative map-frame">
-              {mapType==="roadmap" ? <CampusStreetMap center={mapCenter} label={selectedBuilding?.name ?? "SRMIST"}/> : <>
-              <iframe
-                key={`${mapCenter.lat}-${mapCenter.lng}-${mapType}`}
-                title="SRMIST Kattankulathur campus map"
-                src={`https://www.google.com/maps?q=${mapCenter.lat},${mapCenter.lng}&z=17&t=k&output=embed`}
-                className="absolute inset-0 h-full w-full border-0"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-              <a className="map-external" target="_blank" rel="noopener noreferrer" href={"https://www.google.com/maps?q="+mapCenter.lat+","+mapCenter.lng+"&t=k&z=17"}>Full satellite view <ExternalLink size={13}/></a>
-              </>}
+              <CampusStreetMap center={mapCenter} label={selectedBuilding?.name ?? "SRMIST"} mode={mapType} />
 
             </div>
 
