@@ -76,8 +76,8 @@ const DEFAULT_CUSTOM: CustomColors = {
 
 const DEFAULT_THEME: ThemeState = {
   appearance: DEFAULT_APPEARANCE,
-  mode: "poster",
-  presetId: "poster-cardstock",
+  mode: "dark",
+  presetId: "default",
   customImage: null,
   customColors: DEFAULT_CUSTOM,
 }
@@ -114,11 +114,11 @@ function readTheme(): ThemeState {
       }
     }
     const landingMode = localStorage.getItem("edutechsrm-landing-mode") || localStorage.getItem("edutechsrm_landing_mode")
-    if (landingMode === "night" || landingMode === "dark") {
+    if (landingMode === "poster" || landingMode === "light") {
       return {
         ...DEFAULT_THEME,
-        mode: "dark",
-        presetId: "default",
+        mode: "poster",
+        presetId: "poster-cardstock",
       }
     }
     return DEFAULT_THEME
@@ -431,7 +431,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const resetTheme = useCallback(() => {
     sync(DEFAULT_THEME)
-    window.dispatchEvent(new CustomEvent("landing-mode-change",{detail:{mode:"poster",source:"theme-provider"}}))
+    window.dispatchEvent(new CustomEvent("landing-mode-change",{detail:{mode:"night",source:"theme-provider"}}))
   }, [sync])
 
   const currentBackgroundCss = resolveBackgroundCss(theme)

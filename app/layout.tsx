@@ -132,7 +132,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#f7f5f0",
+  themeColor: "#101015",
 }
 
 export default function RootLayout({
@@ -270,7 +270,7 @@ export default function RootLayout({
                 try {
                   var raw = localStorage.getItem('edutechsrm_theme') || localStorage.getItem('edutechsrm-theme');
                   var landingMode = localStorage.getItem('edutechsrm-landing-mode') || localStorage.getItem('edutechsrm_landing_mode');
-                  var isNight = false;
+                  var skin = landingMode === 'poster' || landingMode === 'light' ? 'poster' : 'dark';
                   if (raw) {
                     var parsed = JSON.parse(raw);
                     if(parsed.appearance) {
@@ -278,22 +278,15 @@ export default function RootLayout({
                         if(parsed.appearance[key]) document.documentElement.dataset[key]=parsed.appearance[key];
                       });
                     }
-                    isNight = ['dark','black','custom','midnight','forest','bloom'].includes(parsed.mode);
-                  } else if (landingMode === 'night' || landingMode === 'dark') {
-                    isNight = true;
-                  }
-                  document.documentElement.dataset.skin = isNight ? (parsed?.mode || 'dark') : 'poster';
-                  if (isNight) {
-                    document.documentElement.setAttribute('data-theme', 'dark');
-                    document.documentElement.setAttribute('data-landing-mode', 'night');
-                  } else {
-                    document.documentElement.setAttribute('data-theme', 'poster');
-                    document.documentElement.setAttribute('data-landing-mode', 'poster');
+                    if (parsed.mode === 'light') skin = 'poster';
+                    else if (['poster','dark','black','custom','midnight','forest','bloom'].includes(parsed.mode)) skin = parsed.mode;
                   }
                 } catch(e) {
-                  document.documentElement.setAttribute('data-theme', 'poster');
-                  document.documentElement.setAttribute('data-landing-mode', 'poster');
+                  skin = 'dark';
                 }
+                document.documentElement.dataset.skin = skin;
+                document.documentElement.dataset.theme = skin === 'poster' ? 'poster' : 'dark';
+                document.documentElement.dataset.landingMode = skin === 'poster' ? 'poster' : 'night';
               })();
             `,
           }}

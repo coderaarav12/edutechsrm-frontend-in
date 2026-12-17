@@ -36,7 +36,7 @@ interface HeaderProps {
 
 export function Header({ onLoginClick, solid, mode, onModeChange }: HeaderProps = {}) {
   const [internalMode, setInternalMode] = useState<LandingMode>(() => {
-    return mode === "night" ? "night" : "poster"
+    return mode === "poster" || mode === "paper" ? "poster" : "night"
   })
 
   useEffect(() => {
@@ -66,7 +66,7 @@ export function Header({ onLoginClick, solid, mode, onModeChange }: HeaderProps 
       if (saved === "poster" || saved === "night") {
         setInternalMode(saved as LandingMode)
       } else {
-        setInternalMode("poster")
+        setInternalMode("night")
       }
     }
 
