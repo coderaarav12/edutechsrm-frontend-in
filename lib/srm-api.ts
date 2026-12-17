@@ -173,6 +173,7 @@ export interface SRMCourse {
 }
 
 export interface SRMMarks {
+  courseType?: SRMMarksRecord["course_type"]
   code: string
   name: string
   tests: SRMTestRecord[]
@@ -389,6 +390,7 @@ export function transformMarks(records: SRMMarksRecord[]): SRMMarks[] {
   return records.map(record => ({
     code:      record.course_code,
     name:      "",
+    courseType: record.course_type,
     tests:     record.tests,
     // Use flat fields from backend directly
     test1:     record.test1     ?? null,

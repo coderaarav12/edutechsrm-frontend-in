@@ -24,6 +24,25 @@ import { LoginSyncScreen, UpdateOverlay } from "@/components/app-shell-ui"
 
 import { LogIn, Plus } from "lucide-react"
 
+function RollingCount({ value }: { value: string }) {
+  return (
+    <dd>
+      <span className="sr-only">{value}</span>
+      <span className="rolling-count" aria-hidden="true">
+        {Array.from(value, (char, index) => {
+          if (!/\d/.test(char)) return char
+          const digits = Array.from({length: 11 + Number(char)}, (_, i) => i % 10)
+          return (
+            <span className="count-digit" key={index}>
+              <span style={{ animationDelay: index * 70 + "ms" }}>{digits.join("\n")}</span>
+            </span>
+          )
+        })}
+      </span>
+    </dd>
+  )
+}
+
 interface SessionExpiredModalProps {
   onLogin: () => void
   onClose: () => void
@@ -98,6 +117,10 @@ export default function Home() {
               <span>SRMIST · Kattankulathur</span>
               <h1>Your campus, <em>in one place.</em></h1>
               <p>See your day order, check your timetable and submit course feedback from one dashboard.</p>
+              <dl className="home-stats" aria-label="EdutechSRM usage">
+                <div><dt>Active users</dt><RollingCount value="250+" /></div>
+                <div><dt>Users tried</dt><RollingCount value="1,000+" /></div>
+              </dl>
             </div>
             <div className="login-page-bg" id="sign-in" aria-busy={isLoading}>
               <AcademiaLogin embedded />

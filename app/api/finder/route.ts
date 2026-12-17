@@ -116,8 +116,11 @@ export async function GET(request: NextRequest) {
       )
     }
     if (q) {
+      const compactName = (name:string) => name.toLowerCase().replace(/^(?:dr|prof|mr|mrs|ms)[.\s]+/, "").replace(/[^a-z0-9]/g,"")
+      const nameQuery = compactName(q)
       filtered = filtered.filter(f => 
-        f.name.toLowerCase().includes(q) || 
+        f.name.toLowerCase().includes(q) ||
+        (nameQuery.length >= 3 && compactName(f.name).includes(nameQuery)) ||
         f.facultyId.toLowerCase().includes(q) ||
         f.email.toLowerCase().includes(q) ||
         f.staffRoom.toLowerCase().includes(q) ||

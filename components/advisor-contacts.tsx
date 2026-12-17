@@ -1,3 +1,4 @@
+import { FacultyLink } from "./faculty-link"
 import { Mail, Phone, UserRound } from "lucide-react"
 import type { SRMUser } from "@/lib/srm-api"
 
@@ -13,6 +14,7 @@ export function AdvisorContacts({user}: {user?: SRMUser | null}) {
         <span className="theme-mark"><UserRound size={19} aria-hidden/></span>
         <div><h3>{role}</h3>{name && <strong>{name}</strong>}</div>
       </header>
+      <FacultyLink name={name} email={email}/>
       {(email || phone) && <div className="contact-actions">
         {email && <a href={"mailto:"+email}><Mail size={16}/><span>{email}</span></a>}
         {phone && <a href={"tel:"+phone}><Phone size={16}/><span>{phone}</span></a>}
