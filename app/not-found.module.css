@@ -1,0 +1,73 @@
+.page {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  min-height: 100svh;
+  padding: clamp(20px, 4vh, 44px) 18px;
+  text-align: center;
+  color: var(--text-primary);
+  background: radial-gradient(ellipse at 50% 39%, color-mix(in srgb, var(--echo) 10%, transparent), transparent 58%), var(--canvas);
+}
+.contours {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--echo);
+  opacity: .12;
+  mask-image: linear-gradient(90deg,black,transparent 40% 60%,black);
+  z-index: -1;
+  pointer-events: none;
+}
+.brand, .actions a, .actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.page a { color: inherit; text-decoration: none }
+.brand { font-size: 20px; font-weight: 800; letter-spacing: -.05em }
+.brand img { border-radius: 9px }
+.page section { align-self: center; width: min(100%, 640px); padding: 44px 0 9svh }
+.art { display: block; width: 100%; margin-bottom: clamp(24px, 4vh, 40px) }
+.needle { transform: rotate(36deg) }
+.page h1 { font-size: clamp(46px, 6vw, 78px); font-weight: 820; line-height: 1; letter-spacing: -.065em }
+.page em { color: var(--echo); font: italic 400 1.1em/1 Georgia, serif; letter-spacing: -.06em }
+.page p { max-width: 40ch; margin: 18px auto 30px; font-size: clamp(15px, 2vw, 17px); line-height: 1.55; text-wrap: balance; color: var(--text-muted) }
+.actions { flex-wrap: wrap }
+.actions a {
+  font-size: clamp(13px, 3.6vw, 15px);
+  padding: 0 clamp(12px, 3vw, 23px);
+  min-height: 50px;
+  border-radius: var(--control-radius, 12px);
+  background: var(--surface);
+  border: 1px solid var(--border-medium);
+  font-weight: 700;
+}
+.actions a:first-child { color: var(--on-signal, var(--canvas)); background: var(--signal); border-color: transparent }
+.page a:focus-visible { outline: 3px solid var(--echo); outline-offset: 5px }
+@media (max-height: 650px) {
+  .art { max-height: 30svh }
+  .page section { padding: 26px 0 }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page section { animation: arrive .65s ease-out both }
+  .needle { animation: seek 4.2s cubic-bezier(.65,0,.25,1) both }
+  .trail { animation: trace 4.5s ease-out both }
+  .spark { animation: glint 2.1s ease-in-out 2 }
+  .actions a { transition: transform .2s, border-color .2s }
+  .actions a:hover { transform: translateY(-3px); border-color: var(--signal) }
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(16px) } }
+@keyframes seek {
+  0% { transform: rotate(-150deg) }
+  35% { transform: rotate(83deg) }
+  60% { transform: rotate(-52deg) }
+  82% { transform: rotate(50deg) }
+  94% { transform: rotate(31deg) }
+}
+@keyframes trace { from { stroke-dashoffset: 208 } }
+@keyframes glint { 50% { opacity: .25 } }
