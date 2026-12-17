@@ -31,6 +31,8 @@ function getClientIP(request: NextRequest): string {
 async function verifyTurnstileToken(token: string): Promise<boolean | "error"> {
   try {
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      redirect: "error",
+      cache: "no-store",
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ secret: TURNSTILE_SECRET, response: token }),
@@ -68,7 +70,7 @@ export async function POST(request: NextRequest) {
     return applySecurityHeaders(NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 }))
   }
 
-  // ── Ultra-security: hardened response headers on ALL paths ──────────────
+  // Harden response headers on every path.
   // applySecurityHeaders already sets core headers; hardendResponseHeaders()
   // adds the strict CSP + Permissions-Policy layer required for Android/web.
   function withHardenedHeaders<T extends { headers: Headers }>(res: T): T {
@@ -79,7 +81,7 @@ export async function POST(request: NextRequest) {
     return res
   }
 
-  // ── Replay attack prevention ─────────────────────────────────────────────
+  // Replay prevention
   // If the client sends a `timestamp` field in the body, validate it before
   // doing anything else. We peek at the raw JSON without consuming the stream.
   let rawBodyText: string
@@ -103,7 +105,7 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  // ── HMAC signature verification ──────────────────────────────────────────
+  // HMAC signature verification
   const clientSig = request.headers.get("x-client-signature")
   if (clientSig) {
     const timestampStr =
@@ -175,7 +177,7 @@ export async function POST(request: NextRequest) {
         return applySecurityHeaders(NextResponse.json({ success: false, error: "Bot verification failed. Please try again." }, { status: 403 }))
       }
       if (result === "error") {
-        console.warn("[login] Turnstile verify endpoint unreachable — allowing login to proceed")
+        console.warn("[login] Turnstile verify endpoint unreachable, allowing login to proceed")
       }
     }
 
@@ -187,6 +189,8 @@ export async function POST(request: NextRequest) {
     let loginResponse
     try {
       loginResponse = await fetch(resolvedUrl, {
+        redirect: "error",
+        cache: "no-store",
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ username, password, captchaAnswer, cdigest }),

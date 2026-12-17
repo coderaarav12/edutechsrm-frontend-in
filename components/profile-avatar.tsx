@@ -42,7 +42,7 @@ export function ProfileAvatar({ name, token, fallback }: { name?: string; token?
   }, [token, setFromCache])
 
   if (photoUrl) {
-    return <img src={photoUrl} alt={name || "Profile"} className="w-full h-full object-cover" />
+    return <img onError={()=>setPhotoUrl(null)} src={photoUrl} alt={name || "Profile"} className="w-full h-full object-cover" />
   }
 
   return <div className="w-full h-full flex items-center justify-center">{fallback}</div>

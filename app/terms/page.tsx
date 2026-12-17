@@ -190,25 +190,12 @@ export default function TermsPage() {
         }
       `}</style>
 
-      <main className="terms-main-bg relative min-h-screen bg-[#070a0e] px-4 pb-24 pt-28 text-zinc-50 sm:px-6 lg:px-16 transition-colors duration-300 selection:bg-emerald-400 selection:text-black">
+      <main className="reader-page terms-main-bg relative min-h-screen bg-[#070a0e] px-4 pb-24 pt-28 text-zinc-50 sm:px-6 lg:px-16 transition-colors duration-300 selection:bg-emerald-400 selection:text-black">
         <section className="mx-auto max-w-5xl">
-          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-3xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-1.5 text-xs font-mono font-bold uppercase tracking-widest text-amber-400 backdrop-blur-md">
-              <Scale className="h-3.5 w-3.5" /> 001 // TERMS OF SERVICE
-            </span>
-            <h1 className="terms-editorial-heading font-display mt-6 text-4xl font-black tracking-tight sm:text-6xl leading-[1.05]">
-              Terms of service and use. <br />
-              <span className="font-serif italic font-normal text-amber-400">Clear, direct, and straightforward.</span>
-            </h1>
-            <p className="terms-editorial-sub mx-auto mt-5 max-w-2xl text-base leading-relaxed text-zinc-400">
-              Last updated: {updatedAt}. These terms explain how edutechsrm may be used, acceptable use standards, and user responsibilities while navigating campus tools.
-            </p>
-
-            <div className="mt-4 inline-block transform -rotate-1 rounded-xl bg-amber-400/10 border border-amber-400/30 px-4 py-1.5">
-              <span className="font-handwriting text-amber-300 text-sm sm:text-base font-medium" style={{ fontFamily: "var(--font-caveat, 'Caveat', cursive)", fontSize: "18px" }}>
-                "Built by students, for students. Fair, open, and community-driven."
-              </span>
-            </div>
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="public-intro">
+            <span><Scale size={16} /> Guidelines</span>
+            <h1>Terms of <em>service.</em></h1>
+            <p>Updated {updatedAt} · How to use EdutechSRM responsibly and what to expect from the service.</p>
           </motion.div>
 
           <motion.section initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="terms-notice-card mt-12 rounded-[34px] border border-amber-400/20 bg-amber-400/[0.055] p-6 backdrop-blur-2xl sm:p-8">

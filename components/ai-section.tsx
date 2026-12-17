@@ -1,5 +1,6 @@
 "use client"
 
+import { PageTitle } from "./page-title"
 import { useState, useRef, useEffect, useCallback } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Bot, SendHorizontal, Square, Sun, Trash2, Sunrise, BarChart3, CalendarDays, BookOpen, Mic, Volume2, StopCircle, ChevronDown } from "lucide-react"
@@ -18,7 +19,7 @@ type Message = {
 
 const suggestions = [
   { icon: Sunrise, label: "What's my next class today?" },
-  { icon: BarChart3, label: "Attendance summary" },
+  { icon: BarChart3, label: "Help me plan a study session" },
   { icon: CalendarDays, label: "Day order this week" },
   { icon: BookOpen, label: "Study tips for exams" },
 ]
@@ -864,6 +865,19 @@ For bunking: show ONLY subjects at risk (below 75% or would drop below). Format:
           )
         })}
       </AnimatePresence>
+      {messages.length === 1 && messages[0].role === "assistant" && !isStreaming && (
+        <div className="chat-starters">
+          {suggestions.map(({ icon: Icon, label }) => (
+            <button key={label} onClick={() => {
+              setInput(label)
+              const field = Array.from(document.querySelectorAll<HTMLTextAreaElement>(".chat-field")).find(el => el.offsetWidth)
+              field?.focus()
+            }}>
+              <Icon size={17} />{label}
+            </button>
+          ))}
+        </div>
+      )}
       <div ref={bottomRef} />
     </div>
   )
@@ -871,10 +885,9 @@ For bunking: show ONLY subjects at risk (below 75% or would drop below). Format:
     return (
     <>
       <div className="min-h-full pt-[3.75rem] px-3 sm:px-4 lg:px-8 pb-28 lg:pb-8 w-full flex flex-col relative">
-      <div className="flex justify-between items-start mb-8">
+      <div className="section-intro flex justify-between items-start mb-8">
         <div>
-          <p className={`${isPoster ? "text-zinc-600 font-bold" : "text-zinc-500 font-bold"} text-[10px] uppercase tracking-widest mb-1`}>AI Assistant</p>
-          <h1 className={`text-3xl font-bold tracking-tight font-display ${isPoster ? "text-[#111111]" : "text-zinc-100"}`}>AI Chat</h1>
+          <PageTitle page="ai" label="Assistant">AI <em>chat</em></PageTitle>
         </div>
         <div className="flex items-start gap-2">
           <div className="relative">
@@ -889,7 +902,7 @@ For bunking: show ONLY subjects at risk (below 75% or would drop below). Format:
             {showVoicePicker && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setShowVoicePicker(false)} />
-                <div className={`absolute right-0 top-full mt-1 z-50 w-48 rounded-xl p-1 shadow-2xl backdrop-blur-xl ${
+                <div className={`edition-menu absolute right-0 top-full mt-1 z-50 w-48 rounded-xl p-1 shadow-2xl backdrop-blur-xl ${
                   isPoster ? "bg-white border-2 border-[#111111]" : "bg-zinc-900 border border-white/10"
                 }`}>
                   {tonePresets.map((t) => (
@@ -928,7 +941,7 @@ For bunking: show ONLY subjects at risk (below 75% or would drop below). Format:
           </div>
           <div className="text-center max-w-sm md:max-w-md lg:max-w-lg">
             <h2 className={`text-lg md:text-2xl font-bold mb-1.5 ${isPoster ? "text-[#111111]" : "text-zinc-100"}`}>Hi, I'm your AI assistant</h2>
-            <p className={`text-xs md:text-sm lg:text-base leading-relaxed ${isPoster ? "text-zinc-600 font-medium" : "text-zinc-500"}`}>Ask me anything about your timetable, attendance, marks, or get study tips and academic help.</p>
+            <p className={`text-xs md:text-sm lg:text-base leading-relaxed ${isPoster ? "text-zinc-600 font-medium" : "text-zinc-500"}`}>Ask me anything about your timetable or day order, or get help planning your studies.</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 md:gap-3 w-full max-w-lg lg:max-w-2xl">
             {suggestions.map((s) => (
@@ -984,7 +997,7 @@ For bunking: show ONLY subjects at risk (below 75% or would drop below). Format:
               placeholder={isSyncReady ? "Ask me anything..." : "Syncing your data..."}
               rows={1}
               disabled={!isSyncReady}
-              className={`w-full bg-transparent text-sm resize-none outline-none px-3 py-2 max-h-32 leading-relaxed [scrollbar-width:none] disabled:opacity-40 ${
+              className={`chat-field w-full bg-transparent text-sm resize-none outline-none px-3 py-2 max-h-32 leading-relaxed [scrollbar-width:none] disabled:opacity-40 ${
                 isPoster ? "text-[#111111] font-medium placeholder-zinc-500" : "text-zinc-200 placeholder-zinc-600"
               }`}
               style={{ visibility: isListening ? "hidden" : "visible" }}
@@ -1069,7 +1082,7 @@ For bunking: show ONLY subjects at risk (below 75% or would drop below). Format:
                 placeholder={isSyncReady ? "Ask me anything..." : "Syncing your data..."}
                 rows={1}
                 disabled={!isSyncReady}
-                className={`w-full bg-transparent text-sm resize-none outline-none px-3 py-2 max-h-32 leading-relaxed [scrollbar-width:none] disabled:opacity-40 ${
+                className={`chat-field w-full bg-transparent text-sm resize-none outline-none px-3 py-2 max-h-32 leading-relaxed [scrollbar-width:none] disabled:opacity-40 ${
                   isPoster ? "text-[#111111] font-medium placeholder-zinc-500" : "text-zinc-200 placeholder-zinc-600"
                 }`}
                 style={{ visibility: isListening ? "hidden" : "visible" }}

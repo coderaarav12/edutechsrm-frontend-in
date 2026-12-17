@@ -1,5 +1,6 @@
 "use client"
 
+import { PortalNotice } from "./portal-notice"
 import type React from "react"
 import { useEffect, useState } from "react"
 import { Eye, EyeOff, Loader2, Lock, Mail, X, AlertCircle, ExternalLink, Shield } from "lucide-react"
@@ -463,7 +464,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
       {/* Overlay */}
       <div className={`lm-overlay ${isPoster ? "lm-poster" : ""}`} onClick={onClose}>
-        <div className="lm-card" onClick={e => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" aria-label="Academia login" className="lm-card" onClick={e => e.stopPropagation()}>
 
           {/* Close */}
           <button className="lm-close" onClick={onClose} aria-label="Close">
@@ -471,19 +472,9 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
           </button>
 
           {/* Header */}
-          <div style={{ textAlign: "center", marginBottom: 14 }}>
-            <div className="lm-top-badge">
-              <span style={{ width: 6, height: 6, borderRadius: 999, background: isPoster ? "#111111" : "#34d399" }} />
-              Secure SRM Login
-            </div>
-            <div className="lm-orb-shell" aria-hidden="true">
-              <span className="lm-orb-core">
-                <Lock size={22} color={isPoster ? "#ffffff" : "#04120f"} />
-              </span>
-            </div>
-            <h2 className="lm-heading" style={{ fontSize: 18, fontWeight: 900, color: isPoster ? "#111111" : "#f4f4f5", margin: 0, letterSpacing: "-0.03em", fontFamily: "'Space Grotesk', sans-serif" }}>
-              {showCaptchaStep ? "Verify Human" : "Connect edutechsrm"}
-            </h2>
+          <div style={{marginBottom: 22}}>
+            <p className="edition-label">EdutechSRM / Academia</p>
+            <h2 className="login-card-title">{showCaptchaStep?<>Security <em>check</em></>:<>Welcome <em>back.</em></>}</h2>
             <p className="lm-subtext" style={{ fontSize: 12, color: isPoster ? "#555555" : "rgba(161,161,170,0.88)", marginTop: 5, lineHeight: 1.5 }}>
               {showCaptchaStep ? "SRM Academia needs one quick CAPTCHA check before we continue." : "Use your SRM Academia credentials and we’ll pull your live dashboard data."}
             </p>
@@ -537,7 +528,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
                       autoComplete="current-password"
                       required
                     />
-                    <button type="button" className="lm-eye" onClick={() => setShowPassword(p => !p)}>
+                    <button type="button" aria-label={showPassword?"Hide password":"Show password"} className="lm-eye" onClick={() => setShowPassword(p => !p)}>
                       {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
                   </div>
@@ -550,6 +541,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   </div>
                 )}
 
+                <PortalNotice/>
                 {showTurnstile && (
                   <TurnstileWidget key={turnstileKey} onSuccess={(token) => setTurnstileToken(token)} />
                 )}

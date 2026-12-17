@@ -1,5 +1,7 @@
 "use client"
 
+import { BookOpen } from "lucide-react"
+import { ThemeButton } from "@/components/theme-panel"
 import { useState, useEffect, useRef } from "react"
 import gsap from "gsap"
 import Link from "next/link"
@@ -20,7 +22,7 @@ import {
   X,
 } from "lucide-react"
 import { QrCode } from "./qr-code"
-import { performThemeTransition } from "@/lib/theme-transition"
+
 import { applyThemeGlobally } from "@/lib/theme-context"
 
 export type LandingMode = "night" | "poster"
@@ -107,64 +109,6 @@ export function Header({ onLoginClick, solid, mode, onModeChange }: HeaderProps 
 
   const isPoster = currentMode === "poster"
 
-  const handleModeSwitch = (newMode: LandingMode, e?: React.MouseEvent | React.TouchEvent) => {
-    let coords: { x: number; y: number } | undefined
-    if (e && 'currentTarget' in e && e.currentTarget) {
-      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
-      coords = {
-        x: Math.round(rect.left + rect.width / 2),
-        y: Math.round(rect.top + rect.height / 2),
-      }
-    } else if (e && 'clientX' in e && typeof (e as React.MouseEvent).clientX === "number" && typeof (e as React.MouseEvent).clientY === "number") {
-      coords = {
-        x: Math.round((e as React.MouseEvent).clientX),
-        y: Math.round((e as React.MouseEvent).clientY),
-      }
-    }
-
-    if (onModeChange) {
-      onModeChange(newMode, coords)
-      return
-    }
-
-    setInternalMode(newMode)
-    const validMode = newMode === "poster" ? "poster" : "night"
-    const themeName = validMode === "poster" ? "poster" : "dark"
-
-    const applyTheme = () => {
-      if (typeof document !== "undefined") {
-        document.documentElement.setAttribute("data-landing-mode", validMode)
-        document.documentElement.setAttribute("data-theme", themeName)
-        document.body.setAttribute("data-landing-mode", validMode)
-        document.body.setAttribute("data-theme", themeName)
-        document.body.style.backgroundColor = validMode === "poster" ? "#f7f5f0" : "#06080d"
-        localStorage.setItem("edutechsrm-landing-mode", validMode)
-        localStorage.setItem("edutechsrm_landing_mode", validMode)
-        const themeObj: any = {
-          mode: themeName,
-          presetId: validMode === "poster" ? "poster-cardstock" : "default",
-          customImage: null,
-          customColors: { pageBg: "#09090b", cardBg: "#18181b", textPrimary: "#f4f4f5", accent: "#34d399" },
-        }
-        localStorage.setItem("edutechsrm_theme", JSON.stringify(themeObj))
-        localStorage.setItem("edutechsrm-theme", JSON.stringify(themeObj))
-        try {
-          applyThemeGlobally(themeObj)
-        } catch { /* noop */ }
-        window.dispatchEvent(new CustomEvent("landing-mode-change", {
-          detail: { mode: validMode, ...(coords || {}) }
-        }))
-        window.dispatchEvent(new Event("edutechsrm_theme_event"))
-      }
-    }
-
-    performThemeTransition({
-      nextMode: validMode,
-      coords,
-      applyTheme,
-    })
-  }
-
   const { isAuthenticated } = useAuth()
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -211,9 +155,10 @@ export function Header({ onLoginClick, solid, mode, onModeChange }: HeaderProps 
 
   const navLinks = [
     { href: "/home", label: "Home", icon: Home },
-    { href: "/explore", label: "Explore Map", icon: MapPin },
+    { href: "/explore", label: "Campus map", icon: MapPin },
     { href: "/faculty", label: "Faculty", icon: Users },
     { href: "/download", label: "Download", icon: Smartphone },
+    { href: "/about", label: "About", icon: BookOpen },
     { href: "/contact", label: "Developer", icon: Mail },
   ]
 
@@ -253,7 +198,7 @@ export function Header({ onLoginClick, solid, mode, onModeChange }: HeaderProps 
       `}</style>
       <header
         ref={headerRef}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        className={`site-mast fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           isPoster
             ? elevated
               ? "bg-[#f7f5f0]/95 backdrop-blur-xl border-b-2 border-[#111111] shadow-[0_4px_20px_rgba(0,0,0,0.06)] py-2.5 sm:py-3 px-3 sm:px-8 lg:px-12"
@@ -283,36 +228,12 @@ export function Header({ onLoginClick, solid, mode, onModeChange }: HeaderProps 
             </Link>
           </div>
 
-          {/* ── Central Navigation Island (Center) ── */}
-          <nav
-            className={`header-nav-island hidden lg:flex lg:absolute lg:left-1/2 lg:-translate-x-1/2 items-center gap-0.5 xl:gap-1 px-2.5 xl:px-3 py-1.5 rounded-full transition-all duration-300 z-10 ${
-              isPoster
-                ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
-                : "bg-white/[0.04] backdrop-blur-2xl border border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.3)]"
-            }`}
-          >
-            {navLinks.map((link) => {
-              const isActive =
-                pathname === link.href || (link.href === "/home" && pathname === "/")
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  style={{ color: isActive && isPoster ? "#ffffff" : undefined }}
-                  className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all no-underline shrink-0 ${
-                    isActive
-                      ? isPoster
-                        ? "bg-[#111111] text-white keep-white shadow-sm"
-                        : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                      : isPoster
-                        ? "text-[#111111]/70 hover:text-[#111111] hover:bg-[#111111]/[0.06]"
-                        : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              )
-            })}
+          <nav className="site-links hidden lg:flex" aria-label="Explore">
+            {navLinks.map(({href, label, icon: Icon}) => (
+              <Link key={href} href={href} aria-current={pathname === href || (href === "/home" && pathname === "/") ? "page" : undefined}>
+                <Icon size={16} />{label}
+              </Link>
+            ))}
           </nav>
 
           {/* ── Right Actions & Utilities (Right) ── */}
@@ -378,7 +299,7 @@ export function Header({ onLoginClick, solid, mode, onModeChange }: HeaderProps 
               <button
                 type="button"
                 onClick={() => setShowSharePopup(true)}
-                title="Share edutechsrm"
+                title="Share EdutechSRM"
                 aria-label="Share"
                 className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
                   isPoster
@@ -390,51 +311,7 @@ export function Header({ onLoginClick, solid, mode, onModeChange }: HeaderProps 
               </button>
             </div>
 
-            {/* Segmented Mode Switcher (Dark / Poster) */}
-            <div
-              className={`header-mode-toggle inline-flex items-center p-0.5 sm:p-1 rounded-lg sm:rounded-xl transition-all shrink-0 ${
-                isPoster
-                  ? "bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111]"
-                  : "bg-white/[0.05] border border-white/10"
-              }`}
-            >
-              <button
-                type="button"
-                onClick={(e) => handleModeSwitch("night", e)}
-                className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-md sm:rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  currentMode === "night"
-                    ? isPoster
-                      ? "bg-[#111111]/10 text-[#111111]"
-                      : "bg-white/20 text-white shadow-sm"
-                    : isPoster
-                      ? "text-[#111111]/50 hover:text-[#111111]"
-                      : "text-zinc-400 hover:text-white"
-                }`}
-                title="Switch to Dark Mode"
-              >
-                <Moon size={12} />
-                <span className="hidden sm:inline">Dark</span>
-              </button>
-              <button
-                type="button"
-                onClick={(e) => handleModeSwitch("poster", e)}
-                style={{ color: currentMode === "poster" && isPoster ? "#ffffff" : undefined }}
-                className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-md sm:rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  currentMode === "poster"
-                    ? isPoster
-                      ? "bg-[#111111] text-white keep-white shadow-sm"
-                      : "bg-white text-zinc-950 font-black shadow-sm"
-                    : isPoster
-                      ? "text-[#111111]/50 hover:text-[#111111]"
-                      : "text-zinc-400 hover:text-white"
-                }`}
-                title="Switch to Poster Mode"
-              >
-                <Sparkles size={12} />
-                <span className="hidden sm:inline">Poster</span>
-              </button>
-            </div>
-
+            <ThemeButton />
             {/* Primary Login / Dashboard CTA */}
             <motion.button
               whileTap={{ scale: 0.96 }}
@@ -500,7 +377,7 @@ export function Header({ onLoginClick, solid, mode, onModeChange }: HeaderProps 
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 300 }}
-              className={`fixed left-0 right-0 bottom-0 z-50 max-h-[85vh] rounded-t-3xl p-6 flex flex-col overflow-y-auto ${
+              className={`edition-menu public-menu fixed left-0 right-0 bottom-0 z-50 max-h-[85vh] rounded-t-3xl p-6 flex flex-col overflow-y-auto ${
                 isPoster
                   ? "bg-[#f7f5f0] border-t-3 border-[#111111] text-[#111111] shadow-[0_-10px_35px_rgba(0,0,0,0.15)]"
                   : "bg-zinc-950/95 border-t border-white/10 text-white backdrop-blur-2xl shadow-[0_-20px_60px_rgba(0,0,0,0.8)]"
@@ -545,57 +422,21 @@ export function Header({ onLoginClick, solid, mode, onModeChange }: HeaderProps 
                 </button>
               </div>
 
-              {/* Mobile Mode Switcher */}
-              <div
-                className={`flex gap-2 p-1 rounded-2xl mb-6 ${
-                  isPoster ? "bg-white border-2 border-[#111111]" : "bg-white/5 border border-white/10"
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={(e) => handleModeSwitch("night", e)}
-                  style={{ color: currentMode === "night" && !isPoster ? "#ffffff" : undefined }}
-                  className={`flex-1 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all ${
-                    currentMode === "night"
-                      ? isPoster
-                        ? "bg-[#111111]/10 text-[#111111]"
-                        : "bg-white/20 text-white keep-white font-black"
-                      : isPoster
-                        ? "text-[#111111]/50"
-                        : "text-zinc-400"
-                  }`}
-                >
-                  <Moon size={14} />
-                  <span>Dark Mode</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => handleModeSwitch("poster", e)}
-                  style={{ color: currentMode === "poster" && isPoster ? "#ffffff" : undefined }}
-                  className={`flex-1 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                    currentMode === "poster"
-                      ? isPoster
-                        ? "bg-[#111111] text-white keep-white font-black shadow-sm"
-                        : "bg-white text-zinc-950 font-black"
-                      : isPoster
-                        ? "text-[#111111]/50"
-                        : "text-zinc-400"
-                  }`}
-                >
-                  <Sparkles size={14} />
-                  <span style={{ color: currentMode === "poster" && isPoster ? "#ffffff" : undefined }}>Poster Mode</span>
-                </button>
+              <div className="flex items-center justify-between mb-4">
+                <span className="edition-label">Appearance</span>
+                <ThemeButton/>
               </div>
 
               {/* Navigation Links */}
               <nav className="flex flex-col gap-2 mb-6">
                 {navLinks.map((link) => {
                   const Icon = link.icon
-                  const isActive = pathname === link.href
+                  const isActive = pathname === link.href || (link.href === "/home" && pathname === "/")
                   return (
                     <Link
                       key={link.href}
                       href={link.href}
+                      aria-current={isActive ? "page" : undefined}
                       onClick={() => setMenuOpen(false)}
                       className={`flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold transition-all no-underline ${
                         isActive
@@ -732,7 +573,7 @@ export function Header({ onLoginClick, solid, mode, onModeChange }: HeaderProps 
               exit={{ opacity: 0, scale: 0.94 }}
               transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
-              className={`w-full max-w-sm rounded-3xl p-6 text-center relative ${
+              role="dialog" aria-modal="true" aria-label="Share EdutechSRM" className={`edition-panel share-panel w-full max-w-sm rounded-3xl p-6 text-center relative ${
                 isPoster
                   ? "bg-[#f7f5f0] border-3 border-[#111111] shadow-[6px_6px_0px_#111111]"
                   : "bg-zinc-900 border border-white/10 shadow-2xl"
@@ -762,7 +603,7 @@ export function Header({ onLoginClick, solid, mode, onModeChange }: HeaderProps 
                   isPoster ? "text-[#111111]/60" : "text-zinc-400"
                 }`}
               >
-                Scan or share with friends
+                Scan the code or send a link
               </p>
 
               <div
@@ -775,10 +616,10 @@ export function Header({ onLoginClick, solid, mode, onModeChange }: HeaderProps 
 
               <div className="flex flex-col gap-2.5">
                 <button
-                  onClick={async () => {
+                  data-action="primary" onClick={async () => {
                     const url = "https://edutechsrm.in"
                     const title = "edutechsrm"
-                    const text = "SRM attendance, timetable & marks — all in one place"
+                    const text = "Your SRM timetable, courses and campus tools in one place."
                     if (typeof navigator.share === "function") {
                       try {
                         await navigator.share({ title, text, url })
@@ -807,9 +648,9 @@ export function Header({ onLoginClick, solid, mode, onModeChange }: HeaderProps 
                 <button
                   onClick={async (e) => {
                     try {
-                      await navigator.clipboard.writeText("https://edutechsrm.in")
                       const btn = e.currentTarget
-                      const orig = btn.textContent
+                      await navigator.clipboard.writeText("https://edutechsrm.in")
+                      const orig = "Copy link"
                       btn.textContent = "Copied!"
                       setTimeout(() => {
                         btn.textContent = orig

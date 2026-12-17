@@ -1,5 +1,6 @@
 "use client"
 
+import { PageTitle } from "./page-title"
 import { useState, useEffect, useMemo, useCallback, useSyncExternalStore } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { 
@@ -97,7 +98,7 @@ function FacultyCard({ f, isPoster }: { f: Faculty; isPoster?: boolean }) {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.97 }}
       transition={{ duration: 0.2 }}
-      className={`group relative rounded-2xl p-4 transition-all flex flex-col justify-between ${
+      className={`faculty-entry group relative rounded-2xl p-4 transition-all flex flex-col justify-between ${
         isPoster
           ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] hover:shadow-[5px_5px_0px_#111111] text-[#111111]"
           : "border border-white/5 bg-zinc-900/50 hover:bg-zinc-900/80 hover:border-emerald-500/30 shadow-md hover:shadow-xl hover:shadow-black/40"
@@ -126,7 +127,7 @@ function FacultyCard({ f, isPoster }: { f: Faculty; isPoster?: boolean }) {
 
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-1">
-              <h3 className={`text-sm font-bold truncate transition-colors ${
+              <h3 className={`text-sm font-bold transition-colors ${
                 isPoster ? "text-[#111111] group-hover:text-emerald-700" : "text-zinc-100 group-hover:text-emerald-300"
               }`} title={f.name}>
                 {f.name}
@@ -146,7 +147,7 @@ function FacultyCard({ f, isPoster }: { f: Faculty; isPoster?: boolean }) {
               )}
             </div>
 
-            <p className={`text-[11px] font-medium truncate ${
+            <p className={`text-[11px] font-medium ${
               isPoster ? "text-emerald-700 font-semibold" : "text-emerald-400/90"
             }`} title={f.designation}>
               {f.designation}
@@ -170,17 +171,8 @@ function FacultyCard({ f, isPoster }: { f: Faculty; isPoster?: boolean }) {
         </div>
 
         {/* Cabin / Staff Room Highlight */}
-        <div className={`mt-3 rounded-xl px-2.5 py-1.5 flex items-center gap-2 ${
-          isPoster
-            ? "bg-emerald-50 border border-emerald-400/40 text-emerald-950 font-bold"
-            : "bg-emerald-500/5 border border-emerald-500/15 text-emerald-300 font-semibold"
-        }`}>
-          <MapPin className={`w-3.5 h-3.5 shrink-0 ${isPoster ? "text-emerald-700" : "text-emerald-400"}`} />
-          <div className="min-w-0 flex-1">
-            <span className={`text-[11px] truncate block ${isPoster ? "text-emerald-950 font-bold" : "text-emerald-300"}`} title={f.staffRoom}>
-              {f.staffRoom || "Faculty Cabin"}
-            </span>
-          </div>
+        <div className="staff-room">
+          <MapPin size={16} /> {f.staffRoom || "Faculty cabin"}
         </div>
 
         {/* Details: Specialization & Full Dept */}
@@ -188,7 +180,7 @@ function FacultyCard({ f, isPoster }: { f: Faculty; isPoster?: boolean }) {
           {f.fullDepartment && f.fullDepartment !== f.department && (
             <div className="flex items-center gap-1.5">
               <Building2 className={`w-3.5 h-3.5 shrink-0 ${isPoster ? "text-[#111111]/60" : "text-zinc-500"}`} />
-              <span className={`truncate text-[10.5px] ${isPoster ? "text-[#333333] font-medium" : "text-zinc-400"}`} title={f.fullDepartment}>
+              <span className={`text-[10.5px] ${isPoster ? "text-[#333333] font-medium" : "text-zinc-400"}`} title={f.fullDepartment}>
                 {f.fullDepartment}
               </span>
             </div>
@@ -410,27 +402,13 @@ export function FinderSection({
   }, [department])
 
   return (
-    <div className={`min-h-full ${standalone ? "pt-24 sm:pt-28 lg:pt-32" : "pt-[3.75rem]"} pb-20 px-3 sm:px-4 lg:px-8 lg:pb-8 w-full max-w-7xl mx-auto`}>
+    <div className={`faculty-directory min-h-full ${standalone ? "pt-24 sm:pt-28 lg:pt-32" : "pt-[3.75rem]"} pb-20 px-3 sm:px-4 lg:px-8 lg:pb-8 w-full max-w-7xl mx-auto`}>
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+      <div className="section-intro flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
         <div>
-          <p className={`font-bold text-[10px] uppercase tracking-widest mb-1 ${isPoster ? "text-[#111111]/70" : "text-zinc-500"}`}>
-            Campus Directory
-          </p>
-          <h1 className={`text-2xl sm:text-3xl font-bold tracking-tight font-display flex items-center gap-2.5 ${
-            isPoster ? "text-[#111111]" : "text-zinc-100"
-          }`}>
-            Faculty Finder
-            <span className={`text-xs px-2.5 py-0.5 rounded-full font-sans font-semibold ${
-              isPoster
-                ? "bg-[#111111] text-white"
-                : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-            }`}>
-              {totalCount > 0 ? `${totalCount.toLocaleString()} Faculty` : "SRMIST KTR"}
-            </span>
-          </h1>
+          <PageTitle page="finder" label="Tools">Faculty <em>finder</em></PageTitle>
           <p className={`text-xs mt-1 ${isPoster ? "text-[#444444]" : "text-zinc-400"}`}>
-            Quickly locate staff rooms, faculty cabins, official emails, and research areas.
+            {totalCount>0?totalCount.toLocaleString()+" faculty · ":""}Kattankulathur campus
           </p>
         </div>
       </div>
@@ -440,7 +418,7 @@ export function FinderSection({
         <Search className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isPoster ? "text-[#111111]" : "text-zinc-500"}`} />
         <input
           type="text"
-          placeholder="Search by teacher name, faculty ID, staff room, email, or department..."
+          aria-label="Search faculty" placeholder="Name, ID, email or cabin"
           value={search}
           onChange={(e) => { setSearch(e.target.value); setShowSuggestions(true); setPage(1) }}
           onFocus={() => setShowSuggestions(true)}
@@ -469,7 +447,7 @@ export function FinderSection({
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              className={`absolute top-full left-0 right-0 mt-1.5 z-20 rounded-xl overflow-hidden shadow-2xl ${
+              className={`edition-menu absolute top-full left-0 right-0 mt-1.5 z-20 rounded-xl overflow-hidden shadow-2xl ${
                 isPoster
                   ? "bg-white border-2 border-[#111111] shadow-[4px_4px_0px_#111111]"
                   : "border border-white/10 bg-zinc-900/95 backdrop-blur-xl"
@@ -501,11 +479,11 @@ export function FinderSection({
 
       {/* Clean Single-Row Horizontal Department Filter */}
       <div className="mb-6">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none scroll-smooth">
+        <div className="browse-filters flex items-center gap-2 overflow-x-auto pb-1 scroll-smooth">
           {PRIMARY_DEPT_TABS.map((tab) => (
             <button
               key={tab.id}
-              onClick={() => { setDepartment(tab.id); setSearch(""); setPage(1) }}
+              aria-pressed={department === tab.id} onClick={() => { setDepartment(tab.id); setSearch(""); setPage(1) }}
               className={`whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all ${
                 department === tab.id
                   ? isPoster
@@ -524,7 +502,7 @@ export function FinderSection({
           {allDepartments.length > 0 && (
             <div className="relative shrink-0">
               <select
-                value={isCustomDepartment ? department : ""}
+                data-active={isCustomDepartment} value={isCustomDepartment ? department : ""}
                 onChange={(e) => {
                   if (e.target.value) {
                     setDepartment(e.target.value)
@@ -641,7 +619,7 @@ export function FinderSection({
               {pageNumbers.map((p) => (
                 <button
                   key={p}
-                  onClick={() => goToPage(p)}
+                  aria-current={page===p?"page":undefined} onClick={() => goToPage(p)}
                   className={`w-8 h-8 rounded-lg text-xs font-bold transition-all ${
                     page === p
                       ? isPoster

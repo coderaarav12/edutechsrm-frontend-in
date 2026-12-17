@@ -1,9 +1,11 @@
 "use client"
 
+import { SyncButton } from "./sync-button"
+import { PageTitle } from "./page-title"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
-  RefreshCw, MapPin, User, BookOpen, LogIn,
+  MapPin, User, BookOpen, LogIn,
   ChevronLeft, ChevronRight, Calendar, List, Grid3X3,
   GraduationCap, Users, Moon, Coffee, Sunset, X, Hash, Award, Download, Sparkles, Clock3, Trash2, CalendarDays,
 } from "lucide-react"
@@ -11,23 +13,9 @@ import { useAuth } from "@/lib/auth-context"
 import { useTheme, useIsPosterTheme } from "@/lib/theme-context"
 import { LoginModal } from "./login-modal"
 import { expandCustomClassesByDate, getCoveredHoursForClass, useCustomPlanner } from "@/lib/custom-planner"
-import { AIPromoBadge } from "@/components/ai-promo-badge"
 import { useStudentPortal } from "@/lib/student-portal-context"
 
-const TIME_SLOTS = [
-  { hour: 1,  time: "08:00 - 08:50", short: "8:00"  },
-  { hour: 2,  time: "08:50 - 09:40", short: "8:50"  },
-  { hour: 3,  time: "09:45 - 10:35", short: "9:45"  },
-  { hour: 4,  time: "10:40 - 11:30", short: "10:40" },
-  { hour: 5,  time: "11:35 - 12:25", short: "11:35" },
-  { hour: 6,  time: "12:30 - 01:20", short: "12:30" },
-  { hour: 7,  time: "01:25 - 02:15", short: "1:25"  },
-  { hour: 8,  time: "02:20 - 03:10", short: "2:20"  },
-  { hour: 9,  time: "03:10 - 04:00", short: "3:10"  },
-  { hour: 10, time: "04:00 - 04:50", short: "4:00"  },
-  { hour: 11, time: "04:50 - 05:30", short: "4:50"  },
-  { hour: 12, time: "05:30 - 06:10", short: "5:30"  },
-]
+import { TIME_SLOTS } from "@/lib/today-plan"
 
 const WEEKDAYS  = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 const FULL_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
@@ -256,63 +244,25 @@ function DayClassesList({
   // Collapsed state for past classes
   const [showPast, setShowPast] = useState(false)
 
-  if (selectedDay?.isWeekend) {
-    return (
-      <div className={`text-center py-16 rounded-3xl p-8 overflow-hidden relative ${
-        isPoster
-          ? "bg-white border-2 border-[#111111] shadow-[4px_4px_0px_#111111]"
-          : "bg-zinc-900/60 ring-1 ring-white/5"
-      }`}>
-        <motion.div
-          animate={{ y: [0, -4, 0], opacity: [0.3, 0.6, 0.3] }}
-          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-          className="w-12 h-12 mx-auto mb-4"
-        >
-          <Moon className={`w-full h-full ${isPoster ? "text-zinc-600" : "text-zinc-500/40"}`} />
-        </motion.div>
-        <p className={`text-lg font-bold ${isPoster ? "text-[#111111]" : "text-zinc-400"}`}>{selectedDay.dayName}</p>
-        {dateToHoliday[selectedDay.date] ? (
-          <div className={`mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-full ${
-            isPoster
-              ? "bg-[#fef3c7] text-[#111111] border-2 border-[#111111] shadow-[2px_2px_0px_#111111]"
-              : "bg-emerald-500/10 ring-1 ring-emerald-500/20 text-emerald-400"
-          }`}>
-            <span className="text-lg"><HolidayIcon size="w-5 h-5" /></span>
-            <span className="font-bold">{dateToHoliday[selectedDay.date]}</span>
-          </div>
-        ) : (
-          <p className={`text-sm mt-1 ${isPoster ? "text-zinc-600 font-medium" : "text-zinc-500/60"}`}>No classes — enjoy your weekend!</p>
-        )}
-      </div>
-    )
-  }
-
   const dayAssignments = assignments?.filter(
     (a: any) => a.status !== "done" && a.dueDate === selectedDay?.date
   ) || []
 
-  if (selectedDayClasses.length === 0 && dayAssignments.length === 0) {
-    return (
-      <div className={`text-center py-16 rounded-3xl p-8 overflow-hidden relative ${
-        isPoster
-          ? "bg-white border-2 border-[#111111] shadow-[4px_4px_0px_#111111]"
-          : "bg-zinc-900/60 ring-1 ring-white/5"
-      }`}>
-        {selectedDay && dateToHoliday[selectedDay.date] ? (
-          <>
-            <div className="text-5xl mb-4"><HolidayIcon size="w-10 h-10" /></div>
-            <p className={`text-xl font-bold ${isPoster ? "text-[#111111]" : "text-emerald-400"}`}>{dateToHoliday[selectedDay.date]}</p>
-            <p className={`text-sm mt-2 ${isPoster ? "text-zinc-600 font-medium" : "text-zinc-400"}`}>Holiday — no classes today</p>
-          </>
-        ) : (
-          <>
-            <Calendar className={`w-12 h-12 mx-auto mb-4 ${isPoster ? "text-zinc-600" : "text-zinc-500/40"}`} />
-            <p className={`text-lg font-bold ${isPoster ? "text-[#111111]" : "text-zinc-400"}`}>No Classes Scheduled</p>
-            <p className={`text-sm mt-1 ${isPoster ? "text-zinc-600 font-medium" : "text-zinc-500/60"}`}>This may be a holiday or free day</p>
-          </>
-        )}
+  if (!selectedDayClasses.length && !dayAssignments.length) {
+    const holiday = selectedDay && dateToHoliday[selectedDay.date]
+    return <div className="day-off" key={selectedDay?.date}>
+      <svg viewBox="0 0 110 78" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        <g className="day-sun">
+          <circle cx="55" cy="51" r="23" fill="currentColor"/>
+          {[-72,-36,0,36,72].map(a=><path key={a} transform={"rotate("+a+" 55 51)"} d="M55 18v-8"/>)}
+        </g>
+        <path fill="var(--surface)" stroke="none" d="M0 51h110v27H0z"/>
+        <path d="M7 51h96m-79 9h62m-47 9h32"/>
+      </svg>
+      <div><small>{holiday?"Holiday":selectedDay?.isWeekend?"Weekend":"Free day"}</small>
+        <h3>{holiday || selectedDay?.dayName}</h3><p>No classes scheduled</p>
       </div>
-    )
+    </div>
   }
 
   const lastClass = selectedDayClasses[selectedDayClasses.length - 1]
@@ -375,7 +325,7 @@ function DayClassesList({
           </div>
 
           {/* Content card */}
-          <div className={`flex-1 min-w-0 rounded-2xl p-4 transition-all group relative overflow-hidden ${
+          <div data-lesson={isCurrentClass?"current":dimmed?"past":"scheduled"} className={`flex-1 min-w-0 rounded-2xl p-4 transition-all group relative overflow-hidden ${
             isPoster
               ? (isCurrentClass
                   ? "bg-white border-2 border-[#111111] shadow-[4px_4px_0px_#111111]"
@@ -686,28 +636,18 @@ export function TimetableSection({ onNavigate }: { onNavigate?: (tab: TabType) =
   }, [portalData?.examTimetable])
 
   useEffect(() => {
-    const el = dayScrollRef.current
-    const btn = dayButtonRefs.current[selectedDayIndex]
-    if (el && btn) {
-      const containerRect = el.getBoundingClientRect()
-      const btnRect = btn.getBoundingClientRect()
-      el.scrollLeft += btnRect.left - containerRect.left - el.offsetWidth / 2 + btn.offsetWidth / 2
+    const rail = dayScrollRef.current
+    const selected = dayButtonRefs.current[selectedDayIndex]
+    if (!rail || !selected) return
+    const center = () => {
+      const rect = selected.getBoundingClientRect()
+      rail.scrollLeft += rect.left - rail.getBoundingClientRect().left + (rect.width - rail.clientWidth)/2
     }
-  }, [selectedDayIndex, baseDate])
-
-  // Scroll to center on initial mount
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const el = dayScrollRef.current
-      const btn = dayButtonRefs.current[selectedDayIndex]
-      if (el && btn) {
-        const containerRect = el.getBoundingClientRect()
-        const btnRect = btn.getBoundingClientRect()
-        el.scrollLeft += btnRect.left - containerRect.left - el.offsetWidth / 2 + btn.offsetWidth / 2
-      }
-    }, 0)
-    return () => clearTimeout(timer)
-  }, [])
+    center()
+    const observer = new ResizeObserver(center)
+    observer.observe(rail)
+    return () => observer.disconnect()
+  }, [selectedDayIndex, baseDate, viewMode])
 
   const selectedDay   = navDays[selectedDayIndex]
   const currentHour   = getCurrentHour()
@@ -1100,11 +1040,10 @@ export function TimetableSection({ onNavigate }: { onNavigate?: (tab: TabType) =
     <div className="min-h-full pt-[3.75rem] pb-20 px-3 sm:px-4 lg:px-8 lg:pb-8 w-full">
 
         {/* ── Header ── */}
-        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-          <div className="flex items-center justify-between mb-2">
-            <p className={`font-bold text-[10px] uppercase tracking-widest ${isPoster ? "text-zinc-600 font-mono" : "text-zinc-500"}`}>Weekly Rhythm</p>
+        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="mb-6 schedule-head">
+          <div className="schedule-controls">
             <div className="flex items-center gap-2">
-              <div className="hidden md:flex items-center gap-1.5">
+              <div className="schedule-actions hidden md:flex items-center gap-1.5">
                 <motion.button whileTap={{ scale: 0.9 }} onClick={handleExportDayOrders}
                   className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-xl transition-all ${
                     isPoster
@@ -1128,14 +1067,13 @@ export function TimetableSection({ onNavigate }: { onNavigate?: (tab: TabType) =
                   Add class
                 </motion.button>
               </div>
-              <AIPromoBadge page="timetable" />
-              <div className={`flex rounded-lg p-0.5 ${
+              <div className={`view-switch flex rounded-lg p-0.5 ${
                 isPoster
                   ? "bg-[#e8e6dc] border-2 border-[#111111] shadow-[2px_2px_0px_#111111]"
                   : "bg-zinc-900 border border-white/5 shadow-inner"
               }`}>
                 {(["today", "list", "week"] as const).map((mode, i) => (
-                  <motion.button key={mode} whileTap={{ scale: 0.9 }} onClick={() => setViewMode(mode)}
+                  <motion.button key={mode} whileTap={{ scale: 0.9 }} aria-pressed={viewMode === mode} onClick={() => setViewMode(mode)}
                     className={`h-7 w-7 flex items-center justify-center rounded transition-all cursor-pointer ${
                       viewMode === mode
                         ? isPoster
@@ -1146,25 +1084,18 @@ export function TimetableSection({ onNavigate }: { onNavigate?: (tab: TabType) =
                           : "text-zinc-500 hover:text-zinc-300"
                     }`}
                     style={isPoster && viewMode !== mode ? { color: "#111111" } : undefined}
-                    title={mode === "today" ? "Day View" : mode === "list" ? "List View" : "Week View"}>
+                    aria-label={mode === "today" ? "Day view" : mode + " view"} title={mode === "today" ? "Day View" : mode === "list" ? "List View" : "Week View"}>
                     {i === 0 ? <Calendar className="w-3.5 h-3.5" strokeWidth={isPoster ? 2.5 : 2} /> : i === 1 ? <List className="w-3.5 h-3.5" strokeWidth={isPoster ? 2.5 : 2} /> : <Grid3X3 className="w-3.5 h-3.5" strokeWidth={isPoster ? 2.5 : 2} />}
                   </motion.button>
                 ))}
               </div>
-              <motion.button whileTap={{ scale: 0.9 }} onClick={refreshData} disabled={isLoading}
-                className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all disabled:opacity-40 ${
-                  isPoster
-                    ? "bg-white text-[#111111] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] hover:bg-zinc-50"
-                    : "text-zinc-500 bg-zinc-900/60 ring-1 ring-white/5 hover:text-zinc-300"
-                }`}>
-                <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
-              </motion.button>
+              <SyncButton subject="timetable" onSync={refreshData} busy={isLoading} />
             </div>
           </div>
 
           <div className="flex items-center gap-6">
             <div className="flex-1 min-w-0">
-              <h1 className={`text-3xl font-bold tracking-tight font-display ${isPoster ? "text-[#111111]" : "text-zinc-100"}`}>My Timetable</h1>
+              <PageTitle page="timetable" label="Academics">My <em>timetable</em></PageTitle>
               <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                 <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${
                   isPoster
@@ -1265,120 +1196,26 @@ export function TimetableSection({ onNavigate }: { onNavigate?: (tab: TabType) =
         {/* ── 3-Week Navigation ── */}
         {viewMode === "today" && (
           <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-            <div className={`flex items-center gap-1.5 p-1.5 rounded-xl lg:justify-center ${
-              isPoster
-                ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
-                : "bg-zinc-900 ring-1 ring-white/5 shadow-inner"
-            }`}>
-              <motion.button whileTap={{ scale: 0.9 }} onClick={goToPrevDay}
-                className={`flex items-center justify-center w-8 h-8 rounded-lg shrink-0 transition-colors ${
-                  isPoster ? "text-[#111111] hover:bg-zinc-100" : "text-zinc-500 hover:text-zinc-300"
-                }`}>
-                <ChevronLeft className="w-4 h-4" />
-              </motion.button>
-
-              <div ref={dayScrollRef} className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-0.5">
-                <div className="flex min-w-max gap-1 px-1 lg:justify-center">
-                  {navDays.map((day, index) => {
-                    const isSelected = selectedDayIndex === index
-                    const holiday    = dateToHoliday[day.date]
-                    const isHoliday  = holiday && !day.isWeekend && !finalDateToDayOrder[day.date]
-                    return (
-                      <motion.button
-                        key={day.date}
-                        ref={(node) => { dayButtonRefs.current[index] = node }}
-                        whileTap={{ scale: 0.93 }}
-                        onClick={() => setSelectedDayIndex(index)}
-                        className={`flex flex-col items-center min-w-[52px] sm:min-w-[64px] py-2 px-1 sm:py-2.5 sm:px-2 rounded-lg transition-all cursor-pointer ${
-                          isSelected
-                            ? isPoster
-                              ? "bg-[#111111] text-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] keep-white"
-                              : "bg-zinc-800 shadow-md border border-white/5"
-                            : isPoster
-                              ? "bg-transparent border border-transparent hover:bg-[#e8e6dc]/60 hover:border-[#111111]/20 text-zinc-800"
-                              : "bg-transparent border border-transparent"
-                        }`}
-                      >
-                        <span className={`text-[9px] uppercase font-bold tracking-wider ${
-                          isSelected
-                            ? isPoster ? "text-white keep-white" : "text-emerald-400"
-                            : isPoster ? "text-zinc-700 font-bold" : "text-zinc-500"
-                        }`}>{day.shortDay}</span>
-                        <span className={`text-base font-black leading-tight ${
-                          isSelected
-                            ? isPoster ? "text-white keep-white" : "text-emerald-400"
-                            : day.isToday
-                            ? isPoster ? "text-[#111111]" : "text-zinc-100"
-                            : isPoster ? "text-[#111111]" : "text-zinc-400"
-                        }`}>{day.dayNum}</span>
-                        {day.isToday ? (
-                          <span
-                            className={`text-[8px] font-mono font-black mt-1 px-1.5 py-0.5 rounded tracking-wider leading-none select-none ${
-                              isSelected
-                                ? isPoster
-                                  ? "bg-white text-[#111111] border border-white shadow-xs"
-                                  : "bg-emerald-400 text-zinc-950 font-black"
-                                : isPoster
-                                  ? "bg-[#111111] text-white border border-[#111111]"
-                                  : "bg-emerald-500/15 text-emerald-400 border border-emerald-500/25"
-                            }`}
-                            style={isPoster ? (isSelected ? { background: "#ffffff", color: "#111111" } : { background: "#111111", color: "#ffffff" }) : undefined}
-                          >
-                            TODAY
-                          </span>
-                        ) : isHoliday ? (
-                          <span
-                            className={`text-[8px] font-mono font-black mt-1 px-1.5 py-0.5 rounded leading-none select-none border shadow-xs ${
-                              isSelected
-                                ? isPoster
-                                  ? "bg-amber-400 text-[#111111] border-amber-300"
-                                  : "text-amber-300 bg-amber-500/20 border-amber-400/30"
-                                : isPoster
-                                  ? "bg-amber-100 text-amber-900 border-amber-300"
-                                  : "text-amber-400 bg-amber-500/15 border-amber-500/30"
-                            }`}
-                            style={isPoster ? (isSelected ? { background: "#fbbf24", color: "#111111", borderColor: "#f59e0b" } : { background: "#fef3c7", color: "#78350f", borderColor: "#fcd34d" }) : undefined}
-                          >
-                            H
-                          </span>
-                        ) : day.isWeekend ? (
-                          <span
-                            className={`text-[8px] font-mono font-bold mt-1 px-1.5 py-0.5 rounded leading-none select-none border ${
-                              isSelected
-                                ? isPoster
-                                  ? "bg-white/20 text-white border-white/30"
-                                  : "text-zinc-300 bg-white/10 border-white/10"
-                                : isPoster
-                                  ? "bg-[#e5e2da] text-zinc-700 border-zinc-300"
-                                  : "text-zinc-500 bg-zinc-800/80 border-transparent"
-                            }`}
-                            style={isPoster ? (isSelected ? { background: "rgba(255,255,255,0.2)", color: "#ffffff", borderColor: "rgba(255,255,255,0.3)" } : { background: "#e5e2da", color: "#444444", borderColor: "#d4d0c5" }) : undefined}
-                          >
-                            W
-                          </span>
-                        ) : null}
-                      </motion.button>
-                    )
-                  })}
-                </div>
+            <div className="day-picker">
+              <button aria-label="Previous day" onClick={goToPrevDay}><ChevronLeft size={17}/></button>
+              <div ref={dayScrollRef} className="date-rail">
+                {navDays.map((day,index)=>{
+                  const holiday = !dateToClasses[day.date]?.length && dateToHoliday[day.date]
+                  return <button key={day.date} ref={node=>{ dayButtonRefs.current[index]=node }}
+                    aria-current={day.isToday?"date":undefined} aria-pressed={selectedDayIndex===index}
+                    aria-label={day.dayName+" "+day.date+(holiday?", "+holiday:"")}
+                    data-schedule-date={day.date} onClick={()=>setSelectedDayIndex(index)}>
+                    <span>{day.shortDay}</span><strong>{day.dayNum}</strong>
+                    {day.isToday?<span className="today-tag">Today</span>:holiday?<span className="holiday-dot"/>:null}
+                  </button>
+                })}
               </div>
-
-              <motion.button whileTap={{ scale: 0.9 }} onClick={goToNextDay}
-                className={`flex items-center justify-center w-8 h-8 rounded-lg shrink-0 transition-colors ${
-                  isPoster ? "text-[#111111] hover:bg-zinc-100" : "text-zinc-500 hover:text-zinc-300"
-                }`}>
-                <ChevronRight className="w-4 h-4" />
-              </motion.button>
+              <button aria-label="Next day" onClick={goToNextDay}><ChevronRight size={17}/></button>
             </div>
 
             {!selectedDay?.isToday && (
               <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="flex justify-center mt-3">
-                <motion.button whileTap={{ scale: 0.95 }} onClick={goToToday}
-                  className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-xl transition-all ${
-                    isPoster
-                      ? "bg-white text-[#111111] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] hover:bg-zinc-50"
-                      : "text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20"
-                  }`}>
+                <motion.button whileTap={{ scale: 0.95 }} onClick={goToToday} className="jump-today">
                   <Calendar className="w-3.5 h-3.5" /> Back to Today
                 </motion.button>
               </motion.div>
@@ -1481,13 +1318,7 @@ export function TimetableSection({ onNavigate }: { onNavigate?: (tab: TabType) =
                             </span>
                           )}
                           {day.isToday && (
-                            <span className={`text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-lg ${
-                              isPoster
-                                ? "bg-[#111111] text-white border border-[#111111] shadow-[1px_1px_0px_#111111] keep-white"
-                                : "text-emerald-400 bg-emerald-500/10 ring-1 ring-emerald-500/20"
-                            }`}>
-                              Today
-                            </span>
+                            <span className="today-tag">Today</span>
                           )}
                           {holiday && !dayOrder && (
                             <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg ${
@@ -1611,7 +1442,7 @@ export function TimetableSection({ onNavigate }: { onNavigate?: (tab: TabType) =
                             <HolidayIcon size="w-7 h-7" />
                               </button>
                             )}
-                            {day.isToday && <p className="text-[7px] text-emerald-400 font-black m-0 tracking-wider">TODAY</p>}
+                            {day.isToday && <span className="today-tag">Today</span>}
                           </div>
                         )
                       })}
@@ -1722,7 +1553,7 @@ export function TimetableSection({ onNavigate }: { onNavigate?: (tab: TabType) =
                       animate={{ y: 0, opacity: 1 }}
                       exit={{ y: "100%", opacity: 0 }}
                       transition={{ type: "spring", damping: 28, stiffness: 340 }}
-                      className={`fixed bottom-0 left-0 right-0 z-50 max-w-[480px] mx-auto rounded-t-3xl overflow-hidden ${
+                      className={`edition-panel lesson-sheet fixed bottom-0 left-0 right-0 z-50 max-w-[480px] mx-auto rounded-t-3xl overflow-hidden ${
                         isPoster
                           ? "bg-white border-2 border-b-0 border-[#111111] shadow-[0px_-6px_20px_rgba(0,0,0,0.15)] text-[#111111]"
                           : "bg-zinc-900/80 backdrop-blur-md border border-white/5 shadow-2xl"
@@ -1875,7 +1706,7 @@ export function TimetableSection({ onNavigate }: { onNavigate?: (tab: TabType) =
                       animate={{ y: 0, opacity: 1 }}
                       exit={{ y: "100%", opacity: 0 }}
                       transition={{ type: "spring", damping: 28, stiffness: 340 }}
-                      className={`fixed bottom-0 left-0 right-0 z-50 max-w-[480px] mx-auto rounded-t-3xl overflow-hidden ${
+                      className={`edition-panel lesson-sheet fixed bottom-0 left-0 right-0 z-50 max-w-[480px] mx-auto rounded-t-3xl overflow-hidden ${
                         isPoster
                           ? "bg-white border-2 border-b-0 border-[#111111] shadow-[0px_-6px_20px_rgba(0,0,0,0.15)] text-[#111111]"
                           : "bg-zinc-900/80 backdrop-blur-md border border-emerald-500/15 shadow-2xl"

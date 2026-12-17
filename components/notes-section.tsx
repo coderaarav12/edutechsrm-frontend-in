@@ -1,5 +1,6 @@
 "use client"
 
+import { PageTitle } from "./page-title"
 import { useState, useMemo } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { FileText, BookOpen, ExternalLink, ChevronLeft, GraduationCap, BookMarked, Sparkles, ArrowRight, Library, Lightbulb, Layers } from "lucide-react"
@@ -7,7 +8,6 @@ import { BranchSyllabus } from "@/components/branch-syllabus"
 import { NOTES_DATA, type SemesterResources, type SubjectResources } from "@/lib/notes-data"
 import { useAuth } from "@/lib/auth-context"
 import { DriveViewer } from "@/components/drive-viewer"
-import { AIPromoBadge } from "@/components/ai-promo-badge"
 
 const SEM_COLORS = ["#34d399", "#38bdf8", "#a78bfa", "#f97316", "#f59e0b", "#f472b6", "#34d399", "#fb923c"]
 
@@ -59,10 +59,9 @@ export function NotesSection() {
     <div className="min-h-full pt-[3.75rem] pb-20 px-3 sm:px-4 lg:px-8 lg:pb-8 w-full">
 
       {/* Header */}
-      <div className="flex justify-between items-start mb-8">
+      <div className="section-intro flex justify-between items-start mb-8">
         <div>
-          <h2 className="text-zinc-500 font-bold text-[10px] uppercase tracking-widest mb-1">Study Material</h2>
-          <h1 className="text-3xl font-bold text-zinc-100 tracking-tight font-display">Notes &amp; PYQs</h1>
+          <PageTitle page="notes" label="Academics">Notes <em>&amp; PYQs</em></PageTitle>
           <p className="text-zinc-500 text-[11px] mt-1 font-medium">
             {totalSubjects} subjects across {NOTES_DATA.length} semesters
           </p>
@@ -76,7 +75,6 @@ export function NotesSection() {
             </span>
           </div>
         </div>
-        <AIPromoBadge page="notes" />
       </div>
 
       {/* Breadcrumb Back */}
@@ -97,15 +95,15 @@ export function NotesSection() {
 
       {/* View Toggle */}
       {!selectedSem && !selectedSubject && (
-        <div className="flex items-center gap-2 mb-4">
+        <div className="view-switch flex items-center gap-2 mb-4">
           <button
-            onClick={() => setShowBranchwise(false)}
+            aria-pressed={!showBranchwise} onClick={() => setShowBranchwise(false)}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${!showBranchwise ? "bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/20" : "bg-zinc-900/40 text-zinc-500 ring-1 ring-white/5 hover:text-zinc-300"}`}
           >
             <GraduationCap size={12} /> By Semester
           </button>
           <button
-            onClick={() => setShowBranchwise(true)}
+            aria-pressed={showBranchwise} onClick={() => setShowBranchwise(true)}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${showBranchwise ? "bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/20" : "bg-zinc-900/40 text-zinc-500 ring-1 ring-white/5 hover:text-zinc-300"}`}
           >
             <Layers size={12} /> Branch-wise Syllabus
@@ -121,9 +119,8 @@ export function NotesSection() {
       {/* Semester Grid */}
       {!selectedSem && !showBranchwise && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {NOTES_DATA.map((sem, i) => {
-              const color = SEM_COLORS[i]
+          <div className="library-index">
+            {NOTES_DATA.map((sem) => {
               const subjCount = sem.subjects.length
               const totalNotes = sem.subjects.reduce((s, sub) => s + sub.notes.length, 0)
               const totalPyqs = sem.subjects.reduce((s, sub) => s + sub.pyqs.length, 0)
@@ -133,35 +130,15 @@ export function NotesSection() {
                   key={sem.semester}
                   whileTap={{ scale: 0.96 }}
                   onClick={() => setSelectedSem(sem.semester)}
-                  className="group text-left rounded-2xl p-5 transition-all relative overflow-hidden bg-zinc-900/40 ring-1 ring-white/5 hover:ring-zinc-700 hover:bg-zinc-900/60"
+                  className="semester-link"
+                  aria-current={isCurrent ? "step" : undefined}
                 >
-                  {isCurrent && (
-                    <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-emerald-400 to-emerald-600" />
-                  )}
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm mb-3"
-                    style={{ background: `${color}18`, border: `1px solid ${color}30`, color }}
-                  >
-                    {sem.semester}
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-zinc-200">
-                      Semester {sem.semester}
-                      {isCurrent && <span className="ml-1.5 text-[9px] font-semibold uppercase tracking-wider text-emerald-400">Current</span>}
-                    </p>
-                    <p className="text-[10px] text-zinc-500 font-medium mt-1">{subjCount} subjects</p>
-                    <div className="flex items-center gap-2.5 mt-2 text-[9px]">
-                      <span className="flex items-center gap-1" style={{ color: "#34d399" }}>
-                        <FileText className="w-2.5 h-2.5" />{totalNotes}
-                      </span>
-                      <span className="flex items-center gap-1" style={{ color: "#38bdf8" }}>
-                        <BookOpen className="w-2.5 h-2.5" />{totalPyqs}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <ArrowRight className="w-3.5 h-3.5" style={{ color }} />
-                  </div>
+                  <span className="volume-number">{String(sem.semester).padStart(2, "0")}</span>
+                  <span>
+                    <strong>Semester {sem.semester}</strong>{isCurrent && <small>Current</small>}
+                    <span className="volume-meta">{subjCount} subjects · {totalNotes} notes · {totalPyqs} PYQs</span>
+                  </span>
+                  <ArrowRight size={17} />
                 </motion.button>
               )
             })}
@@ -187,7 +164,7 @@ export function NotesSection() {
               >
                 {selectedSem}
               </div>
-              <p className="text-sm font-bold text-zinc-200">Semester {selectedSem}</p>
+              <p className="text-sm font-bold">Semester {selectedSem}</p>
               <p className="text-[10px] text-zinc-500 ml-auto">{semData?.subjects.length || 0} subjects</p>
             </div>
             {semData?.subjects.map((sub, i) => {
@@ -202,14 +179,14 @@ export function NotesSection() {
                   transition={{ delay: i * 0.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setSelectedSubject(sub.name)}
-                  className="group w-full text-left rounded-2xl p-4 transition-all bg-zinc-900/40 ring-1 ring-white/5 hover:ring-zinc-700 hover:bg-zinc-900/60 relative overflow-hidden"
+                  className="subject-entry group w-full text-left rounded-2xl p-4 transition-all bg-zinc-900/40 ring-1 ring-white/5 hover:ring-zinc-700 hover:bg-zinc-900/60 relative overflow-hidden"
                 >
                   <div className="flex items-center gap-4">
                     <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-zinc-800/80 ring-1 ring-white/5">
                       <Library className="w-4 h-4" style={{ color }} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold truncate text-zinc-200">{sub.name}</p>
+                      <p className="text-sm font-semibold">{sub.name}</p>
                       <div className="flex items-center gap-2.5 mt-1">
                         {noteCount > 0 && (
                           <span className="flex items-center gap-1 text-[9px]" style={{ color: "#34d399" }}>
@@ -250,9 +227,9 @@ export function NotesSection() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.15 }}
-            className="space-y-8"
+            className="subject-files space-y-8"
           >
-            <div className="flex items-center gap-4">
+            <div className="subject-banner flex items-center gap-4">
               <div
                 className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
                 style={{ background: `${SEM_COLORS[(selectedSem || 1) - 1]}18`, border: `1px solid ${SEM_COLORS[(selectedSem || 1) - 1]}30` }}
@@ -280,7 +257,7 @@ export function NotesSection() {
                     <button
                       key={i}
                       onClick={() => setDriveViewer({ url: item.url, title: item.title })}
-                      className="group flex items-center gap-3 rounded-xl px-4 py-3.5 bg-zinc-900/50 ring-1 ring-white/5 hover:bg-emerald-500/5 hover:ring-emerald-500/15 transition-all min-w-0 text-left w-full"
+                      className="resource-entry group flex items-center gap-3 rounded-xl px-4 py-3.5 bg-zinc-900/50 ring-1 ring-white/5 hover:bg-emerald-500/5 hover:ring-emerald-500/15 transition-all min-w-0 text-left w-full"
                     >
                       <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-zinc-800/80 ring-1 ring-white/5 group-hover:bg-emerald-500/10 group-hover:ring-emerald-500/20 transition-all">
                         <FileText size={13} className="text-zinc-400 group-hover:text-emerald-400 transition-colors" />
@@ -308,7 +285,7 @@ export function NotesSection() {
                     <button
                       key={i}
                       onClick={() => setDriveViewer({ url: item.url, title: item.title })}
-                      className="group flex items-center gap-3 rounded-xl px-4 py-3.5 bg-zinc-900/50 ring-1 ring-white/5 hover:bg-sky-500/5 hover:ring-sky-500/15 transition-all min-w-0 text-left w-full"
+                      className="resource-entry group flex items-center gap-3 rounded-xl px-4 py-3.5 bg-zinc-900/50 ring-1 ring-white/5 hover:bg-sky-500/5 hover:ring-sky-500/15 transition-all min-w-0 text-left w-full"
                     >
                       <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-zinc-800/80 ring-1 ring-white/5 group-hover:bg-sky-500/10 group-hover:ring-sky-500/20 transition-all">
                         <BookOpen size={13} className="text-zinc-400 group-hover:text-sky-400 transition-colors" />
@@ -336,7 +313,7 @@ export function NotesSection() {
                     <button
                       key={i}
                       onClick={() => setDriveViewer({ url: item.url, title: item.title })}
-                      className="group flex items-center gap-3 rounded-xl px-4 py-3.5 bg-zinc-900/50 ring-1 ring-white/5 hover:bg-amber-500/5 hover:ring-amber-500/15 transition-all min-w-0 text-left w-full"
+                      className="resource-entry group flex items-center gap-3 rounded-xl px-4 py-3.5 bg-zinc-900/50 ring-1 ring-white/5 hover:bg-amber-500/5 hover:ring-amber-500/15 transition-all min-w-0 text-left w-full"
                     >
                       <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-zinc-800/80 ring-1 ring-white/5 group-hover:bg-amber-500/10 group-hover:ring-amber-500/20 transition-all">
                         <Lightbulb size={13} className="text-zinc-400 group-hover:text-amber-400 transition-colors" />

@@ -1,9 +1,11 @@
 "use client"
 
+import { SyncButton } from "./sync-button"
+import { PageTitle } from "./page-title"
 import { useState, useMemo } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
-  RefreshCw, LogIn, CalendarDays, ChevronLeft, ChevronRight,
+  LogIn, CalendarDays, ChevronLeft, ChevronRight,
   Sparkles, BookOpen, FileText, Bell, Hash, X, MapPin, User,
   ClipboardCheck, CheckCircle2, Clock3, Plus, Trash2,
 } from "lucide-react"
@@ -11,7 +13,6 @@ import { useAuth } from "@/lib/auth-context"
 import { useStudentPortal } from "@/lib/student-portal-context"
 import { useIsPosterTheme } from "@/lib/theme-context"
 import { LoginModal } from "./login-modal"
-import { AIPromoBadge } from "@/components/ai-promo-badge"
 import { expandCustomClassesByDate, useCustomPlanner } from "@/lib/custom-planner"
 
 const MONTHS     = ["January","February","March","April","May","June","July","August","September","October","November","December"]
@@ -164,30 +165,21 @@ export function CalendarSection({ onNavigate }: { onNavigate: (tab: string) => v
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
           className="flex justify-between items-start mb-8 lg:col-span-2">
           <div>
-            <h2 className={`font-bold text-[10px] uppercase tracking-widest mb-1 ${isPoster ? "text-[#555555]" : "text-zinc-500"}`}>Calendar Flow</h2>
-            <h1 className={`text-3xl font-bold tracking-tight font-display ${isPoster ? "text-[#111111]" : "text-zinc-100"}`}>Calendar</h1>
+            <PageTitle page="calendar" label="Academics">Academic <em>calendar</em></PageTitle>
             <p className={`text-[11px] mt-1 flex items-center gap-1.5 ${isPoster ? "text-[#555555]" : "text-zinc-500"}`}>
               <span className={`w-1.5 h-1.5 rounded-full ${isPoster ? "bg-[#111111]" : "bg-emerald-400"}`} />
               {allCalendarEvents.length + customClasses.length} calendar items
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <AIPromoBadge page="calendar" />
-            <motion.button whileTap={{ scale: 0.9 }} onClick={refreshData} disabled={isLoading}
-              className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all disabled:opacity-40 ${
-                isPoster
-                  ? "bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] text-[#111111] hover:bg-[#f7f5f0]"
-                  : "text-zinc-500 bg-zinc-900/60 ring-1 ring-white/5 hover:text-zinc-300"
-              }`}>
-              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
-            </motion.button>
+            <SyncButton subject="calendar" onSync={refreshData} busy={isLoading} />
           </div>
         </motion.div>
 
         {/* Today hero */}
         <div className="space-y-6">
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
-          className={`rounded-2xl p-5 mb-6 transition-all ${
+          className={`day-summary rounded-2xl p-5 mb-6 transition-all ${
             isPoster
               ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
               : "bg-zinc-900/60 ring-1 ring-white/5"
@@ -238,7 +230,7 @@ export function CalendarSection({ onNavigate }: { onNavigate: (tab: string) => v
 
         {/* Filter tabs */}
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.08 }}
-          className={`flex justify-center rounded-xl p-1 mb-6 overflow-x-auto ${
+          className={`view-switch flex justify-center rounded-xl p-1 mb-6 overflow-x-auto ${
             isPoster
               ? "bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111]"
               : "bg-zinc-900 border border-white/5"
@@ -246,7 +238,7 @@ export function CalendarSection({ onNavigate }: { onNavigate: (tab: string) => v
           {(["all","holiday","exam","event","deadline"] as const).map(f => {
             const active = filter === f
             return (
-              <motion.button key={f} whileTap={{ scale: 0.93 }} onClick={() => setFilter(f)}
+              <motion.button key={f} whileTap={{ scale: 0.93 }} aria-pressed={active} onClick={() => setFilter(f)}
                 className={`px-4 py-2 text-xs font-bold whitespace-nowrap shrink-0 transition-all rounded-lg ${
                   active
                     ? isPoster
@@ -264,7 +256,7 @@ export function CalendarSection({ onNavigate }: { onNavigate: (tab: string) => v
 
         {/* Calendar grid */}
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-          className={`rounded-2xl p-5 mb-6 transition-all ${
+          className={`overview-strip rounded-2xl p-5 mb-6 transition-all ${
             isPoster
               ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
               : "bg-zinc-900/40 ring-1 ring-white/5"
@@ -338,7 +330,7 @@ export function CalendarSection({ onNavigate }: { onNavigate: (tab: string) => v
 
               return (
                 <motion.button key={day} whileTap={{ scale: 0.88 }}
-                  onClick={() => setSelectedDay(selected ? null : day)}
+                  aria-pressed={selected} aria-label={day+" "+MONTHS[currentMonth]+" "+currentYear} aria-current={today?"date":undefined} data-weekend={weekend} onClick={() => setSelectedDay(selected ? null : day)}
                   className={`relative flex flex-col items-center justify-center gap-0.5 py-2 min-h-[44px] rounded-lg transition-all ${
                     selected
                       ? isPoster
@@ -351,7 +343,7 @@ export function CalendarSection({ onNavigate }: { onNavigate: (tab: string) => v
                         : isPoster
                           ? "hover:bg-[#f7f5f0] border border-transparent"
                           : "ring-1 ring-transparent"
-                  } ${!selected && !today && weekend ? (isPoster ? "opacity-40" : "opacity-30") : ""}`}>
+                  } ${!selected && !today && weekend ? "opacity-90" : ""}`}>
 
                   {dayOrder && !weekend && (
                     <span className={`text-[7px] font-black leading-none px-1 py-0.5 rounded-md ${
@@ -400,7 +392,7 @@ export function CalendarSection({ onNavigate }: { onNavigate: (tab: string) => v
         </div>
 
         {/* Right column */}
-        <div className="space-y-6">
+        <div className="calendar-agenda space-y-6">
 
         {/* Selected day panel */}
         <AnimatePresence mode="wait">
@@ -424,13 +416,7 @@ export function CalendarSection({ onNavigate }: { onNavigate: (tab: string) => v
                   </p>
                   <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                     {selectedIsToday && (
-                      <span className={`text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-lg inline-flex items-center gap-1 ${
-                        isPoster
-                          ? "text-[#111111] bg-[#f7f5f0] border border-[#111111]"
-                          : "ring-1 text-emerald-400 bg-emerald-500/10 ring-emerald-500/20"
-                      }`}>
-                        <span className={`w-1 h-1 rounded-full ${isPoster ? "bg-[#111111]" : "bg-emerald-400"}`} />Today
-                      </span>
+                      <span className="today-tag">Today</span>
                     )}
                     {selectedDayOrder && (
                       <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg ring-1 inline-flex items-center gap-1"
@@ -619,7 +605,7 @@ export function CalendarSection({ onNavigate }: { onNavigate: (tab: string) => v
                     isPoster ? "bg-[#f7f5f0] border-[#111111]/30" : "bg-white/5 border-white/10"
                   }`}>
                     <CalendarDays className={`w-7 h-7 mx-auto mb-2 ${isPoster ? "text-[#555555]" : "text-zinc-700"}`} />
-                    <p className={`text-xs ${isPoster ? "text-[#555555]" : "text-zinc-600"}`}>No events or classes scheduled</p>
+                    <p className={`text-xs ${isPoster ? "text-[#555555]" : "text-zinc-600"}`}>No classes or events on this date</p>
                   </div>
                 )}
                 {selectedIsWeekend && selectedDayEvents.length === 0 && (

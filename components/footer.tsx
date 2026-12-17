@@ -24,7 +24,7 @@ export function Footer() {
   if (!scrolled) return null
 
   return (
-    <footer className="border-t border-white/[0.04] px-4 py-5 text-center text-xs" style={{ background: "color-mix(in srgb, var(--page-bg, #09090b) 80%, transparent)" }} role="contentinfo">
+    <footer className="student-footer border-t border-white/[0.04] px-4 py-5 text-center text-xs" style={{ background: "color-mix(in srgb, var(--page-bg, #09090b) 80%, transparent)" }} role="contentinfo">
       <div className="mx-auto flex max-w-5xl flex-col items-center justify-center gap-y-1.5 md:flex-row md:gap-x-4" style={{ color: "var(--text-subtle, #71717a)" }}>
         <div className="flex flex-wrap items-center justify-center gap-x-4">
           {links.map((link) => (

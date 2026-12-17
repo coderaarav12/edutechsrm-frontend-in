@@ -51,7 +51,7 @@ export function BranchSyllabus() {
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
         <div className="text-center mb-6">
           <p className="text-zinc-500 font-bold text-[10px] uppercase tracking-widest mb-1">Branch-wise subjects for each semester</p>
-          <h2 className="text-2xl font-bold text-zinc-100 tracking-tight">Select Your Branch</h2>
+          <h2 className="text-2xl font-bold text-zinc-100 tracking-tight">Select a branch</h2>
           <p className="text-xs text-zinc-500 mt-1">View the complete syllabus</p>
         </div>
 
@@ -63,7 +63,7 @@ export function BranchSyllabus() {
           className="w-full px-4 py-3 rounded-xl bg-zinc-950/60 ring-1 ring-white/5 text-zinc-100 text-sm focus:outline-none focus:ring-emerald-500/30 transition-all placeholder:text-zinc-700"
         />
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
+        <div className="branch-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
           {filtered.map((branch, i) => (
             <motion.button
               key={branch.id}

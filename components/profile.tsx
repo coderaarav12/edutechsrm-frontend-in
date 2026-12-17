@@ -1,13 +1,14 @@
 "use client"
 
+import { AdvisorContacts } from "./advisor-contacts"
+import { SyncButton } from "./sync-button"
+import { PageTitle } from "./page-title"
 import { useEffect, useMemo, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
-  User, GraduationCap, Calendar, RefreshCw,
-  LogIn, ExternalLink, Building, Layers,
+  User, GraduationCap, Calendar, LogIn, ExternalLink, Building, Layers,
   ChevronDown, Plus, Trash2, BookMarked, Clock3,
   ClipboardCheck, ClipboardList, CheckCircle2, Heart,
-  Mail, Phone, UserCheck,
 } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { useStudentPortal } from "@/lib/student-portal-context"
@@ -15,7 +16,6 @@ import { readCachedPhoto, writeCachedPhoto } from "@/lib/photo-cache"
 import { LoginModal } from "./login-modal"
 import { SignOutModal } from "./signout-modal"
 import { createCustomClass, createOdMlEntry, createAssignment, getHourTimeRange, useCustomPlanner } from "@/lib/custom-planner"
-import { AIPromoBadge } from "@/components/ai-promo-badge"
 import { SupportModal } from "./support-modal"
 import { useSupport } from "@/lib/use-support"
 import { useIsPosterTheme } from "@/lib/theme-context"
@@ -585,33 +585,24 @@ export function AboutSection() {
 
       {/* ── Section heading ── */}
       <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
-        className="flex justify-between items-start mb-8">
+        className="section-intro flex justify-between items-start mb-8">
         <div>
-          <h2 className={`font-bold text-[10px] uppercase tracking-widest mb-1 ${isPoster ? "text-zinc-600 font-mono" : "text-zinc-500"}`}>Account</h2>
-          <h1 className={`text-3xl font-bold tracking-tight font-display ${isPoster ? "text-[#111111]" : "text-zinc-100"}`}>Profile</h1>
+          <PageTitle page="profile" label="Account">My <em>profile</em></PageTitle>
           <p className={`text-[11px] mt-1 flex items-center gap-1.5 ${isPoster ? "text-zinc-600 font-medium" : "text-zinc-500"}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${isPoster ? "bg-emerald-600" : "bg-emerald-400"}`} />
             Your academic summary and planner
           </p>
         </div>
-        <AIPromoBadge page="profile" />
       </motion.div>
 
       {/* ── Identity Hero ── */}
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-        className="mb-8">
+        className="student-id">
         <div className="flex items-center justify-between mb-3">
-          <p className={`font-bold text-[10px] uppercase tracking-widest ${isPoster ? "text-zinc-600 font-mono" : "text-zinc-500"}`}>Overview</p>
+          <p className={`font-bold text-[10px] uppercase tracking-widest ${isPoster ? "text-zinc-600 font-mono" : "text-zinc-500"}`}>Student ID</p>
           <div className="flex items-center gap-2">
-            <motion.button whileTap={{ scale: 0.9 }} onClick={refreshData} disabled={isLoading}
-              className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all disabled:opacity-40 cursor-pointer ${
-                isPoster
-                  ? "bg-white border-2 border-[#111111] text-[#111111] shadow-[2px_2px_0px_#111111] hover:bg-zinc-100"
-                  : "text-zinc-500 bg-zinc-900/60 ring-1 ring-white/5 hover:text-zinc-300"
-              }`}>
-              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
-            </motion.button>
-            <motion.a whileTap={{ scale: 0.9 }} href="https://academia.srmist.edu.in/" target="_blank" rel="noopener noreferrer"
+            <SyncButton subject="profile" onSync={refreshData} busy={isLoading} />
+            <motion.a whileTap={{ scale: 0.9 }} aria-label="Open Academia" href="https://academia.srmist.edu.in/" target="_blank" rel="noopener noreferrer"
               className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all cursor-pointer ${
                 isPoster
                   ? "bg-white border-2 border-[#111111] text-[#111111] shadow-[2px_2px_0px_#111111] hover:bg-zinc-100"
@@ -674,16 +665,14 @@ export function AboutSection() {
 
        {/* ── Info grid ── */}
        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
-         className="grid grid-cols-2 gap-2 mb-8">
+         className="student-details">
          {[
            { label: "Department", value: user?.department, icon: Building },
            { label: "Class", value: user?.specialization, icon: Layers },
            { label: "Semester", value: user?.semester ? `Semester ${user.semester}` : "—", icon: Calendar },
            { label: "Program", value: user?.program, icon: GraduationCap },
          ].map((item, i) => (
-           <motion.div 
-             key={i}
-             onClick={() => setExpandedInfoCard(expandedInfoCard === i ? null : i)}
+           <motion.button type="button" aria-expanded={expandedInfoCard===i} key={i} onClick={() => setExpandedInfoCard(expandedInfoCard === i ? null : i)}
              className={`flex gap-2.5 rounded-xl px-3 py-3 cursor-pointer transition-all ${
                isPoster
                  ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] hover:bg-zinc-50 text-[#111111]"
@@ -697,117 +686,24 @@ export function AboutSection() {
                  {item.value || "—"}
                </p>
              </div>
-           </motion.div>
+           </motion.button>
          ))}
        </motion.div>
 
-       {/* ── Advisors Section (Faculty Advisor & Academic Advisor) ── */}
-       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.06 }}
-         className="mb-8 space-y-3">
-         <p className={`text-[10px] font-mono font-bold uppercase tracking-widest ${isPoster ? "text-[#111111]" : "text-zinc-500"}`}>
-           Academic & Faculty Advisors
-         </p>
-         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-           {/* Faculty Advisor */}
-           <div className={`rounded-2xl p-4 transition-all ${
-             isPoster
-               ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] text-[#111111]"
-               : "bg-zinc-900/30 ring-1 ring-white/[0.04] text-zinc-200"
-           }`}>
-             <div className="flex items-center gap-2 mb-2">
-               <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${isPoster ? "bg-[#111111] text-white" : "bg-emerald-500/10 text-emerald-400"}`}>
-                 <UserCheck className="w-3.5 h-3.5" />
-               </div>
-               <span className={`text-[9px] font-bold uppercase tracking-widest ${isPoster ? "text-emerald-700 font-mono" : "text-emerald-400 font-mono"}`}>
-                 Faculty Advisor
-               </span>
-             </div>
-             <p className={`text-sm font-bold ${isPoster ? "text-[#111111]" : "text-zinc-100"}`}>
-               {(user as any)?.faculty_advisor_name || (user as any)?.["Faculty Advisor"] || "Not available"}
-             </p>
-             <div className="flex flex-wrap gap-2 mt-3">
-               <a
-                 href={(user as any)?.faculty_advisor_email || (user as any)?.["Faculty Advisor Email"] ? `mailto:${(user as any)?.faculty_advisor_email || (user as any)?.["Faculty Advisor Email"]}` : undefined}
-                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
-                   isPoster
-                     ? "bg-[#f7f5f0] border border-[#111111] text-[#111111] hover:bg-zinc-100"
-                     : "bg-white/5 hover:bg-white/10 text-zinc-300 ring-1 ring-white/10"
-                 }`}
-               >
-                 <Mail className="w-3 h-3 text-blue-500" />
-                 <span>{(user as any)?.faculty_advisor_email || (user as any)?.["Faculty Advisor Email"] || "Not available"}</span>
-               </a>
-               <a
-                 href={(user as any)?.faculty_advisor_phone || (user as any)?.["Faculty Advisor Mobile"] ? `tel:${(user as any)?.faculty_advisor_phone || (user as any)?.["Faculty Advisor Mobile"]}` : undefined}
-                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
-                   isPoster
-                     ? "bg-[#f7f5f0] border border-[#111111] text-[#111111] hover:bg-zinc-100"
-                     : "bg-white/5 hover:bg-white/10 text-emerald-400 ring-1 ring-white/10"
-                 }`}
-               >
-                 <Phone className="w-3 h-3 text-emerald-500" />
-                 <span>{(user as any)?.faculty_advisor_phone || (user as any)?.["Faculty Advisor Mobile"] || "Not available"}</span>
-               </a>
-             </div>
-           </div>
-
-           {/* Academic Advisor */}
-           <div className={`rounded-2xl p-4 transition-all ${
-             isPoster
-               ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] text-[#111111]"
-               : "bg-zinc-900/30 ring-1 ring-white/[0.04] text-zinc-200"
-           }`}>
-             <div className="flex items-center gap-2 mb-2">
-               <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${isPoster ? "bg-[#111111] text-white" : "bg-violet-500/10 text-violet-400"}`}>
-                 <GraduationCap className="w-3.5 h-3.5" />
-               </div>
-               <span className={`text-[9px] font-bold uppercase tracking-widest ${isPoster ? "text-violet-700 font-mono" : "text-violet-400 font-mono"}`}>
-                 Academic Advisor
-               </span>
-             </div>
-             <p className={`text-sm font-bold ${isPoster ? "text-[#111111]" : "text-zinc-100"}`}>
-               {(user as any)?.academic_advisor_name || (user as any)?.["Academic Advisor"] || "Not available"}
-             </p>
-             <div className="flex flex-wrap gap-2 mt-3">
-               <a
-                 href={(user as any)?.academic_advisor_email || (user as any)?.["Academic Advisor Email"] ? `mailto:${(user as any)?.academic_advisor_email || (user as any)?.["Academic Advisor Email"]}` : undefined}
-                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
-                   isPoster
-                     ? "bg-[#f7f5f0] border border-[#111111] text-[#111111] hover:bg-zinc-100"
-                     : "bg-white/5 hover:bg-white/10 text-zinc-300 ring-1 ring-white/10"
-                 }`}
-               >
-                 <Mail className="w-3 h-3 text-blue-500" />
-                 <span>{(user as any)?.academic_advisor_email || (user as any)?.["Academic Advisor Email"] || "Not available"}</span>
-               </a>
-               <a
-                 href={(user as any)?.academic_advisor_phone || (user as any)?.["Academic Advisor Mobile"] ? `tel:${(user as any)?.academic_advisor_phone || (user as any)?.["Academic Advisor Mobile"]}` : undefined}
-                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
-                   isPoster
-                     ? "bg-[#f7f5f0] border border-[#111111] text-[#111111] hover:bg-zinc-100"
-                     : "bg-white/5 hover:bg-white/10 text-emerald-400 ring-1 ring-white/10"
-                 }`}
-               >
-                 <Phone className="w-3 h-3 text-emerald-500" />
-                 <span>{(user as any)?.academic_advisor_phone || (user as any)?.["Academic Advisor Mobile"] || "Not available"}</span>
-               </a>
-             </div>
-           </div>
-         </div>
-       </motion.div>
+      <AdvisorContacts user={user} />
 
       {/* ── Stats row ── */}
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}
-        className="grid grid-cols-3 gap-2 mb-8">
+        className="profile-totals grid grid-cols-3 gap-2 mb-8">
         <div className={`rounded-2xl px-4 py-3.5 ${
           isPoster
             ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] text-[#111111]"
             : "bg-zinc-900/40 ring-1 ring-white/5"
         }`}>
           <p className={`text-[9px] font-bold uppercase tracking-widest ${isPoster ? "text-zinc-600 font-mono" : "text-zinc-500"}`}>Attendance</p>
-          <p className={`text-xl font-bold font-display mt-1 ${avgAttendance >= 75 ? (isPoster ? "text-emerald-700" : "text-emerald-400") : "text-rose-500"}`}>{avgAttendance}%</p>
+          <p className={`text-xl font-bold font-display mt-1 ${avgAttendance >= 75 ? (isPoster ? "text-emerald-700" : "text-emerald-400") : "text-rose-500"}`}>{overallTotal ? avgAttendance + "%" : "—"}</p>
           <p className={`text-[10px] mt-0.5 font-medium ${isPoster ? "text-zinc-600 font-mono" : (avgAttendance >= 75 ? "text-emerald-400/70" : "text-rose-400/70")}`}>
-            {avgAttendance >= 75 ? `${safeSubjects.length} safe` : `${atRiskSubjects.length} at risk`}
+            {!overallTotal ? "Unavailable" : avgAttendance >= 75 ? `${safeSubjects.length} safe` : `${atRiskSubjects.length} at risk`}
           </p>
         </div>
         <div className={`rounded-2xl px-4 py-3.5 ${
@@ -904,8 +800,8 @@ export function AboutSection() {
         <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/0 via-emerald-500/0 to-emerald-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
         <button
-          onClick={() => setShowCustomForm(p => !p)}
-          className="w-full flex items-center justify-between gap-2 p-5 relative z-10 cursor-pointer"
+          aria-expanded={showCustomForm} onClick={() => setShowCustomForm(p => !p)}
+          className="planner-toggle w-full flex items-center justify-between gap-2 p-5 relative z-10 cursor-pointer"
         >
           <div className="flex items-center gap-3">
             <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
@@ -935,10 +831,10 @@ export function AboutSection() {
               className="overflow-hidden"
             >
               <div className={`px-5 pb-5 border-t relative z-10 ${isPoster ? "border-[#111111]" : "border-white/5"}`}>
-                <div className="pt-4 grid grid-cols-2 gap-3">
+                <div className="class-fields pt-4 grid grid-cols-2 gap-3">
                   <div className="col-span-2 grid grid-cols-2 gap-3">
                     <button
-                      onClick={() => updateClassField("repeatMode", "single")}
+                      aria-pressed={classForm.repeatMode==="single"} onClick={() => updateClassField("repeatMode", "single")}
                       className={`rounded-xl px-3 py-3 text-xs font-bold transition-all cursor-pointer ${
                         classForm.repeatMode === "single"
                           ? isPoster
@@ -952,7 +848,7 @@ export function AboutSection() {
                       Single date
                     </button>
                     <button
-                      onClick={() => updateClassField("repeatMode", "day_order")}
+                      aria-pressed={classForm.repeatMode==="day_order"} onClick={() => updateClassField("repeatMode", "day_order")}
                       className={`rounded-xl px-3 py-3 text-xs font-bold transition-all cursor-pointer ${
                         classForm.repeatMode === "day_order"
                           ? isPoster
@@ -969,7 +865,7 @@ export function AboutSection() {
                   {classForm.repeatMode === "single" ? (
                     <div className="col-span-2">
                       <p className={`text-[10px] font-bold uppercase tracking-widest mb-1.5 ${isPoster ? "text-zinc-600 font-mono" : "text-zinc-500"}`}>Date</p>
-                      <input type="date" value={classForm.date} onChange={(e) => updateClassField("date", e.target.value)}
+                      <input aria-label="Date" type="date" value={classForm.date} onChange={(e) => updateClassField("date", e.target.value)}
                         className={`w-full rounded-xl px-4 py-3 text-sm focus:outline-none transition-all font-medium ${
                           isPoster
                             ? "bg-[#f7f5f0] border-2 border-[#111111] text-[#111111] focus:bg-white"
@@ -979,7 +875,7 @@ export function AboutSection() {
                   ) : (
                     <div className="col-span-2">
                       <p className={`text-[10px] font-bold uppercase tracking-widest mb-1.5 ${isPoster ? "text-zinc-600 font-mono" : "text-zinc-500"}`}>Day order</p>
-                      <select value={classForm.dayOrder} onChange={(e) => updateClassField("dayOrder", Number(e.target.value))}
+                      <select aria-label="Day order" value={classForm.dayOrder} onChange={(e) => updateClassField("dayOrder", Number(e.target.value))}
                         className={`w-full rounded-xl px-4 py-3 text-sm focus:outline-none transition-all font-medium ${
                           isPoster
                             ? "bg-[#f7f5f0] border-2 border-[#111111] text-[#111111]"
@@ -993,7 +889,7 @@ export function AboutSection() {
                   )}
                   <div className="col-span-2">
                     <p className={`text-[10px] font-bold uppercase tracking-widest mb-1.5 ${isPoster ? "text-zinc-600 font-mono" : "text-zinc-500"}`}>Class name <span className="text-emerald-500">*</span></p>
-                    <input value={classForm.name} onChange={(e) => updateClassField("name", e.target.value)}
+                    <input aria-label="Class name" value={classForm.name} onChange={(e) => updateClassField("name", e.target.value)}
                       placeholder="Revision class"
                       className={`w-full rounded-xl px-4 py-3 text-sm focus:outline-none transition-all font-medium ${
                         isPoster
@@ -1003,7 +899,7 @@ export function AboutSection() {
                   </div>
                   <div>
                     <p className={`text-[10px] font-bold uppercase tracking-widest mb-1.5 ${isPoster ? "text-zinc-600 font-mono" : "text-zinc-500"}`}>Start time <span className="text-emerald-500">*</span></p>
-                    <input type="time" value={classForm.startTime} onChange={(e) => updateClassField("startTime", e.target.value)}
+                    <input aria-label="Start time" type="time" value={classForm.startTime} onChange={(e) => updateClassField("startTime", e.target.value)}
                       className={`w-full rounded-xl px-4 py-3 text-sm focus:outline-none transition-all font-medium ${
                         isPoster
                           ? "bg-[#f7f5f0] border-2 border-[#111111] text-[#111111] focus:bg-white"
@@ -1012,7 +908,7 @@ export function AboutSection() {
                   </div>
                   <div>
                     <p className={`text-[10px] font-bold uppercase tracking-widest mb-1.5 ${isPoster ? "text-zinc-600 font-mono" : "text-zinc-500"}`}>End time <span className="text-emerald-500">*</span></p>
-                    <input type="time" value={classForm.endTime} onChange={(e) => updateClassField("endTime", e.target.value)}
+                    <input aria-label="End time" type="time" value={classForm.endTime} onChange={(e) => updateClassField("endTime", e.target.value)}
                       className={`w-full rounded-xl px-4 py-3 text-sm focus:outline-none transition-all font-medium ${
                         isPoster
                           ? "bg-[#f7f5f0] border-2 border-[#111111] text-[#111111] focus:bg-white"
@@ -1123,7 +1019,7 @@ export function AboutSection() {
               className="overflow-hidden"
             >
               <div className={`px-5 pb-5 border-t relative z-10 ${isPoster ? "border-[#111111]" : "border-white/5"}`}>
-                <div className="pt-4 grid grid-cols-2 gap-3">
+                <div className="class-fields pt-4 grid grid-cols-2 gap-3">
                   <div className="col-span-2 grid grid-cols-2 gap-3">
                     <button
                       onClick={() => { setOdMlMessage(null); setOdMlForm((p) => ({ ...p, type: "od" })) }}

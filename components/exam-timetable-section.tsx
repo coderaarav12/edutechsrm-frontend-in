@@ -1,7 +1,9 @@
 "use client"
 
+import { SyncButton } from "./sync-button"
+import { PageTitle } from "./page-title"
 import { useMemo } from "react"
-import { CalendarDays, CalendarClock, Clock3, DoorOpen, Layers3, MapPin, RefreshCw } from "lucide-react"
+import { CalendarDays, CalendarClock, Clock3, DoorOpen, Layers3, MapPin } from "lucide-react"
 import { useStudentPortal, type ExamTimetableRow } from "@/lib/student-portal-context"
 import { useIsPosterTheme } from "@/lib/theme-context"
 
@@ -50,7 +52,7 @@ function ExamCard({ exam, state, isPoster }: { exam: ExamTimetableRow; state: "u
           : "Seating pending"
 
   return (
-    <article className={`overflow-hidden rounded-2xl transition-colors ${state === "past" ? "opacity-60" : ""} ${isPoster ? "border-2 border-[#111111] bg-white shadow-[3px_3px_0px_#111111]" : "border border-white/[0.07] bg-[var(--card-bg,rgba(24,24,27,0.72))] shadow-lg shadow-black/10"}`}>
+    <article data-exam={state} className={`overflow-hidden rounded-2xl transition-colors ${state === "past" ? "opacity-60" : ""} ${isPoster ? "border-2 border-[#111111] bg-white shadow-[3px_3px_0px_#111111]" : "border border-white/[0.07] bg-[var(--card-bg,rgba(24,24,27,0.72))] shadow-lg shadow-black/10"}`}>
       <div className={`h-1 ${state === "past" ? "bg-zinc-700" : state === "unscheduled" ? "bg-zinc-700" : "bg-rose-400/80"}`} />
       <div className="p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
@@ -155,26 +157,22 @@ export function ExamTimetableSection() {
   const mutedClass = isPoster ? "text-zinc-500" : "text-zinc-500"
   return (
     <section className="min-h-full w-full px-3 pt-[3.75rem] pb-20 sm:px-4 lg:px-8 lg:pb-8">
-      <div className="mb-6 flex items-start justify-between gap-3">
+      <div className="section-intro mb-6 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className={`mb-1 text-[10px] font-bold uppercase tracking-[0.16em] ${isPoster ? "text-rose-700" : "text-rose-300"}`}>Academics · End-sem exams</p>
-          <h1 className={`text-3xl font-bold tracking-tight font-display ${headingClass}`}>Exam Schedule</h1>
+          <PageTitle page="exams" label="Academics">Exam <em>schedule</em></PageTitle>
           <p className={`mt-1 text-sm ${mutedClass}`}>Exam dates, sessions, and your seating allocation in one place.</p>
         </div>
-        <button onClick={() => void sync()} disabled={isSyncing} aria-label="Resync exam schedule" title="Resync exam schedule" className={`mt-0.5 inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl px-2.5 text-sm font-semibold transition disabled:opacity-50 sm:px-3 ${isPoster ? "bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] text-[#111111]" : "border border-white/10 bg-zinc-900/60 text-zinc-300 hover:bg-zinc-900"}`}>
-          <RefreshCw className={`h-4 w-4 ${isSyncing ? "animate-spin" : ""}`} /> <span className="hidden sm:inline">Resync</span>
-        </button>
+        <SyncButton subject="exam schedule" onSync={() => void sync()} busy={isSyncing} disabled={!isPortalConnected} />
       </div>
 
       {!isPortalConnected ? (
-        <div className={`rounded-2xl p-8 text-center ${isPoster ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]" : "bg-zinc-900/60 ring-1 ring-white/5"}`}>
+        <div className={`exam-status rounded-2xl p-8 text-center ${isPoster ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]" : "bg-zinc-900/60 ring-1 ring-white/5"}`}>
           <CalendarDays className={`mx-auto h-9 w-9 ${isPoster ? "text-[#111111]" : "text-rose-300"}`} />
-          <h2 className={`mt-3 font-semibold ${headingClass}`}>Connect your Student Portal</h2>
-          <p className={`mt-1 text-sm ${mutedClass}`}>Sign in to load your personalized end-sem exam schedule.</p>
-          <button onClick={openPortalLogin} className={`mt-4 rounded-xl px-4 py-2 text-sm font-semibold ${isPoster ? "bg-[#111111] text-white" : "bg-rose-400 text-zinc-950"}`}>Connect portal</button>
+          <h2 className={`mt-3 font-semibold ${headingClass}`}>Student Portal is temporarily disabled</h2>
+          <p className={`mt-1 text-sm ${mutedClass}`}>We’re updating how exam schedules connect to SRM.</p>
         </div>
       ) : exams.length === 0 ? (
-        <div className={`rounded-2xl p-8 text-center ${isPoster ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]" : "bg-zinc-900/60 ring-1 ring-white/5"}`}>
+        <div className={`exam-status rounded-2xl p-8 text-center ${isPoster ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]" : "bg-zinc-900/60 ring-1 ring-white/5"}`}>
           <CalendarDays className={`mx-auto h-9 w-9 ${isPoster ? "text-[#555555]" : "text-zinc-600"}`} />
           <h2 className={`mt-3 font-semibold ${headingClass}`}>No exam schedule found</h2>
           <p className={`mt-1 text-sm ${mutedClass}`}>Refresh to check for timetable updates from the Student Portal.</p>

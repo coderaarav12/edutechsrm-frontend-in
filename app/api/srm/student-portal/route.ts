@@ -1,3 +1,4 @@
+import { applySecurityHeaders } from "@/lib/security"
 import { type NextRequest, NextResponse } from "next/server"
 import { validateOrigin } from "@/lib/origin-validator"
 
@@ -14,25 +15,24 @@ function normalizeAttendance(data: any): unknown[] {
 
 export async function GET(request: NextRequest) {
   if (!validateOrigin(request)) {
-    return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
+    return privateJson({ success: false, error: "Forbidden" }, { status: 403 })
   }
 
   const backendUrl = new URL(`${STUDENT_PORTAL_BACKEND_URL}/api/captcha`)
-  const sessionId = request.nextUrl.searchParams.get("sessionId")
   const refresh = request.nextUrl.searchParams.get("refresh")
-  if (sessionId) backendUrl.searchParams.set("sessionId", sessionId)
   if (refresh) backendUrl.searchParams.set("refresh", refresh)
 
   try {
     const captchaResponse = await fetch(backendUrl.toString(), {
+      redirect: "error",
+      cache: "no-store",
       method: "GET",
       headers: { Accept: "application/json" },
-      cache: "no-store",
     })
 
     const captchaData = (await captchaResponse.json().catch(() => ({}))) as any
     if (!captchaResponse.ok) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           error: captchaData?.error || "Failed to load the captcha from the student portal scraper.",
@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    return NextResponse.json({
+    const result = privateJson({
       success: true,
       ready: Boolean(captchaData?.ready),
       sessionId: captchaData?.sessionId || undefined,
@@ -49,9 +49,14 @@ export async function GET(request: NextRequest) {
       captchaDataUrl: captchaData?.captchaDataUrl || captchaData?.captchaImage || undefined,
       loginUrl: captchaData?.loginUrl || undefined,
     })
+    const id = captchaData?.sessionId
+    if (typeof id === "string" && /^[a-zA-Z0-9_-]{1,128}$/.test(id)) {
+      result.cookies.set("srm_session_id", id, { secure: true, httpOnly: true, sameSite: "lax", path: "/" })
+    }
+    return result
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Failed to load the captcha." },
+    return privateJson(
+      { success: false, error: "Failed to load the captcha." },
       { status: 500 },
     )
   }
@@ -59,14 +64,14 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   if (!validateOrigin(request)) {
-    return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
+    return privateJson({ success: false, error: "Forbidden" }, { status: 403 })
   }
 
   let body: { username?: string; password?: string; captcha?: string; sessionId?: string; netId?: string }
   try {
     body = await request.json()
   } catch {
-    return NextResponse.json({ success: false, error: "Invalid request body" }, { status: 400 })
+    return privateJson({ success: false, error: "Invalid request body" }, { status: 400 })
   }
 
   const netId = String(body.netId ?? body.username ?? "").trim()
@@ -74,16 +79,20 @@ export async function POST(request: NextRequest) {
   const captcha = String(body.captcha ?? "").trim()
 
   if (!netId || !password || !captcha) {
-    return NextResponse.json(
+    return privateJson(
       { success: false, error: "NetID, password, and captcha are required." },
       { status: 400 },
     )
   }
 
   try {
+    const id = request.cookies.get("srm_session_id")?.value
     const loginResponse = await fetch(`${STUDENT_PORTAL_BACKEND_URL}/api/login`, {
+      redirect: "error",
+      cache: "no-store",
       method: "POST",
       headers: {
+        ...(id && /^[a-zA-Z0-9_-]{1,128}$/.test(id) ? { Cookie: "srm_session_id=" + id } : {}),
         "Content-Type": "application/json",
         Accept: "application/json",
       },
@@ -97,7 +106,7 @@ export async function POST(request: NextRequest) {
 
     const loginData = (await loginResponse.json().catch(() => ({}))) as any
     if (!loginResponse.ok) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           error: loginData?.error || loginData?.detail || "Student portal login failed.",
@@ -110,16 +119,20 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       attendance: loginData.attendance || [],
       attendanceOutput: loginData.attendanceOutput || undefined,
       message: loginData.message || "Attendance fetched from the student portal scraper.",
     })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : "Student portal login failed" },
+    return privateJson(
+      { success: false, error: "Student portal login failed" },
       { status: 500 },
     )
   }
+}
+
+function privateJson(body: unknown, init?: ResponseInit) {
+  return applySecurityHeaders(NextResponse.json(body, init))
 }

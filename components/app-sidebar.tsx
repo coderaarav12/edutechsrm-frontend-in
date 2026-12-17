@@ -1,5 +1,6 @@
 "use client"
 
+import { SyncButton } from "./sync-button"
 import { useEffect } from "react"
 import { useAuth } from "@/lib/auth-context"
 import { SupportModal } from "./support-modal"
@@ -42,7 +43,6 @@ const iconComponents: Record<string, React.FC<{ active: boolean; color: string }
   Megaphone: ({ active, color }) => <svg className="w-[15px] h-[15px]" style={{ color: active ? color : "#52525b" }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m3 11 18-5v12L3 13v-2Z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>,
   MessageSquareText: ({ active, color }) => <svg className="w-[15px] h-[15px]" style={{ color: active ? color : "#52525b" }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg>,
   Sliders: ({ active, color }) => <svg className="w-[15px] h-[15px]" style={{ color: active ? color : "#52525b" }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="12" x2="14" y2="12"/><line x1="18" y1="16" x2="22" y2="16"/></svg>,
-  Bot: ({ active, color }) => <svg className="w-[15px] h-[15px]" style={{ color: active ? color : "#52525b" }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect width="18" height="12" x="3" y="8" rx="2"/><path d="M10 11h4"/><path d="M12 2v6"/><circle cx="9" cy="14" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1" fill="currentColor"/></svg>,
   Coffee: ({ active, color }) => <CoffeeIcon className="w-[15px] h-[15px]" style={{ color: active ? color : "#52525b" }} />,
   IdCard: ({ active, color }) => <svg className="w-[15px] h-[15px]" style={{ color: active ? color : "#52525b" }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 3h5v18H3V3h5"/><rect width="6" height="10" x="9" y="7" rx="1"/><path d="M9 7v10"/></svg>,
   Map: ({ active, color }) => <MapIcon className="w-[15px] h-[15px]" style={{ color: active ? color : "#52525b" }} />,
@@ -59,9 +59,9 @@ const DESKTOP_SECTIONS = [
     label: "Academics",
     items: [
       { id: "timetable" as const, label: "Timetable", subtitle: "Daily schedule", icon: "Calendar", color: "#34d399" },
-      { id: "attendance" as const, label: "Attendance", subtitle: "Risk and shortage", icon: "BarChart3", color: "#34d399" },
+      { id: "attendance" as const, label: "Attendance", subtitle: "Temporarily disabled", icon: "BarChart3", color: "#34d399" },
       { id: "courses" as const, label: "Courses", subtitle: "Subjects and faculty", icon: "BookOpen", color: "#60a5fa" },
-      { id: "marks" as const, label: "Marks", subtitle: "Scores and trends", icon: "Award", color: "#f59e0b" },
+      { id: "marks" as const, label: "Marks", subtitle: "Temporarily disabled", icon: "Award", color: "#f59e0b" },
       { id: "exams" as const, label: "Exam Schedule", subtitle: "End-sem dates and seats", icon: "CalendarDays", color: "#fb7185" },
       { id: "calendar" as const, label: "Calendar", subtitle: "Day order and holidays", icon: "CalendarDays", color: "#a78bfa" },
       { id: "planner" as const, label: "Planner", subtitle: "All day orders", icon: "BookMarked", color: "#34d399" },
@@ -72,6 +72,7 @@ const DESKTOP_SECTIONS = [
   {
     label: "Tools",
     items: [
+      { id: "course-feedback" as const, label: "Course Feedback", subtitle: "Submit to Academia", icon: "MessageSquareText", color: "#2dd4bf" },
       { id: "mess" as const, label: "Mess Menu", subtitle: "Hostel mess menus", icon: "Coffee", color: "#34d399" },
       { id: "calculator" as const, label: "Calculator Plus", subtitle: "Study utilities", icon: "Calculator", color: "#34d399" },
       { id: "finder" as const, label: "Faculty Finder", subtitle: "Staff room locator", icon: "IdCard", color: "#34d399" },
@@ -82,15 +83,9 @@ const DESKTOP_SECTIONS = [
     label: "Account",
     items: [
       { id: "about" as const, label: "Profile", subtitle: "Your SRM snapshot", icon: "User", color: "#f472b6" },
-      { id: "settings" as const, label: "App Setting", subtitle: "Theme, colors & more", icon: "Sliders", color: "#a78bfa" },
+      { id: "settings" as const, label: "Settings", subtitle: "Theme, colors & more", icon: "Sliders", color: "#a78bfa" },
       { id: "updates" as const, label: "Updates", subtitle: "Bugs & release notes", icon: "Megaphone", color: "#fbbf24" },
       { id: "feedback" as const, label: "Feedback", subtitle: "Send feedback", icon: "MessageSquareText", color: "#a78bfa" },
-    ],
-  },
-  {
-    label: "AI",
-    items: [
-      { id: "ai" as const, label: "AI Chat", subtitle: "AI assistant & chat", icon: "Bot", color: "#a78bfa" },
     ],
   },
 ]
@@ -112,7 +107,7 @@ export function AppSidebar({ activeTab, setActiveTab }: {
   useEffect(() => { const s = document.createElement("style"); s.textContent = "@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}"; s.id = "toast-style-sidebar"; if (!document.getElementById("toast-style-sidebar")) document.head.appendChild(s); return () => { document.getElementById("toast-style-sidebar")?.remove() } }, [])
   return (
     <>
-      <aside className="hidden lg:block lg:sticky lg:top-[52px] lg:mt-12">
+      <aside data-rail className="hidden lg:block lg:sticky lg:top-[52px] lg:mt-12">
       <div className="rounded-2xl overflow-hidden" style={{ background: "var(--card-bg, rgba(24,24,27,0.6))", border: "1px solid var(--border-color, rgba(255,255,255,0.04))" }}>
         <div className="p-5" style={{ borderBottom: "1px solid var(--border-color, rgba(255,255,255,0.04))" }}>
           <div className="flex items-center gap-3">
@@ -129,19 +124,13 @@ export function AppSidebar({ activeTab, setActiveTab }: {
               <RefreshCwIcon className="w-3 h-3 inline mr-1 -mt-0.5" />
               {fmtShortSync(lastSyncTime)}
             </span>
-            <button onClick={refreshData}
-              className="w-7 h-7 rounded-lg flex items-center justify-center transition-all"
-              style={{ color: "var(--text-faint)", background: "var(--element-bg, rgba(255,255,255,0.03))", border: "1px solid var(--border-color, rgba(255,255,255,0.04))" }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = "var(--accent-theme, #34d399)"; e.currentTarget.style.background = "var(--accent-bg, rgba(52,211,153,0.1))" }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = "var(--text-faint)"; e.currentTarget.style.background = "var(--element-bg, rgba(255,255,255,0.03))" }}>
-              <RefreshCwIcon className="w-3.5 h-3.5" />
-            </button>
+            <SyncButton subject="Academia" onSync={refreshData} busy={auth.isLoading} />
           </div>
         </div>
 
         <div className="p-3 space-y-3">
           {DESKTOP_SECTIONS.map((section, si) => (
-            <div key={section.label}>
+            <div key={section.label} data-nav-group={section.label}>
               {si > 0 && (
                 <div style={{ height: 1, background: "var(--border-color, rgba(255,255,255,0.06))", margin: "4px 12px 6px" }} />
               )}
@@ -156,7 +145,7 @@ export function AppSidebar({ activeTab, setActiveTab }: {
                   const active = activeTab === item.id
                   const Icon = iconComponents[item.icon]
                   return (
-                    <button key={item.id} onClick={() => setActiveTab(item.id)}
+                    <button aria-current={active?"page":undefined} data-destination={item.id} title={item.subtitle} key={item.id} onClick={() => setActiveTab(item.id)}
                       style={{
                         width: "100%",
                         display: "flex",
@@ -191,7 +180,7 @@ export function AppSidebar({ activeTab, setActiveTab }: {
                         <p style={{ fontSize: 13, fontWeight: active ? 700 : 500, color: active ? "var(--text-primary)" : "var(--text-muted)", margin: 0, lineHeight: 1.3 }}>
                           {item.label}
                         </p>
-                        <p style={{ fontSize: 10, color: "var(--text-faint)", margin: 0, lineHeight: 1.3 }}>{item.subtitle}</p>
+                        <p style={{ fontSize: 10, color: "var(--text-muted)", margin: 0, lineHeight: 1.3 }}>{item.subtitle}</p>
                       </div>
                       {active && (
                         <div style={{

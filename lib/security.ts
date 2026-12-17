@@ -211,6 +211,7 @@ export function encryptPayload(data: any): EncryptedPayload {
  * Applies hardened security headers and removes internal Cloudflare/server headers
  */
 export function applySecurityHeaders<T extends { headers: Headers }>(response: T): T {
+  response.headers.set("Cache-Control", "private, no-store")
   response.headers.set("X-Content-Type-Options", "nosniff")
   response.headers.set("X-Frame-Options", "DENY")
   response.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload")
@@ -283,6 +284,7 @@ export function stripInternalSecrets(data: any): any {
 
   const sanitized: Record<string, any> = {}
   const blockedKeys = new Set([
+    "_username", "_password", "password", "cookies", "_cookies", "sessionentries",
     "cf_token",
     "turnstile_secret",
     "turnstilesecret",
@@ -300,7 +302,7 @@ export function stripInternalSecrets(data: any): any {
 }
 
 // ===========================================================================
-// ── NEW: Web Crypto (SubtleCrypto) exports — Cloudflare Workers compatible ──
+// Web Crypto (SubtleCrypto) exports for Cloudflare Workers
 // All functions below use globalThis.crypto.subtle (available in the Workers
 // runtime) rather than Node.js `crypto`, so they work in both edge and Node
 // environments.

@@ -247,7 +247,7 @@ body:not([data-admin])[data-landing-mode="poster"] {
   }
 
   /* Interactive inputs and search fields */
-  input:not([data-admin-input]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]):not([type="button"]),
+  input:not([data-admin-input]):not([aria-label="Explore Campus"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]):not([type="button"]),
   input[type="text"]:not([data-admin-input]),
   input[type="search"]:not([data-admin-input]),
   input[type="password"]:not([data-admin-input]),
@@ -287,7 +287,7 @@ body:not([data-admin])[data-landing-mode="poster"] {
   /* Filter buttons active vs inactive */
   .rounded-xl:has(button) button.bg-zinc-800,
   .rounded-2xl:has(button) button.bg-zinc-800,
-  button[class*="bg-zinc-800"]:not(.keep-dark) {
+  button.bg-zinc-800:not(.keep-dark) {
     background-color: #111111 !important;
     color: #ffffff !important;
     border: 1px solid #111111 !important;

@@ -25,7 +25,7 @@ export function MaintenanceOverlay() {
             initial={{ opacity: 0, y: 20, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.96 }}
-            className="w-full max-w-md rounded-[28px] border p-6 text-center"
+            className="edition-panel w-full max-w-md rounded-[28px] border p-6 text-center"
             style={{
               background: "linear-gradient(135deg,rgba(24,24,27,0.95),rgba(24,24,27,0.85))",
               borderColor: "rgba(52,211,153,0.22)",

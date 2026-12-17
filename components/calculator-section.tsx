@@ -1,5 +1,6 @@
 "use client"
 
+import { PageTitle } from "./page-title"
 import { useState, useMemo, useCallback } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
@@ -80,7 +81,7 @@ function NumberConverter() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {bases.map((b) => (
                 <motion.button key={b.value} whileTap={{ scale: 0.95 }}
-                  onClick={() => setFromBase(b.value)}
+                  aria-pressed={fromBase === b.value} onClick={() => setFromBase(b.value)}
                   className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     fromBase === b.value
                       ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/25 shadow-md shadow-emerald-500/10"
@@ -212,9 +213,9 @@ function LogicGateSimulator() {
       <div className="flex justify-center">
         <div className="bg-zinc-900 rounded-xl p-1 border border-white/5 shadow-inner flex">
           {(["single", "truth"] as const).map((t) => (
-            <motion.button key={t} whileTap={{ scale: 0.97 }} onClick={() => setTab(t)}
+            <motion.button key={t} whileTap={{ scale: 0.97 }} aria-pressed={tab === t} onClick={() => setTab(t)}
               className={`px-5 py-2.5 rounded-lg text-sm font-bold transition-all ${
-                tab === t ? "bg-zinc-800 text-zinc-100 shadow-md border border-white/5" : "text-zinc-500 hover:text-zinc-300"
+                tab === t ? "keep-white shadow-md" : "text-zinc-500 hover:text-zinc-300"
               }`}>
               {t === "single" ? "Single Gate" : "Truth Table"}
             </motion.button>
@@ -232,7 +233,7 @@ function LogicGateSimulator() {
                 <h2 className="text-lg font-bold text-zinc-100 mb-4">Gate Selection</h2>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
                   {Object.keys(GATES).map((name) => (
-                    <motion.button key={name} whileTap={{ scale: 0.93 }} onClick={() => {
+                    <motion.button key={name} aria-pressed={gate === name} whileTap={{ scale: 0.93 }} onClick={() => {
                       setGate(name)
                       if (GATES[name].inputs === 1) setInputCount(1)
                       else if (inputCount < 2) setInputCount(2)
@@ -255,7 +256,7 @@ function LogicGateSimulator() {
                   <label className="block text-xs font-bold text-zinc-400 mb-3">Number of Inputs: {inputCount}</label>
                   <div className="flex items-center gap-3">
                     <span className="text-xs text-zinc-600 font-bold">2</span>
-                    <input type="range" min={2} max={4} value={inputCount}
+                    <input aria-label="Number of inputs" style={{backgroundSize: ((inputCount-2)*50)+"% 100%"}} type="range" min={2} max={4} value={inputCount}
                       onChange={(e) => setInputCount(Number(e.target.value))}
                       className="flex-1 accent-emerald-400 h-1.5" />
                     <span className="text-xs text-zinc-600 font-bold">4</span>
@@ -413,7 +414,7 @@ function BinaryOperations() {
                 <label className="block text-xs font-bold text-zinc-400 mb-2">Bit Width</label>
                 <div className="flex gap-2">
                   {[4, 8, 16].map((w) => (
-                    <motion.button key={w} whileTap={{ scale: 0.93 }} onClick={() => setBitWidth(w)}
+                    <motion.button key={w} whileTap={{ scale: 0.93 }} aria-pressed={bitWidth === w} onClick={() => setBitWidth(w)}
                       className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all ring-1 ${
                         bitWidth === w
                           ? "bg-emerald-500/15 text-emerald-300 ring-emerald-500/25 shadow-md shadow-emerald-500/10"
@@ -428,7 +429,7 @@ function BinaryOperations() {
                 <label className="block text-xs font-bold text-zinc-400 mb-2">Operation</label>
                 <div className="grid grid-cols-3 gap-2">
                   {Object.keys(OPS).map((name) => (
-                    <motion.button key={name} whileTap={{ scale: 0.93 }} onClick={() => setOp(name)}
+                    <motion.button key={name} whileTap={{ scale: 0.93 }} aria-pressed={op === name} onClick={() => setOp(name)}
                       className={`px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                         op === name
                           ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/25 shadow-md shadow-emerald-500/10"
@@ -708,9 +709,9 @@ function ScientificCalculator() {
         <div className="bg-zinc-900 rounded-xl p-1 border border-white/5 shadow-inner flex">
           {(["deg", "rad"] as const).map((m) => (
             <motion.button key={m} whileTap={{ scale: 0.97 }}
-              onClick={() => setAngleMode(m)}
+              aria-pressed={angleMode === m} onClick={() => setAngleMode(m)}
               className={`px-5 py-2 rounded-lg text-xs font-bold transition-all ${
-                angleMode === m ? "bg-zinc-800 text-zinc-100 shadow-md border border-white/5" : "text-zinc-500 hover:text-zinc-300"
+                angleMode === m ? "keep-white shadow-md" : "text-zinc-500 hover:text-zinc-300"
               }`}>
               {m === "deg" ? "Degrees" : "Radians"}
             </motion.button>
@@ -728,15 +729,15 @@ function ScientificCalculator() {
 
         {/* Scientific buttons */}
         <div className="grid grid-cols-4 gap-2 mb-3">
-          <motion.button whileTap={{ scale: 0.9 }} onClick={handleClear}
+          <motion.button whileTap={{ scale: 0.9 }} data-key="clear" onClick={handleClear}
             className="col-span-2 py-3 rounded-xl text-sm font-bold bg-red-500/15 text-red-400 ring-1 ring-red-500/25 hover:bg-red-500/25 transition-all">
             AC
           </motion.button>
-          <motion.button whileTap={{ scale: 0.9 }} onClick={handleBackspace}
+          <motion.button whileTap={{ scale: 0.9 }} aria-label="Backspace" onClick={handleBackspace}
             className="py-3 rounded-xl text-sm font-bold bg-zinc-900/60 text-zinc-400 ring-1 ring-white/5 hover:text-zinc-200 transition-all">
             <Delete size={14} className="mx-auto" />
           </motion.button>
-          <motion.button whileTap={{ scale: 0.9 }} onClick={() => handleOp("÷")}
+          <motion.button whileTap={{ scale: 0.9 }} data-key="operator" onClick={() => handleOp("÷")}
             className="py-3 rounded-xl text-sm font-bold bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/25 hover:bg-emerald-500/25 transition-all">
             ÷
           </motion.button>
@@ -744,7 +745,7 @@ function ScientificCalculator() {
 
         <div className="grid grid-cols-4 gap-2 mb-3">
           {sciBtns.map((b) => (
-            <motion.button key={b.fn} whileTap={{ scale: 0.88 }} onClick={() => handleScientific(b.fn)}
+            <motion.button data-key="function" key={b.fn} whileTap={{ scale: 0.88 }} onClick={() => handleScientific(b.fn)}
               className="py-2.5 rounded-xl text-xs font-bold bg-zinc-900/60 text-zinc-400 ring-1 ring-white/5 hover:text-zinc-200 hover:bg-zinc-800/60 transition-all">
               {b.label}
             </motion.button>
@@ -758,7 +759,7 @@ function ScientificCalculator() {
               const isOp = ["÷", "×", "-", "+"].includes(btn)
               const isSpecial = btn === "±"
               return (
-                <motion.button key={`${ri}-${btn}`} whileTap={{ scale: 0.9 }}
+                <motion.button data-key={isOp ? "operator" : "number"} key={`${ri}-${btn}`} whileTap={{ scale: 0.9 }}
                   onClick={() => {
                     if (isOp) handleOp(btn)
                     else if (isSpecial) setDisplay((d) => d.startsWith("-") ? d.slice(1) : "-" + d)
@@ -776,7 +777,7 @@ function ScientificCalculator() {
           </div>
         ))}
 
-        <motion.button whileTap={{ scale: 0.97 }} onClick={handleEquals}
+        <motion.button whileTap={{ scale: 0.97 }} data-action="primary" onClick={handleEquals}
           className="w-full py-3.5 rounded-xl text-sm font-bold bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/30 hover:bg-emerald-500/30 transition-all shadow-md shadow-emerald-500/5">
           =
         </motion.button>
@@ -943,7 +944,7 @@ function UnitConverter() {
       <div className="overflow-x-auto pb-2 -mx-3 px-3 pt-1">
         <div className="flex gap-2 min-w-max">
           {(Object.keys(UNIT_CATEGORIES) as UnitCategory[]).map((c) => (
-            <motion.button key={c} whileTap={{ scale: 0.95 }}
+            <motion.button key={c} aria-pressed={category === c} whileTap={{ scale: 0.95 }}
               onClick={() => {
                 setCategory(c)
                 const u = UNIT_CATEGORIES[c].units
@@ -972,7 +973,7 @@ function UnitConverter() {
           <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-zinc-800">
             {filteredFrom.map((u) => (
               <motion.button key={u.key} whileTap={{ scale: 0.97 }}
-                onClick={() => { setFromUnit(u.key); setSearchFrom("") }}
+                aria-pressed={fromUnit === u.key} onClick={() => { setFromUnit(u.key); setSearchFrom("") }}
                 className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between ${
                   fromUnit === u.key
                     ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/25"
@@ -1022,7 +1023,7 @@ function UnitConverter() {
           <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-zinc-800">
             {filteredTo.map((u) => (
               <motion.button key={u.key} whileTap={{ scale: 0.97 }}
-                onClick={() => { setToUnit(u.key); setSearchTo("") }}
+                aria-pressed={toUnit === u.key} onClick={() => { setToUnit(u.key); setSearchTo("") }}
                 className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between ${
                   toUnit === u.key
                     ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/25"
@@ -1079,7 +1080,7 @@ function PercentageCalculator() {
         <div className="flex gap-2 mb-4">
           {modes.map((m) => (
             <motion.button key={m.key} whileTap={{ scale: 0.95 }}
-              onClick={() => { setMode(m.key); setValA(""); setValB("") }}
+              aria-pressed={mode === m.key} onClick={() => { setMode(m.key); setValA(""); setValB("") }}
               className={`flex-1 px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                 mode === m.key
                   ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/25 shadow-md shadow-emerald-500/10"
@@ -1149,135 +1150,27 @@ export function CalculatorSection() {
 
   return (
     <div className={`min-h-full pt-[3.75rem] pb-20 px-3 sm:px-4 lg:px-8 lg:pb-8 w-full calculator-section-root ${isPoster ? "calculator-poster-mode" : ""}`}>
-      <style>{`
-        [data-theme="poster"] .calculator-section-root .bg-zinc-900\\/40,
-        [data-theme="poster"] .calculator-section-root .bg-zinc-900\\/60,
-        [data-theme="poster"] .calculator-section-root .bg-zinc-900\\/30,
-        .calculator-poster-mode .bg-zinc-900\\/40,
-        .calculator-poster-mode .bg-zinc-900\\/60,
-        .calculator-poster-mode .bg-zinc-900\\/30 {
-          background-color: #ffffff !important;
-          border: 2px solid #111111 !important;
-          box-shadow: 3px 3px 0px #111111 !important;
-          --tw-ring-color: transparent !important;
-          color: #111111 !important;
-        }
 
-        [data-theme="poster"] .calculator-section-root .bg-zinc-950\\/60,
-        [data-theme="poster"] .calculator-section-root .bg-zinc-950\\/80,
-        [data-theme="poster"] .calculator-section-root .bg-zinc-950\\/50,
-        [data-theme="poster"] .calculator-section-root .bg-zinc-950\\/40,
-        [data-theme="poster"] .calculator-section-root .bg-zinc-950\\/30,
-        [data-theme="poster"] .calculator-section-root .bg-zinc-950\\/20,
-        [data-theme="poster"] .calculator-section-root .bg-zinc-950,
-        [data-theme="poster"] .calculator-section-root .bg-zinc-900,
-        .calculator-poster-mode .bg-zinc-950\\/60,
-        .calculator-poster-mode .bg-zinc-950\\/80,
-        .calculator-poster-mode .bg-zinc-950\\/50,
-        .calculator-poster-mode .bg-zinc-950\\/40,
-        .calculator-poster-mode .bg-zinc-950\\/30,
-        .calculator-poster-mode .bg-zinc-950\\/20,
-        .calculator-poster-mode .bg-zinc-950,
-        .calculator-poster-mode .bg-zinc-900 {
-          background-color: #f7f5f0 !important;
-          border: 1.5px solid #111111 !important;
-          --tw-ring-color: transparent !important;
-          color: #111111 !important;
-        }
-
-        [data-theme="poster"] .calculator-section-root input:not([type="range"]),
-        [data-theme="poster"] .calculator-section-root select,
-        .calculator-poster-mode input:not([type="range"]),
-        .calculator-poster-mode select {
-          background-color: #f7f5f0 !important;
-          border: 2px solid #111111 !important;
-          color: #111111 !important;
-        }
-
-        [data-theme="poster"] .calculator-section-root input::placeholder,
-        .calculator-poster-mode input::placeholder {
-          color: #71717a !important;
-        }
-
-        [data-theme="poster"] .calculator-section-root .text-zinc-100,
-        [data-theme="poster"] .calculator-section-root .text-zinc-200,
-        [data-theme="poster"] .calculator-section-root .text-zinc-300,
-        .calculator-poster-mode .text-zinc-100,
-        .calculator-poster-mode .text-zinc-200,
-        .calculator-poster-mode .text-zinc-300 {
-          color: #111111 !important;
-        }
-
-        [data-theme="poster"] .calculator-section-root .text-zinc-400,
-        [data-theme="poster"] .calculator-section-root .text-zinc-500,
-        [data-theme="poster"] .calculator-section-root .text-zinc-600,
-        .calculator-poster-mode .text-zinc-400,
-        .calculator-poster-mode .text-zinc-500,
-        .calculator-poster-mode .text-zinc-600 {
-          color: #444444 !important;
-        }
-
-        [data-theme="poster"] .calculator-section-root h1,
-        [data-theme="poster"] .calculator-section-root h2,
-        [data-theme="poster"] .calculator-section-root h3,
-        .calculator-poster-mode h1,
-        .calculator-poster-mode h2,
-        .calculator-poster-mode h3 {
-          color: #111111 !important;
-        }
-
-        [data-theme="poster"] .calculator-section-root .bg-emerald-500\\/15,
-        [data-theme="poster"] .calculator-section-root .bg-emerald-500\\/20,
-        .calculator-poster-mode .bg-emerald-500\\/15,
-        .calculator-poster-mode .bg-emerald-500\\/20 {
-          background-color: #111111 !important;
-          color: #ffffff !important;
-          border: 1.5px solid #111111 !important;
-          box-shadow: 2px 2px 0px #111111 !important;
-        }
-
-        [data-theme="poster"] .calculator-section-root table tr,
-        .calculator-poster-mode table tr {
-          border-color: #111111 !important;
-        }
-      `}</style>
       <AnimatePresence mode="wait">
         {!activeTool ? (
           <motion.div key="landing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <div className="flex justify-between items-start mb-8">
+            <div className="section-intro flex justify-between items-start mb-8">
               <div>
-                <p className={`font-bold text-[10px] uppercase tracking-widest mb-1 ${isPoster ? "text-zinc-600 font-mono" : "text-zinc-500"}`}>Study Tools</p>
-                <h1 className={`text-3xl font-bold tracking-tight ${isPoster ? "text-[#111111]" : "text-zinc-100"}`}>Calculator Plus</h1>
-                <p className={`text-xs mt-1 ${isPoster ? "text-zinc-600 font-medium" : "text-zinc-500"}`}>Select a tool below to enhance your study session</p>
+                <PageTitle page="calculator" label="Tools">Calculator <em>Plus</em></PageTitle>
               </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="tool-shelf">
               {TOOLS.map((tool, i) => (
                 <motion.button key={tool.key}
                   initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
                   whileHover={{ scale: 1.01 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={() => setActiveTool(tool.key)}
-                  className={`text-left rounded-2xl p-5 transition-all group relative overflow-hidden cursor-pointer ${
-                    isPoster
-                      ? "bg-white border-2 border-[#111111] shadow-[4px_4px_0px_#111111] hover:-translate-y-0.5 text-[#111111]"
-                      : "bg-zinc-900/40 ring-1 ring-white/5 hover:ring-zinc-700 hover:bg-zinc-900/60"
-                  }`}>
-                  <div className="absolute inset-0 bg-gradient-to-br from-white/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                  <div className="absolute top-0 left-0 right-0 h-[2px] rounded-t-2xl opacity-0 group-hover:opacity-100 transition-opacity" style={{ background: tool.color }} />
-                  <div className="flex items-center gap-3.5 relative z-10">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all ${
-                      isPoster ? "border border-[#111111] shadow-[1px_1px_0px_#111111]" : "ring-1 ring-white/5 group-hover:ring-white/10"
-                    }`}
-                      style={{ background: isPoster ? "#f7f5f0" : `${tool.color}10` }}>
-                      <tool.icon className="w-[18px] h-[18px]" style={{ color: tool.color }} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className={`text-[13px] font-bold transition-colors ${isPoster ? "text-[#111111] group-hover:text-black" : "text-zinc-100 group-hover:text-white"}`}>{tool.title}</p>
-                      <p className={`text-[11px] mt-0.5 ${isPoster ? "text-zinc-600" : "text-zinc-500"}`}>{tool.desc}</p>
-                    </div>
-                    <ChevronRight size={14} className={`transition-colors shrink-0 ${isPoster ? "text-zinc-700 group-hover:text-black" : "text-zinc-700 group-hover:text-zinc-400"}`} />
-                  </div>
+                  className="tool-link">
+                  <span className="tool-symbol"><tool.icon size={24} /></span>
+                  <ChevronRight size={17} />
+                  <strong>{tool.title}</strong>
+                  <span>{tool.desc}</span>
                 </motion.button>
               ))}
             </div>
@@ -1285,15 +1178,15 @@ export function CalculatorSection() {
         ) : (
           <motion.div key="tool" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -10 }} transition={{ duration: 0.15 }}>
-            <div className="flex justify-between items-start mb-8">
+            <div className="calc-detail-head">
               <div>
                 <motion.button whileTap={{ scale: 0.97 }} onClick={() => setActiveTool(null)}
                   className={`flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest transition-colors mb-1 cursor-pointer ${
                     isPoster ? "text-zinc-700 hover:text-black font-mono" : "text-zinc-500 hover:text-zinc-300"
                   }`}>
-                  <ArrowLeft size={10} />Calculator Plus
+                  <ArrowLeft size={14} />All tools
                 </motion.button>
-                <h1 className={`text-3xl font-bold tracking-tight ${isPoster ? "text-[#111111]" : "text-zinc-100"}`}>{activeInfo?.title}</h1>
+                <PageTitle page="calculator" label="Calculator Plus">{activeInfo?.title}</PageTitle>
                 <p className={`text-xs mt-1 ${isPoster ? "text-zinc-600 font-medium" : "text-zinc-500"}`}>{activeInfo?.desc}</p>
               </div>
             </div>

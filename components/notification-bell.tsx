@@ -102,7 +102,7 @@ export function NotificationBell() {
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
               transition={{ duration: 0.18, ease: "easeOut" }}
               className={`
-                z-50 flex flex-col overflow-hidden
+                edition-menu notification-list z-50 flex flex-col overflow-hidden
                 rounded-2xl border border-border/40 shadow-2xl shadow-black/60
                 bg-background/95
                 fixed left-3 right-3 top-[72px]
@@ -143,8 +143,8 @@ export function NotificationBell() {
                     <div className="w-12 h-12 rounded-2xl bg-secondary/40 flex items-center justify-center mb-3">
                       <Bell className="w-6 h-6 text-muted-foreground/30" />
                     </div>
-                    <p className="text-sm font-medium text-muted-foreground/60">No notifications yet</p>
-                    <p className="text-[11px] text-muted-foreground/40 mt-1">They'll appear here once your data syncs</p>
+                    <p className="text-sm font-medium text-muted-foreground/60">You're all caught up</p>
+                    <p className="text-[11px] text-muted-foreground/40 mt-1">New notifications will appear here after sync.</p>
                   </div>
                 ) : (
                   notifications.map(n => <NotifRow key={n.id} n={n} onRead={markRead} />)

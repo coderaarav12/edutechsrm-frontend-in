@@ -1,12 +1,13 @@
 "use client"
 
+import { SyncButton } from "./sync-button"
+import { PageTitle } from "./page-title"
 import { useMemo, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { LogIn, MapPin, User, RefreshCw, BookMarked, Moon } from "lucide-react"
+import { LogIn, MapPin, User, BookMarked, Moon } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { useIsPosterTheme } from "@/lib/theme-context"
 import { LoginModal } from "./login-modal"
-import { AIPromoBadge } from "@/components/ai-promo-badge"
 
 const TIME_SLOTS = [
   { hour: 1,  time: "08:00 - 08:50", short: "8:00"  },
@@ -80,27 +81,18 @@ export function PlannerSection() {
 
   return (
     <div className="min-h-full pt-[3.75rem] pb-20 px-3 sm:px-4 lg:px-8 lg:pb-8 w-full">
-      <div className="flex justify-between items-start mb-8">
+      <div className="section-intro flex justify-between items-start mb-8">
         <div>
-          <p className={`font-bold text-[10px] uppercase tracking-widest mb-1 ${isPoster ? "text-[#555555]" : "text-zinc-500"}`}>All Day Orders</p>
-          <h1 className={`text-3xl font-bold tracking-tight font-display ${isPoster ? "text-[#111111]" : "text-zinc-100"}`}>Day Order Planner</h1>
+          <PageTitle page="planner" label="Academics">Day order <em>planner</em></PageTitle>
           <p className={`text-xs mt-1 ${isPoster ? "text-[#555555]" : "text-zinc-500"}`}>{totalClasses} classes across 5 day orders</p>
         </div>
         <div className="flex items-center gap-2">
-          <AIPromoBadge page="planner" />
-          <motion.button whileTap={{ scale: 0.9 }} onClick={refreshData} disabled={isLoading}
-            className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all disabled:opacity-40 ${
-              isPoster
-                ? "bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] text-[#111111] hover:bg-[#f7f5f0]"
-                : "text-zinc-500 bg-zinc-900/60 ring-1 ring-white/5 hover:text-zinc-300"
-            }`}>
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
-          </motion.button>
+          <SyncButton subject="planner" onSync={refreshData} busy={isLoading} />
         </div>
       </div>
 
       {/* Day Order Tabs */}
-      <div className={`flex rounded-xl p-1 mb-8 transition-all ${
+      <div className={`view-switch flex rounded-xl p-1 mb-8 transition-all ${
         isPoster
           ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
           : "bg-zinc-900 border border-white/5 shadow-inner"
@@ -112,7 +104,7 @@ export function PlannerSection() {
             <motion.button
               key={do_}
               whileTap={{ scale: 0.95 }}
-              onClick={() => setSelectedDO(do_)}
+              aria-pressed={isActive} onClick={() => setSelectedDO(do_)}
               className={`flex-1 min-w-[60px] flex flex-col items-center justify-center py-3 px-2 rounded-lg transition-all ${
                 isActive
                   ? isPoster
@@ -177,7 +169,7 @@ export function PlannerSection() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: ci * 0.05 }}
-                    className={`group rounded-2xl p-6 transition-all relative overflow-hidden ${
+                    className={`overview-strip group rounded-2xl p-6 transition-all relative overflow-hidden ${
                       isPoster
                         ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] text-[#111111]"
                         : "bg-zinc-900/40 ring-1 ring-white/5 hover:ring-zinc-700 hover:bg-zinc-900/60"

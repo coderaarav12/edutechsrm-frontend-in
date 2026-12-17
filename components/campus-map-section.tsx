@@ -1,5 +1,7 @@
 "use client"
 
+import { CampusStreetMap } from "./campus-street-map"
+import { PageTitle } from "./page-title"
 import { useState, useEffect, useMemo, useRef, useCallback } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
@@ -11,14 +13,11 @@ import {
   Layers,
   Locate,
   Share2,
-  Check,
   ChevronDown,
-  ArrowUpRight,
   ExternalLink,
   Flame,
 } from "lucide-react"
 import { useIsPosterTheme } from "@/lib/theme-context"
-import { AIPromoBadge } from "@/components/ai-promo-badge"
 import {
   BUILDINGS,
   CATEGORY_META,
@@ -64,7 +63,7 @@ export function CampusMapSection({
   const [userPos, setUserPos] = useState<{ lat: number; lng: number } | null>(null)
   const [posLoading, setPosLoading] = useState(false)
   const [sortNearest, setSortNearest] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const [mapNotice, setMapNotice] = useState("")
   // Collapsed by default as requested
   const [openCategories, setOpenCategories] = useState<Record<string, boolean>>({})
   const mapSectionRef = useRef<HTMLDivElement>(null)
@@ -85,7 +84,7 @@ export function CampusMapSection({
         sessionStorage.removeItem("edutechsrm_pending_campus_building_id")
         if (Number.isFinite(parsedId)) setSelectedId(parsedId)
       }
-      if (pendingQuery || pendingBuildingId) setIsSearchFocused(true)
+      if (pendingQuery && !pendingBuildingId) setIsSearchFocused(true)
     } catch {}
   }, [initialQuery])
 
@@ -127,7 +126,8 @@ export function CampusMapSection({
 
   // Geolocation
   const requestLocation = useCallback(() => {
-    if (!navigator.geolocation) return
+    setMapNotice("")
+    if (!navigator.geolocation) return setMapNotice("Location is unavailable. Search for a building instead.")
     setPosLoading(true)
     navigator.geolocation.getCurrentPosition(
       (pos) => {
@@ -136,6 +136,7 @@ export function CampusMapSection({
         setPosLoading(false)
       },
       () => {
+        setMapNotice("Location unavailable. You can still search by name.")
         setPosLoading(false)
       },
       { timeout: 8000, enableHighAccuracy: true }
@@ -181,12 +182,14 @@ export function CampusMapSection({
   }, [selectedBuilding])
 
   // Share building handler
-  const handleShare = () => {
-    const url = typeof window !== "undefined" ? window.location.href : "https://edutechsrm.in/explore"
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(url)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+  const handleShare = async () => {
+    const url = new URL("/explore", window.location.origin)
+    if (selectedId) url.searchParams.set("b", String(selectedId))
+    try {
+      await navigator.clipboard.writeText(url.href)
+      setMapNotice(selectedId ? "Place link copied" : "Map link copied")
+    } catch {
+      setMapNotice("Unable to copy the link. Check clipboard permissions.")
     }
   }
 
@@ -208,34 +211,24 @@ export function CampusMapSection({
   }, [category, filteredBuildings])
 
   // Autocomplete search suggestions for instant floating dropdown
-  const searchSuggestions = useMemo(() => {
-    const q = searchQuery.toLowerCase().trim()
-    if (!q) return []
-    return BUILDINGS.filter(
-      (b) =>
-        b.name.toLowerCase().includes(q) ||
-        b.shortDesc.toLowerCase().includes(q) ||
-        b.longDesc.toLowerCase().includes(q)
-    ).slice(0, 8)
-  }, [searchQuery])
+  const searchSuggestions = filteredBuildings.slice(0, 8)
 
   const handleSelectSuggestion = (b: (typeof BUILDINGS)[0]) => {
     setSelectedId(b.id)
     setIsSearchFocused(false)
     setOpenCategories((prev) => ({ ...prev, [b.category]: true }))
-    if (mapSectionRef.current) {
-      const yOffset = -90
-      const y = mapSectionRef.current.getBoundingClientRect().top + window.pageYOffset + yOffset
-      window.scrollTo({ top: y, behavior: "smooth" })
+    setMapNotice("")
+    if (window.matchMedia("(max-width: 959px)").matches) {
+      mapSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
     }
   }
 
   const handleSelectBuilding = (id: number) => {
     setSelectedId(id)
-    if (mapSectionRef.current) {
-      const yOffset = -90
-      const y = mapSectionRef.current.getBoundingClientRect().top + window.pageYOffset + yOffset
-      window.scrollTo({ top: y, behavior: "smooth" })
+    setIsSearchFocused(false)
+    setMapNotice("")
+    if (window.matchMedia("(max-width: 959px)").matches) {
+      mapSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
     }
   }
 
@@ -313,125 +306,29 @@ export function CampusMapSection({
 
       <div className={standalone ? "mx-auto max-w-7xl px-4 pt-24 pb-20 sm:px-6 lg:px-8" : "min-h-full pt-[3.75rem] pb-20 px-3 sm:px-4 lg:px-8 lg:pb-8 w-full max-w-7xl mx-auto"}>
         
-        {/* ── 1. Header ── */}
-        {!standalone ? (
-          /* Inside App Header - Standardized to match Courses, Attendance, Marks, GradeX */
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex justify-between items-start mb-6 sm:mb-8"
-          >
-            <div>
-              <h2 className={`font-bold text-[10px] uppercase tracking-widest mb-1 ${isPoster ? "text-[#555555]" : "text-zinc-500"}`}>
-                Campus Radar
-              </h2>
-              <h1 className={`text-2xl sm:text-3xl font-bold tracking-tight font-display flex items-center gap-2 ${isPoster ? "text-[#111111]" : "text-zinc-100"}`}>
-                <Compass className={`w-6 h-6 shrink-0 ${isPoster ? "text-[#111111]" : "text-emerald-400"}`} />
-                Campus Explore
-              </h1>
-              <p className={`text-xs mt-1 ${isPoster ? "text-[#555555]" : "text-zinc-500"}`}>
-                SRMIST KTR · Find any room, cabin, or stall · 250 Acres
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <AIPromoBadge page="explore" />
-              <button
-                onClick={handleShare}
-                className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${
-                  isPoster
-                    ? "bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] text-[#111111] hover:bg-[#f7f5f0]"
-                    : "text-zinc-500 bg-zinc-900/60 ring-1 ring-white/5 hover:text-zinc-300 hover:bg-zinc-800"
-                }`}
-                title={copied ? "Link Copied!" : "Share Radar"}
-              >
-                {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Share2 className="h-4 w-4" />}
-              </button>
-              <button
-                onClick={requestLocation}
-                disabled={posLoading}
-                className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${
-                  isPoster
-                    ? "bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] text-[#111111] hover:bg-[#f7f5f0]"
-                    : "text-zinc-500 bg-zinc-900/60 ring-1 ring-white/5 hover:text-zinc-300 hover:bg-zinc-800"
-                }`}
-                title={userPos ? "GPS Active" : "Detect Location"}
-              >
-                <Locate className={`h-4 w-4 ${posLoading ? "animate-pulse" : userPos ? (isPoster ? "text-emerald-600" : "text-emerald-400") : ""}`} />
-              </button>
-            </div>
-          </motion.div>
-        ) : (
-          /* Public Standalone Landing Page Masthead */
-          <div className="mb-8">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-mono font-bold uppercase tracking-wider"
-                style={{
-                  borderColor: isPoster ? "#111111" : "rgba(52,211,153,0.3)",
-                  background: isPoster ? "#ffffff" : "rgba(52,211,153,0.1)",
-                  color: isPoster ? "#111111" : "#34d399",
-                  boxShadow: isPoster ? "2px 2px 0px #111111" : "none",
-                }}
-              >
-                <Compass className="h-3.5 w-3.5 animate-spin" style={{ animationDuration: "12s" }} />
-                <span>003 // CAMPUS RADAR & CARTOGRAPHY • 250 ACRES</span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handleShare}
-                  className="radar-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-mono font-bold transition-all"
-                  style={{
-                    background: isPoster ? "#ffffff" : "rgba(255,255,255,0.05)",
-                    border: isPoster ? "1.5px solid #111111" : "1px solid rgba(255,255,255,0.1)",
-                    color: isPoster ? "#111111" : "#d4d4d8",
-                  }}
-                >
-                  {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Share2 className="h-3.5 w-3.5" />}
-                  <span>{copied ? "Link Copied!" : "Share Radar"}</span>
-                </button>
-
-                <button
-                  onClick={requestLocation}
-                  disabled={posLoading}
-                  className="radar-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-mono font-bold transition-all"
-                  style={{
-                    background: isPoster ? "#ffffff" : "rgba(255,255,255,0.05)",
-                    border: isPoster ? "1.5px solid #111111" : "1px solid rgba(255,255,255,0.1)",
-                    color: isPoster ? "#111111" : userPos ? "#34d399" : "#d4d4d8",
-                  }}
-                >
-                  <Locate className={`h-3.5 w-3.5 ${posLoading ? "animate-pulse" : ""}`} />
-                  <span>{userPos ? "GPS Active" : "Detect Location"}</span>
-                </button>
-              </div>
-            </div>
-
-            <h1 className="font-display mt-5 text-3xl font-black tracking-tight sm:text-5xl lg:text-6xl leading-[1.05]"
-              style={{ color: isPoster ? "#111111" : "#ffffff" }}
-            >
-              SRMIST KTR Campus Radar. <br className="hidden sm:inline" />
-              <span className="font-serif italic font-normal" style={{ color: isPoster ? "#059669" : "#34d399" }}>
-                Find any room before the professor does.
-              </span>
-            </h1>
-
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed sm:text-base font-sans"
-              style={{ color: isPoster ? "#444444" : "#a1a1aa" }}
-            >
-              Real-time walking estimates, floor directories, faculty cabins, food courts, and transit walkways across SRM Institute of Science and Technology, Kattankulathur. Zero login required.
-            </p>
+        <div className="map-title">
+          <PageTitle page="map" label="SRMIST · Kattankulathur">Campus <em>map</em></PageTitle>
+          <div className="map-actions">
+            <button onClick={handleShare}><Share2 size={16} /> Copy link</button>
+            <button onClick={requestLocation} disabled={posLoading}>
+              <Locate size={16} /> {posLoading ? "Locating…" : userPos ? "Location on" : "Use location"}
+            </button>
           </div>
-        )}
-
-        {/* ── 2. Unified Search with Live Dropdown & Category Switcher Bar ── */}
-        <div className="mb-6 space-y-3">
+        </div>
+        {mapNotice && <p className="map-notice" role="status">{mapNotice}</p>}
+        <div className="map-layout">
+        <div className="map-search">
           <div ref={searchContainerRef} className="relative z-30">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 z-10" style={{ color: isPoster ? "#111111" : "#71717a" }} />
             <input
               type="text"
-              placeholder="Search 100+ blocks, faculty cabins, labs, or food stalls (e.g. 'Tech Park', 'Subway', 'UB Block')..."
+              aria-label="Search campus" placeholder="Find a block, lab or café"
               value={searchQuery}
               onFocus={() => setIsSearchFocused(true)}
+              onKeyDown={e => {
+                if (e.key === "Escape") setIsSearchFocused(false)
+                if (e.key === "Enter" && searchQuery.trim() && searchSuggestions[0]) handleSelectSuggestion(searchSuggestions[0])
+              }}
               onChange={(e) => {
                 setSearchQuery(e.target.value)
                 setIsSearchFocused(true)
@@ -464,7 +361,7 @@ export function CampusMapSection({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute left-0 right-0 top-full mt-2 z-50 rounded-2xl overflow-hidden shadow-2xl"
+                  className="edition-menu absolute left-0 right-0 top-full mt-2 z-50 rounded-2xl overflow-hidden shadow-2xl"
                   style={{
                     background: isPoster ? "#ffffff" : "#0d1117",
                     border: isPoster ? "2.5px solid #111111" : "1px solid rgba(255,255,255,0.14)",
@@ -543,35 +440,21 @@ export function CampusMapSection({
             </AnimatePresence>
           </div>
 
-          {/* Filter Pills Carousel */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-            {FILTERS.map((f) => {
-              const active = category === f.id
-              return (
-                <button
-                  key={f.id}
-                  onClick={() => setCategory(f.id)}
-                  className={`radar-pill shrink-0 inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-mono font-bold transition-all active:scale-[0.97] ${active ? "is-active" : ""}`}
-                  style={{
-                    background: active
-                      ? isPoster ? "#111111" : "#34d399"
-                      : isPoster ? "#ffffff" : "rgba(255,255,255,0.03)",
-                    color: active
-                      ? isPoster ? "#ffffff" : "#09090b"
-                      : isPoster ? "#111111" : "#a1a1aa",
-                    border: isPoster ? "1.5px solid #111111" : "1px solid rgba(255,255,255,0.08)",
-                    boxShadow: isPoster ? (active ? "3px 3px 0px #111111" : "2px 2px 0px #111111") : "none",
-                  }}
-                >
-                  <span>{f.label}</span>
-                </button>
-              )
-            })}
-          </div>
+          <label className="place-filter">
+            <Layers size={17} />
+            <select aria-label="Filter places" value={category} onChange={event => {
+              const next = event.target.value as CategoryFilter
+              setCategory(next)
+              document.querySelector(".place-index")?.scrollTo(0, 0)
+              if (next !== "all") setOpenCategories(prev => ({ ...prev, [next]: true }))
+            }}>
+              {FILTERS.map(f => <option key={f.id} value={f.id}>{f.id === "all" ? "All categories" : f.label}</option>)}
+            </select>
+            <ChevronDown size={17} />
+          </label>
         </div>
 
-        {/* ── 3. The Interactive Cartography Cockpit ── */}
-        <div ref={mapSectionRef} className="flex flex-col gap-5">
+        <div ref={mapSectionRef} className="place-map">
           <div className="radar-cockpit-box relative overflow-hidden rounded-3xl"
             style={{
               background: isPoster ? "#ffffff" : "#0c1017",
@@ -579,75 +462,30 @@ export function CampusMapSection({
               boxShadow: isPoster ? "8px 8px 0px #111111" : "0 20px 40px rgba(0,0,0,0.4)",
             }}
           >
-            {/* Map Header Bar: Map Mode Switcher & GPS Telemetry */}
-            <div className="flex items-center justify-between border-b px-4 py-3"
-              style={{
-                background: isPoster ? "#faf7f2" : "rgba(255,255,255,0.02)",
-                borderColor: isPoster ? "#111111" : "rgba(255,255,255,0.08)",
-              }}
-            >
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
-                <span className="font-mono text-xs font-bold uppercase tracking-wider" style={{ color: isPoster ? "#111111" : "#34d399" }}>
-                  LIVE SRMIST SATELLITE
-                </span>
-              </div>
-
-              <div className="flex items-center rounded-xl p-1"
-                style={{
-                  background: isPoster ? "#ffffff" : "rgba(0,0,0,0.4)",
-                  border: isPoster ? "1.5px solid #111111" : "1px solid rgba(255,255,255,0.1)",
-                }}
-              >
-                <button
-                  onClick={() => setMapType("roadmap")}
-                  className="rounded-lg px-2.5 py-1 text-[11px] font-mono font-bold transition-all"
-                  style={{
-                    background: mapType === "roadmap" ? (isPoster ? "#111111" : "#34d399") : "transparent",
-                    color: mapType === "roadmap" ? (isPoster ? "#ffffff" : "#09090b") : (isPoster ? "#666666" : "#a1a1aa"),
-                  }}
-                >
-                  Map
-                </button>
-                <button
-                  onClick={() => setMapType("satellite")}
-                  className="rounded-lg px-2.5 py-1 text-[11px] font-mono font-bold transition-all"
-                  style={{
-                    background: mapType === "satellite" ? (isPoster ? "#111111" : "#34d399") : "transparent",
-                    color: mapType === "satellite" ? (isPoster ? "#ffffff" : "#09090b") : (isPoster ? "#666666" : "#a1a1aa"),
-                  }}
-                >
-                  Satellite
-                </button>
+            <div className="map-toolbar">
+              <strong>{selectedBuilding?.name ?? "Kattankulathur"}</strong>
+              <div>
+                <button aria-pressed={mapType === "roadmap"} onClick={() => setMapType("roadmap")}>Map</button>
+                <button aria-pressed={mapType === "satellite"} onClick={() => setMapType("satellite")}>Satellite</button>
               </div>
             </div>
-
-            {/* Real Google Map Embed Container */}
-            <div className="relative h-[380px] sm:h-[480px] lg:h-[520px] w-full bg-[#0a0f16]">
+            <div className="relative map-frame">
+              {mapType==="roadmap" ? <CampusStreetMap center={mapCenter} label={selectedBuilding?.name ?? "SRMIST"}/> : <>
               <iframe
                 key={`${mapCenter.lat}-${mapCenter.lng}-${mapType}`}
-                title="SRMIST KTR Campus Radar Map"
-                src={`https://www.google.com/maps?q=${mapCenter.lat},${mapCenter.lng}&z=17&t=${mapType === "satellite" ? "k" : "m"}&output=embed`}
+                title="SRMIST Kattankulathur campus map"
+                src={`https://www.google.com/maps?q=${mapCenter.lat},${mapCenter.lng}&z=17&t=k&output=embed`}
                 className="absolute inset-0 h-full w-full border-0"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               />
+              <a className="map-external" target="_blank" rel="noopener noreferrer" href={"https://www.google.com/maps?q="+mapCenter.lat+","+mapCenter.lng+"&t=k&z=17"}>Full satellite view <ExternalLink size={13}/></a>
+              </>}
 
-              {/* GPS Coordinates HUD Pill */}
-              <div className="pointer-events-none absolute top-3 left-3 z-10 flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-bold shadow-lg"
-                style={{
-                  background: isPoster ? "rgba(255,255,255,0.95)" : "rgba(0,0,0,0.85)",
-                  color: isPoster ? "#111111" : "#34d399",
-                  border: isPoster ? "1.5px solid #111111" : "1px solid rgba(52,211,153,0.3)",
-                }}
-              >
-                <Navigation className="h-3 w-3 text-emerald-400" />
-                <span>GPS: {mapCenter.lat.toFixed(4)}°N, {mapCenter.lng.toFixed(4)}°E</span>
-              </div>
             </div>
 
             {/* Bottom Quick Hotspot Strip */}
-            <div className="border-t p-3 flex items-center gap-2 overflow-x-auto scrollbar-none"
+            <div className="map-shortcuts"
               style={{
                 background: isPoster ? "#ffffff" : "rgba(255,255,255,0.02)",
                 borderColor: isPoster ? "#111111" : "rgba(255,255,255,0.08)",
@@ -656,14 +494,14 @@ export function CampusMapSection({
               <span className="font-mono text-[10px] font-bold uppercase tracking-wider shrink-0 pl-1"
                 style={{ color: isPoster ? "#666666" : "#71717a" }}
               >
-                KEY HUBS:
+                Quick links
               </span>
               {KEY_CAMPUS_HOTSPOTS.map((hotspot) => {
                 const isActive = selectedId === hotspot.id
                 return (
                   <button
                     key={hotspot.id}
-                    onClick={() => handleSelectBuilding(hotspot.id)}
+                    aria-pressed={isActive} onClick={() => handleSelectBuilding(hotspot.id)}
                     className={`radar-hotspot-chip shrink-0 inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-mono font-bold transition-all ${isActive ? "is-active" : ""}`}
                     style={{
                       background: isActive
@@ -770,30 +608,8 @@ export function CampusMapSection({
           )}
         </div>
 
-        {/* ── 4. Campus Directory (Positioned Directly Below the Map) ── */}
-        <div className="mt-12 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-4"
-            style={{ borderColor: isPoster ? "rgba(17,17,17,0.15)" : "rgba(255,255,255,0.1)" }}
-          >
-            <div>
-              <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider"
-                style={{ color: isPoster ? "#059669" : "#34d399" }}
-              >
-                <Layers className="h-3.5 w-3.5" />
-                <span>EXPLORE DIRECTORY</span>
-              </div>
-              <h2 className="font-display mt-1 text-2xl sm:text-3xl font-black"
-                style={{ color: isPoster ? "#111111" : "#ffffff" }}
-              >
-                Campus Directory ({filteredBuildings.length} Locations)
-              </h2>
-            </div>
-
-            <span className="font-mono text-xs" style={{ color: isPoster ? "#666666" : "#a1a1aa" }}>
-              Click any location to spotlight on the map above ↑
-            </span>
-          </div>
-
+        <div className="place-index">
+          <h2>Places <span>{filteredBuildings.length}</span></h2>
           {filteredBuildings.length === 0 ? (
             <div className="radar-card rounded-3xl p-8 text-center"
               style={{
@@ -817,7 +633,7 @@ export function CampusMapSection({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+            <div className="place-groups">
               {groupedBuildings.map((group) => {
                 const isOpen = Boolean(openCategories[group.key])
                 return (
@@ -829,7 +645,7 @@ export function CampusMapSection({
                     }}
                   >
                     <button
-                      onClick={() => toggleCategory(group.key)}
+                      aria-expanded={isOpen} onClick={() => toggleCategory(group.key)}
                       className="w-full flex items-center justify-between py-1 font-mono text-xs font-bold uppercase tracking-wider transition-colors"
                       style={{ color: isPoster ? "#111111" : "#a1a1aa" }}
                     >
@@ -842,7 +658,7 @@ export function CampusMapSection({
                     </button>
 
                     {isOpen && (
-                      <div className="mt-3.5 space-y-2.5 border-t pt-3"
+                      <div className="place-rows"
                         style={{ borderColor: isPoster ? "rgba(17,17,17,0.1)" : "rgba(255,255,255,0.08)" }}
                       >
                         {group.items.map((b) => {
@@ -850,70 +666,20 @@ export function CampusMapSection({
                           const dist = userPos ? haversineDistance(userPos.lat, userPos.lng, b.lat, b.lng) : null
 
                           return (
-                            <div
-                              key={b.id}
-                              onClick={() => handleSelectBuilding(b.id)}
-                              className={`rounded-xl p-3 transition-all cursor-pointer ${
-                                isSelected ? "ring-2 ring-emerald-400 scale-[1.01]" : "hover:-translate-y-0.5"
-                              }`}
-                              style={{
-                                background: isSelected
-                                  ? isPoster ? "#f4efe6" : "rgba(52,211,153,0.1)"
-                                  : isPoster ? "#faf7f2" : "rgba(255,255,255,0.04)",
-                                border: isPoster ? "1.5px solid #111111" : "1px solid rgba(255,255,255,0.06)",
-                                boxShadow: isPoster ? "2px 2px 0px #111111" : "none",
-                              }}
-                            >
-                              <div className="flex items-center justify-between gap-3">
-                                <div className="flex items-center gap-2.5 min-w-0">
-                                  <span className="text-xl shrink-0">{b.icon}</span>
-                                  <div className="min-w-0 flex-1">
-                                    <h4 className="font-display text-sm font-bold truncate"
-                                      style={{ color: isPoster ? "#111111" : "#ffffff" }}
-                                    >
-                                      {b.name}
-                                    </h4>
-                                    <p className="text-[11px] truncate mt-0.5 font-sans"
-                                      style={{ color: isPoster ? "#555555" : "#a1a1aa" }}
-                                    >
-                                      {b.shortDesc}
-                                    </p>
-                                  </div>
-                                </div>
-
-                                <div className="flex items-center gap-1.5 shrink-0">
-                                  {dist !== null && (
-                                    <span className="font-mono text-[10px] font-bold mr-1" style={{ color: isPoster ? "#0b7a54" : "#34d399" }}>
-                                      {formatDistance(dist)}
-                                    </span>
-                                  )}
-                                  <a
-                                    href={getDirectionsUrl(b.lat, b.lng)}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="font-mono text-[10px] uppercase font-bold flex items-center gap-1 px-2 py-0.5 rounded transition-all hover:opacity-90"
-                                    style={{
-                                      background: isPoster ? "#059669" : "rgba(16,185,129,0.2)",
-                                      color: isPoster ? "#ffffff" : "#34d399",
-                                      border: isPoster ? "1px solid #047857" : "1px solid rgba(52,211,153,0.3)",
-                                    }}
-                                    title={`Get walking directions to ${b.name}`}
-                                  >
-                                    <Navigation className="h-2.5 w-2.5" />
-                                    <span>Directions</span>
-                                  </a>
-                                  <span className="font-mono text-[10px] uppercase font-bold flex items-center gap-0.5 px-2 py-0.5 rounded"
-                                    style={{
-                                      background: isPoster ? "#111111" : "rgba(52,211,153,0.15)",
-                                      color: isPoster ? "#ffffff" : "#34d399",
-                                    }}
-                                  >
-                                    <span>View</span>
-                                    <ArrowUpRight className="h-3 w-3" />
-                                  </span>
-                                </div>
-                              </div>
+                            <div key={b.id} className="place-row" data-selected={isSelected}>
+                              <button type="button" aria-pressed={isSelected} onClick={() => handleSelectBuilding(b.id)}>
+                                <span aria-hidden="true">{b.icon}</span>
+                                <span>
+                                  <strong>{b.name}</strong>
+                                  <small>{b.shortDesc}</small>
+                                  {dist !== null && <small>{formatDistance(dist)}</small>}
+                                </span>
+                              </button>
+                              <a href={getDirectionsUrl(b.lat, b.lng)}
+                                target="_blank" rel="noopener noreferrer"
+                                aria-label={"Get walking directions to " + b.name}>
+                                <Navigation size={16} /> Directions
+                              </a>
                             </div>
                           )
                         })}
@@ -925,7 +691,7 @@ export function CampusMapSection({
             </div>
           )}
         </div>
-
+        </div>
       </div>
     </div>
   )

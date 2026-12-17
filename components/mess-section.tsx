@@ -1,10 +1,10 @@
 "use client"
 
+import { PageTitle } from "./page-title"
 import { useMemo, useState, useRef } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Sunrise, Sun, Coffee, Moon, UtensilsCrossed } from "lucide-react"
 import { getMessMenu, getCurrentDayIndex, HOSTELS, type Hostel } from "@/lib/mess-menu"
-import { AIPromoBadge } from "@/components/ai-promo-badge"
 import { useIsPosterTheme } from "@/lib/theme-context"
 
 const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
@@ -35,24 +35,22 @@ export function MessSection() {
 
   return (
     <div className="min-h-full pt-[3.75rem] pb-20 px-3 sm:px-4 lg:px-8 lg:pb-8 w-full">
-      <div className="flex justify-between items-start mb-8">
+      <div className="section-intro flex justify-between items-start mb-8">
         <div>
-          <p className={`font-bold text-[10px] uppercase tracking-widest mb-1 ${isPoster ? "text-zinc-600 font-mono" : "text-zinc-500"}`}>Meals</p>
-          <h1 className={`text-3xl font-bold tracking-tight font-display ${isPoster ? "text-[#111111]" : "text-zinc-100"}`}>Mess Menu</h1>
+          <PageTitle page="mess" label="Tools">Mess <em>menu</em></PageTitle>
           <p className={`text-xs mt-1 ${isPoster ? "text-zinc-600 font-medium" : "text-zinc-500"}`}>{currentDay?.day} · 4 meals</p>
         </div>
         <div className="flex items-center gap-2">
-          <AIPromoBadge page="mess" />
         </div>
       </div>
 
       {/* Hostel selector */}
-      <div className="flex gap-2 mb-4">
+      <div className="view-switch flex gap-2 mb-4">
         {HOSTELS.map((hostel) => (
           <motion.button
             key={hostel}
             whileTap={{ scale: 0.95 }}
-            onClick={() => setSelectedHostel(hostel)}
+            aria-pressed={selectedHostel === hostel} onClick={() => setSelectedHostel(hostel)}
             className={`flex-1 py-2 px-3 text-xs font-bold uppercase tracking-wider rounded-lg transition-all cursor-pointer ${
               selectedHostel === hostel
                 ? isPoster
@@ -69,7 +67,7 @@ export function MessSection() {
       </div>
 
       {/* Day selector — 7-column grid */}
-      <div className={`grid grid-cols-7 gap-1 p-1.5 rounded-xl mb-8 ${
+      <div className={`view-switch grid grid-cols-7 gap-1 p-1.5 rounded-xl mb-8 ${
         isPoster
           ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
           : "bg-zinc-900 ring-1 ring-white/5 shadow-inner"
@@ -81,7 +79,7 @@ export function MessSection() {
               key={day.dayOfWeek}
               ref={(node) => { dayButtonRefs.current[day.dayOfWeek] = node }}
               whileTap={{ scale: 0.93 }}
-              onClick={() => setSelectedDow(day.dayOfWeek)}
+              aria-pressed={isSelected} onClick={() => setSelectedDow(day.dayOfWeek)}
               className={`flex flex-col items-center py-1.5 px-1 rounded-lg transition-all cursor-pointer ${
                 isSelected
                   ? isPoster
@@ -102,15 +100,7 @@ export function MessSection() {
                     : "text-zinc-500"
               }`}>{day.dayName}</span>
               {day.isToday ? (
-                <span className={`text-[9px] font-black mt-0.5 ${
-                  isSelected
-                    ? isPoster
-                      ? "text-emerald-300 font-bold"
-                      : "text-emerald-400"
-                    : isPoster
-                      ? "text-emerald-700 font-bold"
-                      : "text-emerald-400/70"
-                }`}>TODAY</span>
+                <span className="today-tag" data-selected={isSelected}>Today</span>
               ) : null}
             </motion.button>
           )
@@ -141,7 +131,7 @@ export function MessSection() {
               </p>
             </div>
           ) : (
-            <div className="flex flex-col gap-5">
+            <div className="meal-service">
               {currentDay.meals.map((meal, i) => {
                 const config = mealConfig[meal.label] || mealConfig.Breakfast
                 const Icon = config.icon
@@ -151,7 +141,7 @@ export function MessSection() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.06 }}
-                    className={`rounded-2xl p-5 sm:p-6 flex flex-col gap-4 relative overflow-hidden transition-all ${
+                    className={`menu-meal rounded-2xl p-5 sm:p-6 flex flex-col gap-4 relative overflow-hidden transition-all ${
                       isPoster
                         ? "bg-white border-2 border-[#111111] shadow-[4px_4px_0px_#111111] text-[#111111] hover:-translate-y-0.5"
                         : "bg-[#0f0f11] border border-white/[0.04] shadow-[0_8px_32px_rgba(0,0,0,0.4)] text-zinc-100 hover:bg-[#121214]"

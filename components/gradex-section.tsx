@@ -1,5 +1,7 @@
 "use client"
 
+import { SyncButton } from "./sync-button"
+import { PageTitle } from "./page-title"
 import { useState, useEffect, useCallback, useMemo, memo } from "react"
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion"
 import {
@@ -10,7 +12,6 @@ import {
 import { useAuth } from "@/lib/auth-context"
 import { useIsPosterTheme } from "@/lib/theme-context"
 import { LoginModal } from "./login-modal"
-import { AIPromoBadge } from "@/components/ai-promo-badge"
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 const GRADE_POINTS: Record<string, number> = {
@@ -137,14 +138,14 @@ const GradeSlider = memo(function GradeSlider({ value, onChange }: { value: stri
   const currentIdx = ALL_GRADE_OPTIONS.indexOf(value || "—")
 
   return (
-    <div className="flex gap-1">
+    <div className="grade-picker">
       {ALL_GRADE_OPTIONS.map((g, i) => {
         const m = g !== "—" ? GRADE_META[g] : null
         const sel = i === currentIdx
         return (
           <motion.button
             key={g}
-            onClick={() => onChange(g)}
+            aria-pressed={sel} aria-label={g === "—" ? "Clear grade" : "Grade " + g} onClick={() => onChange(g)}
             whileTap={{ scale: 0.9 }}
             layout
             transition={fastSpring}
@@ -382,7 +383,7 @@ function InternalCGPA({ marks, courses }: { marks: any[]; courses: any[] }) {
       <div className="space-y-4 sm:space-y-5">
 
         {/* CGPA Hero */}
-        <motion.div layout="position" className={`rounded-2xl p-5 sm:p-7 relative overflow-hidden transition-all ${
+        <motion.div layout="position" className={`overview-strip rounded-2xl p-5 sm:p-7 relative overflow-hidden transition-all ${
           isPoster
             ? "bg-white border-2 border-[#111111] shadow-[4px_4px_0px_#111111]"
             : "bg-zinc-900/60 ring-1 ring-white/[0.04]"
@@ -419,7 +420,7 @@ function InternalCGPA({ marks, courses }: { marks: any[]; courses: any[] }) {
         </motion.div>
 
         {/* Subject breakdown */}
-        <div className="space-y-1.5">
+        <div className="grade-subjects">
           {subjects.map((s, i) => (
             <SubjectCard
               key={s.code}
@@ -439,7 +440,7 @@ function InternalCGPA({ marks, courses }: { marks: any[]; courses: any[] }) {
                 <BookOpen size={22} className={isPoster ? "text-[#111111]" : "text-zinc-600"} />
               </div>
               <p className={`text-sm font-bold ${isPoster ? "text-[#111111]" : "text-zinc-400"}`}>No marks data yet</p>
-              <p className={`text-xs mt-1 font-medium ${isPoster ? "text-[#555555]" : "text-zinc-600"}`}>Sync from SRM to see your grades</p>
+              <p className={`text-xs mt-1 font-medium ${isPoster ? "text-[#555555]" : "text-zinc-600"}`}>Marks sync is temporarily disabled on the web.</p>
             </motion.div>
           )}
         </div>
@@ -511,7 +512,7 @@ function FinalPredictor({ courses }: { courses: any[] }) {
       <div className="space-y-4 sm:space-y-5">
 
         {/* CGPA Hero */}
-        <motion.div layout="position" className={`rounded-2xl p-5 sm:p-7 relative overflow-hidden transition-all ${
+        <motion.div layout="position" className={`overview-strip rounded-2xl p-5 sm:p-7 relative overflow-hidden transition-all ${
           isPoster
             ? "bg-white border-2 border-[#111111] shadow-[4px_4px_0px_#111111]"
             : "bg-zinc-900/60 ring-1 ring-white/[0.04]"
@@ -574,10 +575,10 @@ function FinalPredictor({ courses }: { courses: any[] }) {
             <p className={`text-[11px] font-black tracking-tight ${
               isPoster ? "text-[#111111]" : "text-zinc-200"
             }`}>
-              What‑if all ungraded get…
+              Projected CGPA by grade
             </p>
           </div>
-          <div className="grid grid-cols-7 gap-1.5">
+          <div className="grade-projections grid grid-cols-7 gap-1.5">
             {whatIf.map(({ grade, cgpa: c }, i) => {
               const m = GRADE_META[grade]
               return (
@@ -606,7 +607,7 @@ function FinalPredictor({ courses }: { courses: any[] }) {
         </motion.div>
 
         {/* Predictor Subject Cards */}
-        <div className="space-y-1.5">
+        <div className="grade-subjects">
           {subjects.map((s, i) => {
             const meta = s.grade !== "—" ? GRADE_META[s.grade] : null
             return (
@@ -615,7 +616,7 @@ function FinalPredictor({ courses }: { courses: any[] }) {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.03 * i + 0.12, ...spring }}
-                className={`rounded-xl p-3.5 sm:p-4 transition-all duration-300 ${
+                className={`grade-subject rounded-xl p-3.5 sm:p-4 transition-all duration-300 ${
                   isPoster
                     ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
                     : "bg-zinc-900/40 ring-1 ring-white/[0.04] hover:ring-white/[0.08]"
@@ -745,33 +746,16 @@ export function GradeXSection() {
 
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
-        className="flex justify-between items-start mb-6 sm:mb-7"
+        className="section-intro flex justify-between items-start mb-6 sm:mb-7"
       >
         <div>
-          <p className={`font-black text-[9px] uppercase tracking-[0.15em] mb-1 ${
-            isPoster ? "text-[#555555]" : "text-zinc-600"
-          }`}>Prediction Lab</p>
-          <h1 className={`text-2xl sm:text-3xl font-black tracking-tight flex items-center gap-2 ${
-            isPoster ? "text-[#111111]" : "text-zinc-100"
-          }`}>
-            <Sparkles size={16} className={isPoster ? "text-[#111111]" : "text-emerald-400"} />
-            GradeX
-          </h1>
+          <PageTitle page="gradex" label="Academics">Grade<em>X</em></PageTitle>
           <p className={`text-[10px] mt-0.5 tracking-wide font-medium ${
             isPoster ? "text-[#555555]" : "text-zinc-600"
           }`}>CGPA Calculator &amp; Predictor</p>
         </div>
         <div className="flex items-center gap-2">
-          <AIPromoBadge page="gradex" />
-          <motion.button whileTap={{ scale: 0.9 }} onClick={refreshData} disabled={isLoading}
-            className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all disabled:opacity-30 ${
-              isPoster
-                ? "bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] text-[#111111] hover:bg-[#f7f5f0]"
-                : "text-zinc-600 bg-zinc-900/60 ring-1 ring-white/[0.04] hover:text-zinc-300 hover:bg-zinc-800"
-            }`}
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
-          </motion.button>
+          <SyncButton subject="gradex" onSync={refreshData} busy={isLoading} />
         </div>
       </motion.div>
 
@@ -780,7 +764,7 @@ export function GradeXSection() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.03 }}
-        className={`flex rounded-xl p-[4px] mb-6 transition-all ${
+        className={`view-switch flex rounded-xl p-[4px] mb-6 transition-all ${
           isPoster
             ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
             : "bg-zinc-900/80 rounded-xl p-[3px] ring-1 ring-white/[0.04]"
@@ -796,7 +780,7 @@ export function GradeXSection() {
             <motion.button
               key={tab.id}
               whileTap={{ scale: 0.97 }}
-              onClick={() => setActiveTab(tab.id)}
+              aria-pressed={isActive} onClick={() => setActiveTab(tab.id)}
               className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-black transition-all relative"
             >
               {isActive && (

@@ -7,13 +7,10 @@ import { useAuth } from "@/lib/auth-context"
 import { useTheme, applyThemeGlobally } from "@/lib/theme-context"
 import { Navbar } from "@/components/navbar"
 import { Footer } from "@/components/footer"
-import { ThemePanel } from "@/components/theme-panel"
 import { MaintenanceOverlay } from "@/components/maintenance-overlay"
 import { AppSidebar } from "@/components/app-sidebar"
 import { LoginSyncScreen, UpdateOverlay, DataUnavailableScreen } from "@/components/app-shell-ui"
 import { AndroidAnnouncementModal, useAndroidAnnouncement } from "@/components/android-announcement"
-import { StudentPortalModal } from "@/components/student-portal-modal"
-import { SemesterGradesModal } from "@/components/semester-grades-modal"
 import type { TabType } from "@/lib/app-types"
 import { VALID_TABS } from "@/lib/app-types"
 import { writeCachedPhoto } from "@/lib/photo-cache"
@@ -25,6 +22,7 @@ export const AppContext = createContext<{ minimised: boolean; navigate: (tab: Ta
 
 export const useAppContext = () => useContext(AppContext)
 
+import { StudentGreeting } from "@/components/student-greeting"
 import { DashboardSection } from "@/components/dashboard-section"
 import { TimetableSection } from "@/components/timetable-section"
 import { AttendanceSection } from "@/components/attendance-section"
@@ -39,6 +37,7 @@ import { PlannerSection } from "@/components/planner-section"
 import { MessSection } from "@/components/mess-section"
 import { NotesSection } from "@/components/notes-section"
 import { UpdatesSection } from "@/components/updates-section"
+import { CourseFeedback } from "@/components/course-feedback"
 import { FeedbackSection } from "@/components/feedback-section"
 import { SettingsSection } from "@/components/settings-section"
 import { AiSection } from "@/components/ai-section"
@@ -75,6 +74,7 @@ const SECTION_MAP: Record<TabType, (props: { onNavigate: (tab: TabType) => void;
   notes:      ()      => <NotesSection />,
   mess:       ()      => <MessSection />,
   updates:    (props) => <UpdatesSection {...props} />,
+  "course-feedback": ({onNavigate}) => <CourseFeedback onReturn={()=>onNavigate("courses")} />,
   feedback:   ()      => <FeedbackSection />,
   settings:   (props) => <SettingsSection {...props} />,
   ai:         (props) => <AiSection {...props} />,
@@ -90,7 +90,7 @@ function DisabledPageOverlay({ reason }: { reason: string }) {
     <div className="absolute inset-0 z-10 flex items-center justify-center p-4"
       style={{ backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)" }}>
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-sm rounded-[28px] border p-6 text-center"
+        className="paused-feature w-full max-w-sm rounded-[28px] border p-6 text-center"
         style={
           isPoster
             ? {
@@ -101,7 +101,7 @@ function DisabledPageOverlay({ reason }: { reason: string }) {
                 boxShadow: "6px 6px 0px #111111",
               }
             : {
-                background: "linear-gradient(135deg, rgba(248,113,113,0.12), rgba(251,146,60,0.06))",
+                background: "var(--card-solid, #18181b)",
                 borderColor: "rgba(248,113,113,0.25)",
                 boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
               }
@@ -116,8 +116,8 @@ function DisabledPageOverlay({ reason }: { reason: string }) {
             <rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 9l6 6" /><path d="M15 9l-6 6" />
           </svg>
         </div>
-        <h3 className="text-lg font-black" style={{ color: isPoster ? "#111111" : "#fca5a5" }}>Feature Disabled</h3>
-        <p className="text-sm mt-2 leading-relaxed" style={{ color: isPoster ? "#555555" : "#fda4af" }}>{reason}</p>
+        <h3 className="text-lg font-black" style={{ color: isPoster ? "#111111" : "#fafafa" }}>Temporarily disabled</h3>
+        <p className="text-sm mt-2 leading-relaxed" style={{ color: isPoster ? "#555555" : "#d4d4d8" }}>{reason}</p>
       </motion.div>
     </div>
   )
@@ -211,29 +211,23 @@ function useMidnightRefreshWindow() {
 }
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isLoading, isLoginSyncing, isBackgroundSyncing, isManualRefresh, user, disabledPages, logout, token } = useAuth()
+  const { isAuthenticated, isLoading, isLoginSyncing, isBackgroundSyncing, dateToDoMap, user, disabledPages, logout, token } = useAuth()
   const router = useRouter()
   const [minimised, setMinimised] = useState(false)
-  const [showThemePanel, setShowThemePanel] = useState(false)
   const { show: showMidnightBanner, dismiss: dismissMidnightBanner } = useMidnightRefreshWindow()
   const { show: showAndroidAnnouncement, dismiss: dismissAndroidAnnouncement } = useAndroidAnnouncement()
 
-  const wasLoginSyncing = useRef(false)
   const hasShownDashboard = useRef(false)
   const [photoReady, setPhotoReady] = useState(false)
-  const [isFreshLogin] = useState(() => {
+  const [isFreshLogin, setFreshLogin] = useState(false)
+  useEffect(() => {
     try {
       if (sessionStorage.getItem("fresh_login") === "1") {
+        setFreshLogin(true)
         sessionStorage.removeItem("fresh_login")
-        return true
       }
     } catch {}
-    return false
-  })
-  if (isLoginSyncing) wasLoginSyncing.current = true
-
-  // Hold sync screen for at least 1.5s for a smooth transition
-  const [syncHold, setSyncHold] = useState(false)
+  }, [])
 
   const [activeTab, setActiveTab] = useState<TabType>(() => {
     if (typeof window !== "undefined") {
@@ -281,23 +275,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }, [token])
 
   // Full-screen loading during login or initial page load (not for manual refresh)
-  const showFullSyncScreen = isLoginSyncing || (isAuthenticated && !hasShownDashboard.current && (isBackgroundSyncing || !photoReady))
-
-  // Hold sync screen for at least 2s so it doesn't flicker
-  useEffect(() => {
-    if (showFullSyncScreen) {
-      setSyncHold(true)
-    }
-  }, [showFullSyncScreen])
-
-  useEffect(() => {
-    if (syncHold) {
-      const timer = setTimeout(() => setSyncHold(false), 2000)
-      return () => clearTimeout(timer)
-    }
-  }, [syncHold])
-
-  const effectiveShowSync = showFullSyncScreen || syncHold
+  const showFullSyncScreen = (!isAuthenticated && isLoading) || isLoginSyncing || (isAuthenticated && !hasShownDashboard.current && (isBackgroundSyncing || !photoReady))
 
   // Mark dashboard as shown once the sync screen is dismissed for the first time
   useEffect(() => {
@@ -313,8 +291,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }, [isAuthenticated])
 
   const navigate = useCallback((tab: TabType) => {
+    window.scrollTo({top:0,behavior:"instant"})
     setActiveTab(tab)
-    window.history.pushState({ tab }, "", "/app")
+    const hash = tab==="about" && ["#custom-class","#od-ml-planner"].includes(location.hash) ? location.hash : ""
+    window.history.pushState({ tab }, "", "/app"+hash)
   }, [])
 
   useEffect(() => {
@@ -333,11 +313,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     const SectionRenderer = SECTION_MAP[tab]
     if (!SectionRenderer) return null
     const pageId = TAB_PAGE_MAP[tab]
-    const disabledEntry = pageId ? (disabledPages || []).find((d: { page: string }) => d.page === pageId) : null
+    const paused = tab === "attendance" || tab === "marks"
+    const disabledEntry = paused ? { reason: "We’re updating the Student Portal connection for SRM’s new sign-in process." } : pageId ? (disabledPages || []).find((d: { page: string }) => d.page === pageId) : null
     if (disabledEntry) {
       return (
         <div className="relative">
-          <div className="blur-sm pointer-events-none select-none">
+          <div inert aria-hidden="true" className="blur-sm pointer-events-none select-none max-h-[70vh] min-h-[50vh] overflow-hidden">
             <SectionRenderer onNavigate={navigate} minimised={minimised} isActive={isActive} />
           </div>
           <DisabledPageOverlay reason={disabledEntry.reason} />
@@ -354,7 +335,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     return (
       <>
         <MaintenanceOverlay />
-        <LoginSyncScreen variant={isLoginSyncing || isFreshLogin ? "login" : "reload"} />
+        <LoginSyncScreen variant={isFreshLogin ? "login" : "reload"} />
       </>
     )
   }
@@ -373,21 +354,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <AppContext.Provider value={{ minimised, navigate }}>
       <BackgroundApplier />
+      <StudentGreeting name={user?.name || "Student"} dayOrders={dateToDoMap || {}} />
       <MidnightRefreshBanner show={showMidnightBanner} dismiss={dismissMidnightBanner} />
       <MaintenanceOverlay />
       <UpdateOverlay />
       <AndroidAnnouncementModal isOpen={showAndroidAnnouncement} onClose={dismissAndroidAnnouncement} />
-      <StudentPortalModal />
-      <SemesterGradesModal />
-      <ThemePanel open={showThemePanel} onClose={() => setShowThemePanel(false)} />
       <div className="min-h-screen relative overflow-hidden flex flex-col selection:bg-emerald-500/30">
         <Navbar activeTab={activeTab} setActiveTab={(tab) => navigate(tab as TabType)} minimised={minimised} setMinimised={setMinimised} />
-        {isManualRefresh && (
-          <div className="w-full h-0.5 bg-emerald-500/15 overflow-hidden relative">
-            <div className="absolute inset-0 bg-emerald-400 rounded-full animate-[syncingBar_1.8s_ease-in-out_infinite]" style={{ width: "45%", filter: "blur(1px)" }} />
-            <style>{`@keyframes syncingBar{0%{left:-20%}50%{left:75%}100%{left:-20%}}`}</style>
-          </div>
-        )}
         <main className="w-full pb-14 pt-2 sm:pb-10 lg:pb-8 lg:px-6 lg:pt-5 flex-1 flex flex-col">
           <div className="w-full lg:grid lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[318px_minmax(0,1fr)] lg:gap-6 lg:items-start">
             <AppSidebar activeTab={activeTab} setActiveTab={(tab) => navigate(tab as TabType)} />
@@ -397,7 +370,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   if (!visitedTabs.has(tab)) return null
                   if (tab !== activeTab) return null
                   return (
-                    <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
+                    <motion.div data-section={tab} key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
                       transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }} className="flex-1 flex flex-col">
                       <TabErrorBoundary>
                         {renderSection(tab, true)}

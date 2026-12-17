@@ -74,26 +74,12 @@ export default function DocsPage() {
         }
       `}</style>
 
-      <main className="docs-main-bg relative min-h-screen bg-[#070a0e] pt-28 pb-20 px-4 transition-colors duration-300 selection:bg-emerald-400 selection:text-black">
+      <main className="reader-page docs-main-bg relative min-h-screen bg-[#070a0e] pt-28 pb-20 px-4 transition-colors duration-300 selection:bg-emerald-400 selection:text-black">
         <div className="mx-auto max-w-4xl">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-center mb-10"
-          >
-            <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-4 py-1.5 text-xs font-mono font-bold uppercase tracking-widest text-cyan-400 backdrop-blur-md">
-              <BookOpen className="h-3.5 w-3.5" /> 001 // SYSTEM RUNBOOK
-            </span>
-
-            <h1 className="docs-editorial-heading font-display mt-6 text-3xl sm:text-5xl font-black tracking-tight text-zinc-50 leading-[1.08]">
-              Architecture, reverse-engineering, <br />
-              <span className="font-serif italic font-normal text-emerald-400">and developer specifications.</span>
-            </h1>
-
-            <p className="docs-editorial-sub mt-4 max-w-xl mx-auto text-sm sm:text-base leading-relaxed text-zinc-400">
-              Complete open-source technical specifications for the edutechsrm client, Academia API normalization pipelines, and edge deployment topology.
-            </p>
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="public-intro">
+            <span><BookOpen size={16} /> Developers</span>
+            <h1>Project <em>docs.</em></h1>
+            <p>Explore the web client, the Academia integration and the deployment setup.</p>
           </motion.div>
 
           {/* Quick Telemetry Pill */}

@@ -2,7 +2,16 @@
 // Interfaces match the Python scraper backend response format exactly
 
 // Scraper Response Interfaces
-export interface SRMProfile {
+interface AdvisorFields {
+  faculty_advisor_name?: string
+  faculty_advisor_email?: string
+  faculty_advisor_phone?: string
+  academic_advisor_name?: string
+  academic_advisor_email?: string
+  academic_advisor_phone?: string
+}
+
+export interface SRMProfile extends AdvisorFields {
   registration_number: string
   name: string
   program: string
@@ -12,12 +21,6 @@ export interface SRMProfile {
   batch: number
   enrollment_status: string
   photo_id: string
-  faculty_advisor_name?: string
-  faculty_advisor_email?: string
-  faculty_advisor_phone?: string
-  academic_advisor_name?: string
-  academic_advisor_email?: string
-  academic_advisor_phone?: string
 }
 
 export interface SRMAttendanceRecord {
@@ -139,7 +142,7 @@ interface SRMHydrateResponse {
 }
 
 // UI-Facing Interfaces
-export interface SRMUser {
+export interface SRMUser extends AdvisorFields {
   name: string
   username: string
   email?: string
@@ -148,12 +151,6 @@ export interface SRMUser {
   semester: string
   program: string
   specialization: string
-  faculty_advisor_name?: string
-  faculty_advisor_email?: string
-  faculty_advisor_phone?: string
-  academic_advisor_name?: string
-  academic_advisor_email?: string
-  academic_advisor_phone?: string
 }
 
 export interface SRMAttendance {
@@ -410,17 +407,17 @@ function transformUserFromDashboard(data: SRMScraperResponse): SRMUser | null {
   return {
     name: data.profile.name,
     username: data.profile.registration_number,
-    department: data.profile.department,
-    batch: String(data.batch || 1),
-    semester: String(data.semester || 1),
-    program: data.profile.program,
-    specialization: data.profile.specialization,
     faculty_advisor_name: data.profile.faculty_advisor_name,
     faculty_advisor_email: data.profile.faculty_advisor_email,
     faculty_advisor_phone: data.profile.faculty_advisor_phone,
     academic_advisor_name: data.profile.academic_advisor_name,
     academic_advisor_email: data.profile.academic_advisor_email,
     academic_advisor_phone: data.profile.academic_advisor_phone,
+    department: data.profile.department,
+    batch: String(data.batch || 1),
+    semester: String(data.semester || 1),
+    program: data.profile.program,
+    specialization: data.profile.specialization,
   }
 }
 
@@ -536,23 +533,7 @@ export async function fetchUserDetails(token: string): Promise<SRMUser | null | 
     // Any other non-ok = server/network issue — keep session alive
     if (!response.ok) return "network_error"
     const data: SRMScraperResponse = await response.json()
-    if (data.profile) {
-      return {
-        name:           data.profile.name,
-        username:       data.profile.registration_number,
-        department:     data.profile.department,
-        batch:          String(data.batch || 1),
-        semester:       String(data.semester || 1),
-        program:        data.profile.program,
-        specialization: data.profile.specialization,
-        faculty_advisor_name: data.profile.faculty_advisor_name,
-        faculty_advisor_email: data.profile.faculty_advisor_email,
-        faculty_advisor_phone: data.profile.faculty_advisor_phone,
-        academic_advisor_name: data.profile.academic_advisor_name,
-        academic_advisor_email: data.profile.academic_advisor_email,
-        academic_advisor_phone: data.profile.academic_advisor_phone,
-      }
-    }
+    if (data.profile) return transformUserFromDashboard(data) || "network_error"
     // 200 OK but no profile — backend returned partial/empty data
     // Treat as network error, NOT as session expiry — keep user logged in
     return "network_error"

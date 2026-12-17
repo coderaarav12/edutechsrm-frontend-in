@@ -1,5 +1,6 @@
 "use client"
 
+import { SyncButton } from "./sync-button"
 import { useMemo, useState } from "react"
 import { motion } from "framer-motion"
 import {
@@ -9,12 +10,10 @@ import {
   Clock3,
   LogIn,
   Plus,
-  RefreshCw,
   Trash2,
 } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { LoginModal } from "./login-modal"
-import { AIPromoBadge } from "@/components/ai-promo-badge"
 import { createAssignment, useCustomPlanner } from "@/lib/custom-planner"
 
 const priorityMeta = {
@@ -155,11 +154,7 @@ export function AssignmentsSection() {
           <h1 className="text-3xl font-bold text-zinc-100 tracking-tight font-display">Assignments</h1>
         </div>
         <div className="flex items-center gap-2">
-          <AIPromoBadge page="assignments" />
-          <motion.button whileTap={{ scale: 0.9 }} onClick={refreshData} disabled={isLoading}
-            className="flex items-center justify-center w-8 h-8 rounded-lg text-zinc-500 bg-zinc-900/60 ring-1 ring-white/5 hover:text-zinc-300 transition-all disabled:opacity-40">
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
-          </motion.button>
+          <SyncButton subject="assignments" onSync={refreshData} busy={isLoading} />
         </div>
       </div>
 

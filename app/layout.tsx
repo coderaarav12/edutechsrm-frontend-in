@@ -1,7 +1,9 @@
+import { siteFaq } from "@/lib/site-faq"
 import type React from "react"
 import type { Metadata, Viewport } from "next"
 import { Inter, JetBrains_Mono, Space_Grotesk, Newsreader, Caveat } from "next/font/google"
 import "./globals.css"
+import "./edition.css"
 import { Providers } from "./providers"
 import { PageTransition } from "@/components/page-transition"
 import { PwaInstallCapture } from "@/components/pwa-install-capture"
@@ -39,9 +41,10 @@ export const metadata: Metadata = {
     template: "%s | edutechsrm",
   },
   description:
-    "Free SRMIST KTR student dashboard for timetable, attendance, internal marks, CGPA calculator, assignments tracker, academic calendar and day order planner. Live data from SRM Academia — no password stored.",
+    "Free SRMIST KTR student dashboard for timetable, attendance, internal marks, CGPA calculator, assignments tracker, academic calendar and day order planner. Sign in with SRM Academia or explore 650+ live wallpapers in EdutechSRM Studio on Android.",
   keywords: [
     "edutechsrm",
+    "EdutechSRM Studio",
     "SRMIST KTR timetable",
     "SRM timetable",
     "SRM attendance tracker",
@@ -83,7 +86,7 @@ export const metadata: Metadata = {
     title:
       "edutechsrm | Free SRMIST KTR timetable, attendance & marks dashboard",
     description:
-      "Free SRMIST KTR student dashboard for timetable, attendance, internal marks, CGPA calculator, assignments tracker, academic calendar and day order planner. Live data from SRM Academia — no password stored.",
+      "Free SRMIST KTR student dashboard for timetable, attendance, internal marks, CGPA calculator, assignments tracker, academic calendar and day order planner. Sign in with SRM Academia or explore 650+ live wallpapers in EdutechSRM Studio on Android.",
     locale: "en_IN",
     images: [
       {
@@ -188,7 +191,7 @@ export default function RootLayout({
         applicationCategory: "EducationApplication",
         operatingSystem: "Web Browser, Android, iOS",
         description:
-          "Free SRMIST KTR student dashboard for timetable, attendance, internal marks, assignments, CGPA and academic calendar. Live data from SRM Academia — no password stored.",
+          "Free SRMIST KTR student dashboard for timetable, attendance, internal marks, assignments, CGPA and academic calendar. Sign in with SRM Academia or explore 650+ live wallpapers in EdutechSRM Studio on Android.",
         offers: {
           "@type": "Offer",
           price: "0",
@@ -202,6 +205,7 @@ export default function RootLayout({
           "SRM timetable viewer with day order",
           "Live attendance tracker with bunk calculator",
           "Internal marks tracker by subject",
+          "EdutechSRM Studio with 650+ live wallpapers on Android",
           "GradeX CGPA & SGPA calculator",
           "Academic calendar and exam schedule",
           "Assignments and OD/ML tracker",
@@ -245,64 +249,11 @@ export default function RootLayout({
       {
         "@type": "FAQPage",
         "@id": "https://edutechsrm.in/#faq",
-        mainEntity: [
-          {
-            "@type": "Question",
-            name: "What is edutechsrm?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "edutechsrm is a free academic dashboard for SRMIST KTR students that brings timetable, attendance, internal marks, assignments, CGPA and calendar into one place. Built by a CSE AIML student at SRM.",
-            },
-          },
-          {
-            "@type": "Question",
-            name: "Is my SRM password stored?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "SRM credentials are used to authenticate with Academia. They are never sent to edutechsrm AI systems.",
-            },
-          },
-          {
-            "@type": "Question",
-            name: "How do I check my SRM attendance?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "Login to edutechsrm with your SRM Academia credentials to see your real-time attendance percentage, subject-wise breakdown, and history. The bunk calculator also tells you how many classes you can safely skip.",
-            },
-          },
-          {
-            "@type": "Question",
-            name: "Can I calculate my CGPA on edutechsrm?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "Yes. edutechsrm includes a GradeX CGPA calculator that computes your SGPA and CGPA from your SRM internal marks and grades automatically.",
-            },
-          },
-          {
-            "@type": "Question",
-            name: "Is edutechsrm free to use?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "Yes, edutechsrm is completely free for all SRMIST KTR students. There are no hidden charges or premium tiers.",
-            },
-          },
-          {
-            "@type": "Question",
-            name: "How do I find a faculty member's staff room at SRM KTR?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "Use the Faculty Finder tool in edutechsrm to search 400+ faculty members by name, department, or faculty ID and find their designation and staff room location instantly.",
-            },
-          },
-          {
-            "@type": "Question",
-            name: "What is the SRM day order today?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "edutechsrm shows the current SRM day order (Day 1 to Day 6) on the dashboard and timetable. It syncs live with the SRM KTR academic calendar so you always know which classes are scheduled today.",
-            },
-          },
-        ],
+        mainEntity: siteFaq.map(({ q, a }) => ({
+          "@type": "Question",
+          name: q,
+          acceptedAnswer: { "@type": "Answer", text: a },
+        })),
       },
     ],
   }
@@ -322,10 +273,16 @@ export default function RootLayout({
                   var isNight = false;
                   if (raw) {
                     var parsed = JSON.parse(raw);
-                    if (parsed.mode === 'dark' || parsed.mode === 'black') isNight = true;
+                    if(parsed.appearance) {
+                      ['cards','shape','buttons','spacing'].forEach(function(key){
+                        if(parsed.appearance[key]) document.documentElement.dataset[key]=parsed.appearance[key];
+                      });
+                    }
+                    isNight = ['dark','black','custom','midnight','forest','bloom'].includes(parsed.mode);
                   } else if (landingMode === 'night' || landingMode === 'dark') {
                     isNight = true;
                   }
+                  document.documentElement.dataset.skin = isNight ? (parsed?.mode || 'dark') : 'poster';
                   if (isNight) {
                     document.documentElement.setAttribute('data-theme', 'dark');
                     document.documentElement.setAttribute('data-landing-mode', 'night');

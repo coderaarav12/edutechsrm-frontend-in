@@ -1,24 +1,22 @@
 "use client"
 
+import { PageTitle } from "./page-title"
 import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import {
-  Bot, Check, ChevronDown, Contrast, ExternalLink, Github, Heart, Megaphone,
-  Moon, Palette, RotateCcw, Sliders, Sparkles, Upload, X, MessageSquareText,
+  Bot, Check, ChevronDown, ExternalLink, Github, Heart, Megaphone,
+  Palette, RotateCcw, Upload, X, MessageSquareText,
 } from "lucide-react"
-import { PRESETS, useTheme, useIsPosterTheme, type ThemeMode, type CustomColors } from "@/lib/theme-context"
+import { BackgroundPicker } from "./background-picker"
+import { useTheme, useIsPosterTheme, type CustomColors } from "@/lib/theme-context"
 import { SupportModal } from "./support-modal"
 import { useSupport } from "@/lib/use-support"
 import { QrCode } from "./qr-code"
 
 type TabType = "dashboard" | "timetable" | "attendance" | "courses" | "marks" | "calendar" | "gradex" | "about" | "planner" | "notes" | "updates" | "feedback" | "settings" | "ai"
 
-const MODES: { id: ThemeMode; label: string; desc: string; icon: typeof Moon; badge?: string }[] = [
-  { id: "dark", label: "Dark", desc: "Cyberpunk Obsidian", icon: Moon, badge: "Default" },
-  { id: "poster", label: "Poster", desc: "Swiss Brutalist Paper", icon: Sparkles, badge: "Tactile" },
-  { id: "black", label: "Black", desc: "Pure 0-nit OLED", icon: Contrast, badge: "OLED" },
-  { id: "custom", label: "Custom", desc: "Studio Palette", icon: Sliders, badge: "Custom" },
-]
+import { AppearanceControls } from "./appearance-controls"
+import { MODES } from "./theme-options"
 
 const COLOR_SLOTS: { key: keyof CustomColors; label: string; desc: string }[] = [
   { key: "pageBg", label: "Background", desc: "Page background" },
@@ -32,7 +30,7 @@ interface SettingsSectionProps {
 }
 
 export function SettingsSection({ onNavigate }: SettingsSectionProps) {
-  const { theme, setMode, setPreset, setCustomImage, setCustomColors, resetTheme } = useTheme()
+  const { theme, setMode, setCustomImage, setCustomColors, resetTheme } = useTheme()
   const isPoster = useIsPosterTheme()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { isSupportOpen, handleSupportClick, closeSupport } = useSupport()
@@ -72,10 +70,9 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
     <div className="min-h-full pt-[3.75rem] pb-20 px-3 sm:px-4 lg:px-8 lg:pb-8 w-full">
       {/* Header - matching feedback page style */}
       <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
-        className="flex justify-between items-start mb-8">
+        className="section-intro flex justify-between items-start mb-8">
         <div>
-          <h2 className={`font-bold text-[10px] uppercase tracking-widest mb-1 ${isPoster ? "text-zinc-600 font-mono" : "text-zinc-500"}`}>Customize</h2>
-          <h1 className={`text-3xl font-bold tracking-tight font-display ${isPoster ? "text-[#111111]" : "text-zinc-100"}`}>App Settings</h1>
+          <PageTitle page="settings" label="Account">App <em>settings</em></PageTitle>
           <p className={`text-[11px] mt-1 flex items-center gap-1.5 ${isPoster ? "text-zinc-600 font-medium" : "text-zinc-500"}`}>
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             Personalize your app experience and preferences
@@ -85,7 +82,7 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
 
       {/* Quick actions row */}
       <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
-        className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+        className="grid gap-4 mb-4">
         {/* Feedback card */}
         <button onClick={() => onNavigate?.("feedback")}
           className={`group relative rounded-2xl border overflow-hidden p-5 transition-all text-left cursor-pointer ${
@@ -108,31 +105,10 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
           </div>
         </button>
 
-        {/* Theme stats card */}
-        <div className={`rounded-2xl border overflow-hidden p-5 ${
-          isPoster
-            ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
-            : "bg-zinc-900/40 border-white/10"
-        }`}
-        style={{ borderColor: isPoster ? undefined : "rgba(255,255,255,0.08)" }}>
-          <div className="flex items-start gap-3">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-              isPoster ? "bg-emerald-50 border-2 border-[#111111]" : "bg-emerald-500/10 border border-emerald-500/20"
-            }`}>
-              <Palette style={{ width: 18, height: 18, color: isPoster ? "#059669" : "#34d399" }} />
-            </div>
-            <div className="flex-1 text-left min-w-0">
-              <p className={`text-sm font-bold ${isPoster ? "text-[#111111]" : "text-zinc-100"}`}>Theme Settings</p>
-              <p className={`text-[11px] mt-0.5 ${isPoster ? "text-zinc-600 font-medium" : "text-zinc-500"}`}>
-                Current: <span className={`capitalize font-bold ${isPoster ? "text-emerald-700 font-mono" : "text-emerald-400"}`}>{theme.mode}</span>
-              </p>
-            </div>
-          </div>
-        </div>
-      </motion.div>
+        </motion.div>
 
       {/* Sections container */}
-      <div className="space-y-6">
+      <div className="preferences space-y-6">
         {/* ── Theme (collapsible) ── */}
         <motion.div ref={themeRef} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
           className={`rounded-2xl border overflow-hidden ${
@@ -145,7 +121,7 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
             borderColor: isPoster ? "#111111" : "var(--border-color, rgba(255,255,255,0.08))",
           }}
         >
-          <button onClick={() => setThemeOpen(o => !o)}
+          <button aria-expanded={themeOpen} onClick={() => setThemeOpen(o => !o)}
             className={`w-full px-5 py-4 flex items-center gap-3 text-left transition-all cursor-pointer ${
               isPoster ? "hover:bg-[#f4f1ea]" : "hover:bg-zinc-900/30"
             }`}
@@ -167,8 +143,8 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
               <Palette style={{ width: 18, height: 18, color: isPoster ? "#059669" : "var(--accent-theme, #34d399)" }} />
             </div>
             <div className="flex-1 min-w-0">
-              <p className={`text-sm font-bold ${isPoster ? "text-[#111111]" : ""}`} style={{ color: isPoster ? "#111111" : "var(--text-primary, #f4f4f5)" }}>Theme & Visuals</p>
-              <p className={`text-[11px] ${isPoster ? "text-zinc-600 font-medium" : "text-zinc-500"}`}>Mode, brutalist paper textures, background gradients & custom palette</p>
+              <p className={`text-sm font-bold ${isPoster ? "text-[#111111]" : ""}`} style={{ color: isPoster ? "#111111" : "var(--text-primary, #f4f4f5)" }}>Appearance</p>
+              <p className={`text-[11px] ${isPoster ? "text-zinc-600 font-medium" : "text-zinc-500"}`}>{MODES.find(m=>m.id===theme.mode)?.label} · Change colors and background</p>
             </div>
             <motion.div animate={{ rotate: themeOpen ? 180 : 0 }} transition={{ duration: 0.2 }} className="shrink-0">
               <ChevronDown style={{ width: 18, height: 18, color: isPoster ? "#111111" : "var(--text-subtle, rgba(255,255,255,0.5))" }} />
@@ -183,15 +159,15 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
                   {/* Mode selector */}
                   <div>
                     <div className="flex items-center justify-between mb-3">
-                      <p className={`text-[10px] font-bold uppercase tracking-widest ${isPoster ? "text-zinc-700 font-mono" : "text-zinc-500"}`}>Visual Aesthetic Mode</p>
-                      <span className={`text-[10px] font-mono ${isPoster ? "text-zinc-600 font-bold" : "text-zinc-500"}`}>4 distinct styles</span>
+                      <p className={`text-[10px] font-bold uppercase tracking-widest ${isPoster ? "text-zinc-700 font-mono" : "text-zinc-500"}`}>Color theme</p>
+                      <span className={`text-[10px] font-mono ${isPoster ? "text-zinc-600 font-bold" : "text-zinc-500"}`}>{MODES.length} styles</span>
                     </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div className="mode-grid grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {MODES.map((m) => {
                         const active = theme.mode === m.id
                         const Icon = m.icon
                         return (
-                          <button key={m.id} onClick={() => setMode(m.id)}
+                          <button key={m.id} data-choice={m.id} aria-pressed={active} onClick={() => setMode(m.id)}
                             className={`flex flex-col items-center justify-center text-center gap-1.5 rounded-xl py-3 px-2 transition-all group relative cursor-pointer ${
                               isPoster
                                 ? active
@@ -242,57 +218,9 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
                     </div>
                   </div>
 
-                  {/* Presets gallery */}
+                  <AppearanceControls/>
                   {(theme.mode === "dark" || theme.mode === "poster" || theme.mode === "black") && (
-                    <div>
-                      <div className="flex items-center justify-between mb-3">
-                        <p className={`text-[10px] font-bold uppercase tracking-widest ${isPoster ? "text-zinc-700 font-mono" : "text-zinc-500"}`}>
-                          {theme.mode === "poster" ? "Poster Paper & Cardstock Presets" : "Background Presets"}
-                        </p>
-                        <span className={`text-[10px] font-mono ${isPoster ? "text-zinc-600 font-bold" : "text-zinc-500"}`}>
-                          {theme.mode === "poster" ? "Tactile Swiss brutalist textures" : "Curated ambient gradients"}
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
-                        {PRESETS.filter(p => p.theme === (theme.mode === "poster" ? "poster" : "dark")).map((preset) => {
-                          const active = theme.presetId === preset.id && !theme.customImage
-                          return (
-                            <button key={preset.id} onClick={() => setPreset(preset.id)}
-                              className={`group relative rounded-xl overflow-hidden aspect-[4/3] transition-all cursor-pointer ${
-                                isPoster ? "border-2 border-[#111111]" : ""
-                              }`}
-                              style={{
-                                outline: active
-                                  ? isPoster ? "3px solid #111111" : "2px solid var(--accent-theme, #34d399)"
-                                  : isPoster ? undefined : "1px solid var(--border-color, rgba(255,255,255,0.08))",
-                                outlineOffset: active ? -2 : 0,
-                                boxShadow: isPoster && active ? "2px 2px 0px #111111" : undefined,
-                              }}
-                            >
-                              <div className="absolute inset-0" style={{ background: preset.preview }} />
-                              {active && (
-                                <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full flex items-center justify-center"
-                                  style={{ background: isPoster ? "#111111" : "var(--accent-theme, #34d399)" }}>
-                                  <Check className="w-2.5 h-2.5 text-white" />
-                                </div>
-                              )}
-                              <div className="absolute bottom-0 left-0 right-0 p-1.5"
-                                style={{
-                                  background: theme.mode === "poster" 
-                                    ? "rgba(247, 245, 240, 0.95)" 
-                                    : "linear-gradient(to top, rgba(0,0,0,0.7), transparent)",
-                                  borderTop: theme.mode === "poster" ? "1px solid rgba(17,17,17,0.15)" : "none",
-                                }}>
-                                <p className="text-[8px] font-semibold truncate leading-tight"
-                                  style={{ color: theme.mode === "poster" ? "#111111" : "#e4e4e7" }}>
-                                  {preset.name}
-                                </p>
-                              </div>
-                            </button>
-                          )
-                        })}
-                      </div>
-                    </div>
+                  <BackgroundPicker/>
                   )}
 
                   {/* Custom mode colors */}
@@ -390,40 +318,6 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
               </motion.div>
             )}
           </AnimatePresence>
-        </motion.div>
-        {/* ── AI Assistant ── */}
-        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }}
-          className={`rounded-2xl border overflow-hidden ${
-            isPoster
-              ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
-              : "border-white/10"
-          }`}
-          style={{
-            background: isPoster ? "#ffffff" : "rgba(24,24,27,0.4)",
-            borderColor: isPoster ? "#111111" : "rgba(255,255,255,0.08)"
-          }}
-        >
-          <button onClick={() => { sessionStorage.setItem("ai_context", "settings"); onNavigate?.("ai") }}
-            className={`w-full px-5 py-4 flex items-center gap-3 text-left transition-all cursor-pointer ${
-              isPoster ? "hover:bg-[#f4f1ea]" : "hover:bg-zinc-900/30"
-            }`}
-          >
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-              isPoster ? "bg-violet-50 border-2 border-[#111111]" : "bg-violet-500/10"
-            }`} style={{ border: isPoster ? undefined : "1px solid rgba(167,139,250,0.2)" }}>
-              <Bot style={{ width: 18, height: 18, color: isPoster ? "#7c3aed" : "#a78bfa" }} />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className={`text-sm font-bold ${isPoster ? "text-[#111111]" : "text-zinc-100"}`}>AI Assistant</p>
-              <p className={`text-[11px] ${isPoster ? "text-zinc-600 font-medium" : "text-zinc-500"}`}>Ask anything about your academics</p>
-            </div>
-            <motion.div className="shrink-0">
-              <div className={`flex items-center gap-1 text-[10px] font-bold ${isPoster ? "text-violet-700" : "text-violet-400"}`}>
-                Open
-                <ExternalLink style={{ width: 12, height: 12 }} />
-              </div>
-            </motion.div>
-          </button>
         </motion.div>
         {/* ── About Developer ── */}
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
@@ -620,9 +514,7 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
             <p className={`text-sm font-bold ${isPoster ? "text-[#111111]" : "text-zinc-100"}`}>Share edutechsrm</p>
           </div>
           <div className="flex flex-col items-center py-5 px-5">
-            <div className={isPoster ? "p-3 bg-white rounded-xl border-2 border-[#111111] shadow-[2px_2px_0px_#111111]" : ""}>
-              <QrCode />
-            </div>
+            <QrCode size={214} />
             <p className={`text-[10px] mt-3 text-center ${isPoster ? "text-zinc-700 font-medium" : "text-zinc-500"}`}>
               Scan to open edutechsrm on your phone
             </p>

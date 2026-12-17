@@ -17,17 +17,17 @@ export const PRESETS: PresetBackground[] = [
   { id: "default", name: "Default", css: "#09090b", preview: "#09090b", theme: "dark" },
   { id: "charcoal", name: "Charcoal", css: "#0c0c0f", preview: "#0c0c0f", theme: "dark" },
   { id: "slate", name: "Slate", css: "#111118", preview: "#111118", theme: "dark" },
-  { id: "emerald-glow", name: "Emerald Glow", css: "radial-gradient(ellipse at 50% 0%, rgba(52,211,153,0.15), transparent 65%), #09090b", preview: "#09090b", theme: "dark" },
-  { id: "sky-glow", name: "Sky Glow", css: "radial-gradient(ellipse at 50% 0%, rgba(56,189,248,0.12), transparent 65%), #09090b", preview: "#09090b", theme: "dark" },
-  { id: "purple-glow", name: "Purple Glow", css: "radial-gradient(ellipse at 50% 0%, rgba(168,85,247,0.12), transparent 65%), #09090b", preview: "#09090b", theme: "dark" },
-  { id: "amber-glow", name: "Amber Glow", css: "radial-gradient(ellipse at 50% 0%, rgba(251,191,36,0.12), transparent 65%), #09090b", preview: "#09090b", theme: "dark" },
-  { id: "rose-glow", name: "Rose Glow", css: "radial-gradient(ellipse at 50% 0%, rgba(244,63,94,0.12), transparent 65%), #09090b", preview: "#09090b", theme: "dark" },
+  { id: "emerald-glow", name: "Emerald Glow", css: "radial-gradient(ellipse at 50% 0%, rgba(52,211,153,0.25), transparent 65%), #09090b", preview: "#09090b", theme: "dark" },
+  { id: "sky-glow", name: "Sky Glow", css: "radial-gradient(ellipse at 50% 0%, rgba(56,189,248,0.25), transparent 65%), #09090b", preview: "#09090b", theme: "dark" },
+  { id: "purple-glow", name: "Purple Glow", css: "radial-gradient(ellipse at 50% 0%, rgba(168,85,247,0.25), transparent 65%), #09090b", preview: "#09090b", theme: "dark" },
+  { id: "amber-glow", name: "Amber Glow", css: "radial-gradient(ellipse at 50% 0%, rgba(251,191,36,0.25), transparent 65%), #09090b", preview: "#09090b", theme: "dark" },
+  { id: "rose-glow", name: "Rose Glow", css: "radial-gradient(ellipse at 50% 0%, rgba(244,63,94,0.25), transparent 65%), #09090b", preview: "#09090b", theme: "dark" },
   { id: "dark-forest", name: "Dark Forest", css: "linear-gradient(180deg, #0a1a0f 0%, #09090b 50%, #09090b 100%)", preview: "#0a1a0f", theme: "dark" },
   { id: "deep-ocean", name: "Deep Ocean", css: "linear-gradient(180deg, #0a1628 0%, #09090b 50%, #09090b 100%)", preview: "#0a1628", theme: "dark" },
   { id: "midnight", name: "Midnight", css: "linear-gradient(180deg, #1a0a2e 0%, #09090b 50%, #09090b 100%)", preview: "#1a0a2e", theme: "dark" },
   { id: "warm-ember", name: "Warm Ember", css: "linear-gradient(180deg, #2e1a0a 0%, #09090b 50%, #09090b 100%)", preview: "#2e1a0a", theme: "dark" },
-  { id: "dots", name: "Dots Pattern", css: "url(\"data:image/svg+xml,%3Csvg width='20' height='20' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='2' cy='2' r='1' fill='rgba(255,255,255,0.03)'/%3E%3C/svg%3E\") #09090b", preview: "#09090b", theme: "dark" },
-  { id: "grid", name: "Grid Pattern", css: "url(\"data:image/svg+xml,%3Csvg width='40' height='40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M 40 0 L 0 0 0 40' fill='none' stroke='rgba(255,255,255,0.02)' stroke-width='1'/%3E%3C/svg%3E\") #09090b", preview: "#09090b", theme: "dark" },
+  { id: "dots", name: "Dots Pattern", css: "url(\"data:image/svg+xml,%3Csvg width='20' height='20' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='2' cy='2' r='1' fill='rgba(255,255,255,0.14)'/%3E%3C/svg%3E\") #09090b", preview: "#09090b", theme: "dark" },
+  { id: "grid", name: "Grid Pattern", css: "url(\"data:image/svg+xml,%3Csvg width='40' height='40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M 40 0 L 0 0 0 40' fill='none' stroke='rgba(255,255,255,0.14)' stroke-width='1'/%3E%3C/svg%3E\") #09090b", preview: "#09090b", theme: "dark" },
   { id: "poster-cardstock", name: "Ivory Cardstock", css: "#f7f5f0", preview: "#f7f5f0", theme: "poster" },
   { id: "poster-grid", name: "Drafting Grid", css: "linear-gradient(to right, rgba(17, 17, 17, 0.04) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(to bottom, rgba(17, 17, 17, 0.04) 1px, transparent 1px) 0 0 / 24px 24px, #f7f5f0", preview: "#f7f5f0", theme: "poster" },
   { id: "poster-newsprint", name: "Tactile Newsprint", css: "#f4f1ea", preview: "#f4f1ea", theme: "poster" },
@@ -39,7 +39,7 @@ export const PRESETS: PresetBackground[] = [
   { id: "poster-graph", name: "Graph Paper", css: "linear-gradient(to right, rgba(17, 17, 17, 0.05) 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(to bottom, rgba(17, 17, 17, 0.05) 1px, transparent 1px) 0 0 / 16px 16px, #f7f5f0", preview: "#f7f5f0", theme: "poster" },
 ]
 
-export type ThemeMode = "dark" | "poster" | "black" | "custom"
+export type ThemeMode = "dark" | "poster" | "black" | "custom" | "midnight" | "forest" | "bloom"
 
 export interface CustomColors {
   pageBg: string
@@ -48,7 +48,19 @@ export interface CustomColors {
   accent: string
 }
 
+export interface Appearance {
+  cards: "soft" | "outline" | "raised"
+  shape: "square" | "round" | "pill"
+  buttons: "solid" | "tint" | "line"
+  spacing: "compact" | "regular" | "roomy"
+}
+
+export const DEFAULT_APPEARANCE: Appearance = {
+  cards: "soft", shape: "round", buttons: "solid", spacing: "regular",
+}
+
 export interface ThemeState {
+  appearance: Appearance
   mode: ThemeMode
   presetId: string
   customImage: string | null
@@ -63,6 +75,7 @@ const DEFAULT_CUSTOM: CustomColors = {
 }
 
 const DEFAULT_THEME: ThemeState = {
+  appearance: DEFAULT_APPEARANCE,
   mode: "poster",
   presetId: "poster-cardstock",
   customImage: null,
@@ -71,6 +84,7 @@ const DEFAULT_THEME: ThemeState = {
 
 interface ThemeContextType {
   theme: ThemeState
+  setAppearance: (appearance: Appearance) => void
   setMode: (mode: ThemeMode) => void
   setPreset: (id: string) => void
   setCustomImage: (dataUrl: string) => void
@@ -95,6 +109,7 @@ function readTheme(): ThemeState {
       return {
         ...DEFAULT_THEME,
         ...parsed,
+        appearance: { ...DEFAULT_APPEARANCE, ...parsed.appearance },
         customColors: { ...DEFAULT_CUSTOM, ...(parsed.customColors || {}) },
       }
     }
@@ -196,13 +211,22 @@ export function applyThemeGlobally(theme: ThemeState) {
     return
   }
 
+  html.dataset.skin = theme.mode
+  const { cards, shape, buttons, spacing } = theme.appearance
+  Object.assign(html.dataset, { cards, shape, buttons, spacing })
+  html.style.removeProperty("--on-signal")
   if (theme.mode === "custom") {
+    for (const node of [html, body]) {
+      node.dataset.theme = "custom"
+      node.dataset.landingMode = "night"
+    }
     const cc = theme.customColors
     html.style.setProperty("--page-bg", cc.pageBg)
     html.style.setProperty("--card-bg", `${cc.cardBg}99`)
     html.style.setProperty("--card-solid", cc.cardBg)
     html.style.setProperty("--text-primary", cc.textPrimary)
     html.style.setProperty("--accent", cc.accent)
+    html.style.setProperty("--on-signal", isLightColor(cc.accent) ? "#111118" : "#ffffff")
     html.style.setProperty("--accent-bg", `${cc.accent}1a`)
     html.style.setProperty("--accent-border", `${cc.accent}33`)
 
@@ -319,12 +343,7 @@ export function applyThemeGlobally(theme: ThemeState) {
     body.style.backgroundColor = "#f7f5f0"
   } else if (theme.mode !== "custom" && theme.presetId !== "default") {
     const preset = PRESETS.find(p => p.id === theme.presetId)
-    if (preset && (preset.css.includes("url(") || preset.css.includes("gradient"))) {
-      body.style.background = preset.css
-    } else {
-      body.style.background = ""
-      body.style.backgroundColor = ""
-    }
+    body.style.background = preset?.css || ""
   } else {
     body.style.background = ""
     body.style.backgroundColor = ""
@@ -354,6 +373,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const onLandingModeChange = (e: Event) => {
       const customEvent = e as CustomEvent<any>
       const detail = customEvent.detail
+      if (detail?.source === "theme-provider") return
       const modeName = typeof detail === "string" ? detail : detail?.mode
       if (modeName === "poster") {
         setTheme(prev => {
@@ -389,8 +409,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const next: ThemeState = { ...theme, mode, presetId: defaultPreset, customImage: null }
     sync(next)
     if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("landing-mode-change", { detail: { mode: landingMode } }))
+      window.dispatchEvent(new CustomEvent("landing-mode-change", { detail: { mode: landingMode, source: "theme-provider" } }))
     }
+  }, [theme, sync])
+
+  const setAppearance = useCallback((appearance: Appearance) => {
+    sync({ ...theme, appearance })
   }, [theme, sync])
 
   const setPreset = useCallback((id: string) => {
@@ -407,12 +431,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const resetTheme = useCallback(() => {
     sync(DEFAULT_THEME)
+    window.dispatchEvent(new CustomEvent("landing-mode-change",{detail:{mode:"poster",source:"theme-provider"}}))
   }, [sync])
 
   const currentBackgroundCss = resolveBackgroundCss(theme)
 
   return (
-    <ThemeContext.Provider value={{ theme, setMode, setPreset, setCustomImage, setCustomColors, resetTheme, currentBackgroundCss }}>
+    <ThemeContext.Provider value={{ theme, setMode, setAppearance, setPreset, setCustomImage, setCustomColors, resetTheme, currentBackgroundCss }}>
       {children}
     </ThemeContext.Provider>
   )
@@ -459,7 +484,7 @@ export function useIsPosterTheme(): boolean {
     }
   }, [ctx?.theme?.mode])
 
-  return isPoster
+  return ctx ? ctx.theme.mode === "poster" : isPoster
 }
 
 

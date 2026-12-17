@@ -35,7 +35,7 @@ export function DriveViewer({ url, title, onClose }: DriveViewerProps) {
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
       <div
-        className="w-full h-full sm:h-screen sm:max-w-none sm:rounded-none sm:mt-0 flex flex-col overflow-hidden bg-zinc-950 sm:border-0"
+        className="edition-panel w-full h-full sm:h-screen sm:max-w-none sm:rounded-none sm:mt-0 flex flex-col overflow-hidden bg-zinc-950 sm:border-0"
         style={{ background: "#09090b" }}
       >
         {/* Toolbar */}

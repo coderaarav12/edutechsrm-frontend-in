@@ -1,11 +1,11 @@
 "use client"
 
+import { SyncButton } from "./sync-button"
 import React, { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   X,
   Trophy,
-  RefreshCw,
   GraduationCap,
   Sparkles,
   ChevronRight,
@@ -55,7 +55,7 @@ export function SemesterGradesModal() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 30, scale: 0.98 }}
           transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className={`relative w-full max-w-2xl max-sm:rounded-t-3xl sm:rounded-3xl max-h-[92dvh] sm:max-h-[85vh] overflow-hidden flex flex-col ${
+          className={`edition-panel grades-sheet relative w-full max-w-2xl max-sm:rounded-t-3xl sm:rounded-3xl max-h-[92dvh] sm:max-h-[85vh] overflow-hidden flex flex-col ${
             isPoster
               ? "bg-white border-2 border-[#111111] shadow-[6px_6px_0px_#111111] text-[#111111]"
               : "bg-zinc-950 border border-white/10 ring-1 ring-white/5 shadow-2xl"
@@ -100,18 +100,7 @@ export function SemesterGradesModal() {
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                onClick={() => syncPortalData({ forceRefresh: true })}
-                disabled={isSyncing}
-                className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all disabled:opacity-50 ${
-                  isPoster
-                    ? "text-[#111111] bg-[#f7f5f0] border-2 border-[#111111] hover:bg-[#eae6dd]"
-                    : "text-zinc-400 hover:text-zinc-100 bg-zinc-900 border border-white/5"
-                }`}
-                title="Resync portal data"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin text-cyan-400" : ""}`} />
-              </button>
+              <SyncButton subject="portal data" onSync={() => syncPortalData({ forceRefresh: true })} busy={isSyncing} />
               <button
                 onClick={closeGradesModal}
                 className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${

@@ -1,9 +1,9 @@
 "use client"
 
+import { SyncButton } from "./sync-button"
 import { useState, useEffect, useMemo } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
-  RefreshCw,
   TrendingUp,
   TrendingDown,
   AlertTriangle,
@@ -15,7 +15,6 @@ import {
   ShieldCheck,
   CheckCircle,
 } from "lucide-react"
-import { AIPromoBadge } from "@/components/ai-promo-badge"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/lib/auth-context"
 import { useTheme, useIsPosterTheme } from "@/lib/theme-context"
@@ -372,22 +371,7 @@ export function AttendanceSection({ onNavigate }: AttendanceSectionProps) {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <AIPromoBadge page="attendance" />
-          <motion.button
-            whileTap={{ scale: 0.95 }}
-            onClick={refreshAttendance}
-            disabled={isLoading || isSyncing}
-            aria-label={attendanceSource === "portal" ? "Resync attendance" : "Refresh attendance"}
-            title={attendanceSource === "portal" ? "Resync attendance" : "Refresh attendance"}
-            className={`flex h-8 items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-bold transition-all disabled:opacity-40 sm:px-3 ${
-              isPoster
-                ? "bg-white text-[#111111] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] hover:bg-zinc-50"
-                : "text-cyan-300 bg-cyan-500/10 border border-cyan-500/25 hover:bg-cyan-500/20"
-            }`}
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading || isSyncing ? "animate-spin" : ""}`} />
-            <span>{attendanceSource === "portal" ? "Resync" : "Refresh"}</span>
-          </motion.button>
+          <SyncButton subject="attendance" onSync={refreshAttendance} busy={isLoading || isSyncing} />
         </div>
       </div>
 

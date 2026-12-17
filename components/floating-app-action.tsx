@@ -1,5 +1,6 @@
 "use client"
 
+import { ThemeButton } from "./theme-panel"
 import { useState, useEffect, useRef } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Share, X } from "lucide-react"
@@ -183,7 +184,7 @@ export function FloatingAppAction({ onLogin, mode = "night", onModeChange, onOpe
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.94 }}
             transition={{ type: "spring", damping: 24, stiffness: 350 }}
-            className="mb-2.5 w-[280px] rounded-2xl border border-white/15 bg-[#091110]/95 p-3.5 shadow-[0_18px_45px_rgba(0,0,0,0.7)] backdrop-blur-xl"
+            className="edition-menu mb-2.5 w-[280px] rounded-2xl border border-white/15 bg-[#091110]/95 p-3.5 shadow-[0_18px_45px_rgba(0,0,0,0.7)] backdrop-blur-xl"
           >
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-1.5 text-xs font-bold text-white">
@@ -210,7 +211,7 @@ export function FloatingAppAction({ onLogin, mode = "night", onModeChange, onOpe
       </AnimatePresence>
 
       {/* Floating Action Cluster: Unified single-row dock on mobile & desktop */}
-      <div className="flex items-center gap-1.5 sm:gap-2">
+      <div className="public-actions flex items-center gap-1.5 sm:gap-2">
         {/* Mobile Quick-Jump Trigger (Integrated into same row, compact & matching) */}
         {onOpenJump && (
           <motion.button
@@ -232,34 +233,7 @@ export function FloatingAppAction({ onLogin, mode = "night", onModeChange, onOpe
           </motion.button>
         )}
 
-        {/* Mode Switcher Button */}
-        {onModeChange && (
-          <motion.button
-            onClick={(e) => {
-              const rect = e.currentTarget.getBoundingClientRect()
-              onModeChange(isPoster ? "night" : "poster", {
-                x: Math.round(rect.left + rect.width / 2),
-                y: Math.round(rect.top + rect.height / 2),
-              })
-            }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            aria-label={isPoster ? "Switch to Dark Mode" : "Switch to Poster Mode"}
-            className="group relative flex h-9 md:h-11 items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3.5 shadow-lg backdrop-blur-xl transition select-none touch-manipulation cursor-pointer"
-            style={{
-              background: isPoster ? "#ffffff" : "#0d1514",
-              border: isPoster ? "2px solid #111111" : "1px solid rgba(255,255,255,0.15)",
-              boxShadow: isPoster ? "3px 3px 0px #111111" : "0 8px 24px rgba(0,0,0,0.55)",
-              color: isPoster ? "#111111" : "#ffffff",
-              WebkitTapHighlightColor: "transparent",
-            }}
-          >
-            <span className="text-xs">{isPoster ? "☾" : "⌖"}</span>
-            <span className="font-mono text-[11px] sm:text-xs font-bold tracking-tight">
-              {isPoster ? "Dark" : "Poster"}
-            </span>
-          </motion.button>
-        )}
+        {onModeChange && <ThemeButton/>}
 
         {/* Direct Action Button (Compact on mobile, expanded on desktop) */}
         <motion.button

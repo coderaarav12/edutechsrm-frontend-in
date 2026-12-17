@@ -21,7 +21,7 @@ export function AndroidAnnouncementModal({ isOpen, onClose }: { isOpen: boolean;
           onClick={onClose}>
           <motion.div initial={{ opacity: 0, y: 14, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: 0.98 }}
             transition={{ duration: 0.2 }} onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-3xl border p-6 sm:p-7"
+            className="edition-panel w-full max-w-md rounded-3xl border p-6 sm:p-7"
             style={
               isPoster
                 ? { background: "#ffffff", borderColor: "#111111", borderWidth: "2.5px", borderStyle: "solid", boxShadow: "6px 6px 0px #111111" }

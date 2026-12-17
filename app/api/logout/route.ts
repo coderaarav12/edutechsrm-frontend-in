@@ -41,6 +41,10 @@ export async function POST(request: NextRequest) {
   }
 
   const response = NextResponse.json({ success: true })
+  response.cookies.set("course_form", "", {
+    path: "/api/course-feedback", maxAge: 0, httpOnly: true, sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
+  })
   response.cookies.set({
     name: "srm-token",
     value: "",

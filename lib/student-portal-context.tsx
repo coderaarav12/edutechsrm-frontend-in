@@ -202,7 +202,28 @@ function clearPortalStorage() {
   } catch {}
 }
 
+// Keep the portal disconnected during the web authentication migration.
+const portalPaused = true
+const noop = () => {}
+const paused: StudentPortalContextType = {
+  isPortalConnected: false, isSessionExpired: false, portalData: null, isSyncing: false,
+  isLoginModalOpen: false, isGradesModalOpen: false, openPortalLogin: noop, closePortalLogin: noop,
+  openGradesModal: noop, closeGradesModal: noop, disconnectPortal: clearPortalStorage,
+  loginPortal: async () => ({ success: false, error: "Student Portal is temporarily disabled." }),
+  syncPortalData: async () => false,
+}
+
 export function StudentPortalProvider({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    if (portalPaused) {
+      try { localStorage.removeItem(CREDS_KEY) } catch {}
+    }
+  }, [])
+  if (portalPaused) return <StudentPortalContext.Provider value={paused}>{children}</StudentPortalContext.Provider>
+  return <ActivePortalProvider>{children}</ActivePortalProvider>
+}
+
+function ActivePortalProvider({ children }: { children: ReactNode }) {
   const { isAuthenticated, isBackgroundSyncing } = useAuth()
   const [portalData, setPortalData] = useState<StudentPortalData | null>(() => readCachedPortalData())
   const [isSessionExpired, setIsSessionExpired] = useState(false)
@@ -413,9 +434,8 @@ export function StudentPortalProvider({ children }: { children: ReactNode }) {
 
       setIsSyncing(true)
       try {
-        const query = `?sessionId=${encodeURIComponent(activeSessionId)}`
         const requestInit: RequestInit = { cache: "no-store", credentials: "include" }
-        const attRes = await fetch(`/api/student-portal/attendance${query}`, requestInit).catch(() => null)
+        const attRes = await fetch(`/api/student-portal/attendance`, requestInit).catch(() => null)
         const attData = await readJson(attRes)
 
         if (attRes?.status === 401 || attData?.sessionExpired || attData?.errorCode === "SESSION_EXPIRED") {
@@ -423,7 +443,7 @@ export function StudentPortalProvider({ children }: { children: ReactNode }) {
           return false
         }
 
-        const marksRes = await fetch(`/api/student-portal/marks${query}`, requestInit).catch(() => null)
+        const marksRes = await fetch(`/api/student-portal/marks`, requestInit).catch(() => null)
         const marksData = await readJson(marksRes)
 
         if (marksRes?.status === 401 || marksData?.sessionExpired || marksData?.errorCode === "SESSION_EXPIRED") {
@@ -431,10 +451,10 @@ export function StudentPortalProvider({ children }: { children: ReactNode }) {
           return false
         }
 
-        const intRes = await fetch(`/api/student-portal/internal-marks${query}`, requestInit).catch(() => null)
+        const intRes = await fetch(`/api/student-portal/internal-marks`, requestInit).catch(() => null)
         const intData = intRes?.ok ? await readJson(intRes) : {}
 
-        const examRes = await fetch(`/api/student-portal/exam-timetable${query}`, requestInit).catch(() => null)
+        const examRes = await fetch(`/api/student-portal/exam-timetable`, requestInit).catch(() => null)
         const examData = examRes?.ok ? await readJson(examRes) : {}
 
         if (intRes?.status === 401 || intData?.sessionExpired || intData?.errorCode === "SESSION_EXPIRED") {

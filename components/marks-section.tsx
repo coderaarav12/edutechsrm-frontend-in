@@ -1,9 +1,9 @@
 "use client"
 
+import { SyncButton } from "./sync-button"
 import { useState, useMemo } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
-  RefreshCw,
   LogIn,
   Award,
   BookOpen,
@@ -17,7 +17,6 @@ import {
 import { useAuth } from "@/lib/auth-context"
 import { useStudentPortal } from "@/lib/student-portal-context"
 import { LoginModal } from "./login-modal"
-import { AIPromoBadge } from "@/components/ai-promo-badge"
 
 export function MarksSection() {
   const { isAuthenticated, marks, courses, isLoading, refreshData, user } = useAuth()
@@ -297,18 +296,7 @@ export function MarksSection() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <AIPromoBadge page="marks" />
-          <motion.button
-            whileTap={{ scale: 0.95 }}
-            onClick={refreshMarks}
-            disabled={isLoading || isSyncing}
-            aria-label="Refresh marks and resync Student Portal"
-            title="Refresh marks and resync Student Portal"
-            className="flex h-8 items-center justify-center gap-1.5 rounded-xl border border-cyan-500/25 bg-cyan-500/10 px-2.5 text-xs font-bold text-cyan-300 transition-all hover:bg-cyan-500/20 disabled:opacity-40 sm:px-3"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading || isSyncing ? "animate-spin" : ""}`} />
-            <span>Resync</span>
-          </motion.button>
+          <SyncButton subject="marks" onSync={refreshMarks} busy={isLoading || isSyncing} />
         </div>
       </motion.div>
 

@@ -1,23 +1,18 @@
 "use client"
 
+import { SyncButton } from "./sync-button"
+import { PageTitle } from "./page-title"
 import { motion } from "framer-motion"
 import {
   Bug,
   CheckCircle2,
   Info,
-  RefreshCw,
   Sparkles,
 } from "lucide-react"
 import { useAdminControl } from "@/lib/admin-control"
 import { useAuth } from "@/lib/auth-context"
-import { AIPromoBadge } from "@/components/ai-promo-badge"
 
-const toneStyles = {
-  bug: { color: "#f87171", bg: "rgba(248,113,113,0.08)", border: "rgba(248,113,113,0.2)", icon: Bug },
-  fix: { color: "#34d399", bg: "rgba(52,211,153,0.08)", border: "rgba(52,211,153,0.2)", icon: CheckCircle2 },
-  update: { color: "#22d3ee", bg: "rgba(34,211,238,0.08)", border: "rgba(34,211,238,0.2)", icon: Sparkles },
-  info: { color: "#a78bfa", bg: "rgba(167,139,250,0.08)", border: "rgba(167,139,250,0.2)", icon: Info },
-}
+const updateIcons = { bug: Bug, fix: CheckCircle2, update: Sparkles, info: Info }
 
 import type { TabType } from "@/lib/app-types"
 
@@ -38,17 +33,12 @@ export function UpdatesSection({ onNavigate }: UpdatesSectionProps) {
 
   return (
     <div className="min-h-full pt-[3.75rem] pb-20 px-3 sm:px-4 lg:px-8 lg:pb-8 w-full">
-      <div className="flex justify-between items-start mb-8">
+      <div className="section-intro flex justify-between items-start mb-8">
         <div>
-          <h2 className="text-zinc-500 font-bold text-[10px] uppercase tracking-widest mb-1">Release Notes</h2>
-          <h1 className="text-3xl font-bold text-zinc-100 tracking-tight font-display">Updates</h1>
+          <PageTitle page="updates" label="Account">What’s <em>new</em></PageTitle>
         </div>
         <div className="flex items-center gap-2">
-          <AIPromoBadge page="updates" />
-          <button onClick={refreshData} disabled={isLoading}
-            className="flex items-center justify-center w-8 h-8 rounded-lg text-zinc-500 bg-zinc-900/60 ring-1 ring-white/5 hover:text-zinc-300 transition-all disabled:opacity-40">
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
-          </button>
+          <SyncButton subject="updates" onSync={refreshData} busy={isLoading} />
         </div>
       </div>
 
@@ -65,7 +55,7 @@ export function UpdatesSection({ onNavigate }: UpdatesSectionProps) {
         </p>
       </motion.div>
 
-      <div className="space-y-4">
+      <div className="news-feed space-y-4">
         {announcements.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, y: 8 }}
@@ -76,24 +66,23 @@ export function UpdatesSection({ onNavigate }: UpdatesSectionProps) {
           </motion.div>
         ) : (
           announcements.map((item, i) => {
-            const tone = toneStyles[item.type] || toneStyles.info
-            const Icon = tone.icon
+            const Icon = updateIcons[item.type] || Info
             return (
               <motion.div
                 key={item.id}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.025 }}
-                className="group bg-zinc-900/40 ring-1 ring-white/5 rounded-2xl p-5 hover:ring-zinc-700 hover:bg-zinc-900/60 transition-all relative overflow-hidden"
+                className="release-entry group bg-zinc-900/40 ring-1 ring-white/5 rounded-2xl p-5 hover:ring-zinc-700 hover:bg-zinc-900/60 transition-all relative overflow-hidden"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/0 via-emerald-500/0 to-emerald-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <div className="flex items-start gap-4 relative z-10">
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: `${tone.color}18` }}>
-                    <Icon className="w-4 h-4" style={{ color: tone.color }} />
+                <div className="news-story flex items-start gap-4 relative z-10">
+                  <div className="theme-mark">
+                    <Icon size={21} aria-hidden />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-md" style={{ color: tone.color, background: `${tone.color}12`, border: `1px solid ${tone.border}` }}>
+                      <span className="release-kind">
                         {typeLabel[item.type] || item.type}
                       </span>
                       <span className="text-[10px] text-zinc-500 font-medium">{item.date}</span>

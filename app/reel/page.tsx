@@ -1,5 +1,7 @@
 "use client"
 
+import { useTheme } from "@/lib/theme-context"
+import { ThemeButton } from "@/components/theme-panel"
 import React, { useState, useEffect, useRef, useCallback } from "react"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
@@ -25,7 +27,6 @@ import {
   Award,
 } from "lucide-react"
 
-type ReelMode = "cyber" | "poster"
 type AspectRatio = "vertical" | "landscape"
 
 interface Scene {
@@ -81,7 +82,7 @@ export default function MotionReelPage() {
   const [currentTime, setCurrentTime] = useState(0)
   const [activeSceneIdx, setActiveSceneIdx] = useState(0)
   const [aspectRatio, setAspectRatio] = useState<AspectRatio>("vertical")
-  const [themeMode, setThemeMode] = useState<ReelMode>("cyber")
+  const { theme } = useTheme()
   const [soundEnabled, setSoundEnabled] = useState(false)
   const [copied, setCopied] = useState(false)
 
@@ -201,10 +202,10 @@ export default function MotionReelPage() {
   const currentSceneElapsed = currentTime - currentSceneStart
   const currentSceneProgress = Math.min(1, Math.max(0, currentSceneElapsed / SCENES[activeSceneIdx].duration))
 
-  const isCyber = themeMode === "cyber"
+  const isCyber = theme.mode !== "poster"
 
   return (
-    <div className={`min-h-screen w-full flex flex-col justify-between selection:bg-emerald-400 selection:text-black transition-colors duration-500 ${
+    <div className={`reel-shell min-h-screen w-full flex flex-col justify-between selection:bg-emerald-400 selection:text-black transition-colors duration-500 ${
       isCyber ? "bg-[#06080c] text-zinc-100" : "bg-[#f4efe6] text-[#111111]"
     }`}>
       
@@ -230,32 +231,7 @@ export default function MotionReelPage() {
 
         {/* Global Toolbar Options */}
         <div className="flex items-center gap-2 sm:gap-3">
-          {/* Theme Mode Toggle */}
-          <div className={`flex items-center rounded-xl p-1 border ${
-            isCyber ? "border-white/15 bg-white/[0.04]" : "border-[#111111] bg-white shadow-[2px_2px_0px_#111111]"
-          }`}>
-            <button
-              onClick={() => setThemeMode("cyber")}
-              className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all ${
-                themeMode === "cyber"
-                  ? "bg-emerald-400 text-zinc-950 shadow-sm"
-                  : "text-zinc-400 hover:text-white"
-              }`}
-            >
-              Cyber
-            </button>
-            <button
-              onClick={() => setThemeMode("poster")}
-              className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all ${
-                themeMode === "poster"
-                  ? "bg-[#111111] text-white shadow-sm"
-                  : isCyber ? "text-zinc-400 hover:text-white" : "text-zinc-500 hover:text-black"
-              }`}
-            >
-              Poster
-            </button>
-          </div>
-
+          <ThemeButton/>
           {/* Aspect Ratio Switcher */}
           <div className={`hidden md:flex items-center rounded-xl p-1 border ${
             isCyber ? "border-white/15 bg-white/[0.04]" : "border-[#111111] bg-white shadow-[2px_2px_0px_#111111]"

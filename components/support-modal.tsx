@@ -33,7 +33,24 @@ function loadRazorpayScript(): Promise<boolean> {
 export function SupportModal({ isOpen, onClose }: SupportModalProps) {
   const { theme } = useTheme()
   const isPoster = theme?.mode === "poster"
-  const [amount, setAmount] = useState(50)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!isOpen) return
+    const trigger = document.activeElement
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    closeRef.current?.focus()
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) onClose()
+    }
+    document.addEventListener("keydown", escape)
+    return () => {
+      document.removeEventListener("keydown", escape)
+      document.body.style.overflow = overflow
+      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true })
+    }
+  }, [isOpen, onClose])
+  const [amount, setAmount] = useState(0)
   const [custom, setCustom] = useState("")
   const [loading, setLoading] = useState(false)
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle")
@@ -117,7 +134,7 @@ export function SupportModal({ isOpen, onClose }: SupportModalProps) {
   const handleCustomChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const v = e.target.value.replace(/[^0-9]/g, "")
     setCustom(v)
-    if (v) setAmount(parseInt(v, 10))
+    setAmount(v ? parseInt(v, 10) : 0)
     setStatus("idle")
   }
 
@@ -144,7 +161,7 @@ export function SupportModal({ isOpen, onClose }: SupportModalProps) {
             exit={{ opacity: 0, y: 8, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-sm rounded-[28px] overflow-hidden ${
+            role="dialog" aria-label="Support EdutechSRM" aria-modal="true" className={`edition-panel support-panel w-full max-w-sm rounded-[28px] overflow-hidden ${
               isPoster
                 ? "bg-white border-2 border-[#111111] shadow-[6px_6px_0px_#111111]"
                 : "border border-emerald-500/20 shadow-2xl"
@@ -160,6 +177,7 @@ export function SupportModal({ isOpen, onClose }: SupportModalProps) {
           >
             <div className="relative px-6 pt-6 pb-4">
               <button
+                ref={closeRef} aria-label="Close support"
                 onClick={onClose}
                 className={`absolute right-4 top-4 w-8 h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
                   isPoster
@@ -203,13 +221,13 @@ export function SupportModal({ isOpen, onClose }: SupportModalProps) {
                   : "border border-white/[0.06] bg-black/20"
               }`}
             >
-              <div className="grid grid-cols-4 gap-2.5 mb-4">
+              <div className="support-presets grid grid-cols-2 gap-2.5 mb-4">
                 {PRESETS.map((p) => {
                   const active = amount === p.value && !custom
                   const Icon = p.icon
                   return (
                     <button
-                      key={p.value}
+                      key={p.value} aria-pressed={active}
                       onClick={() => selectPreset(p.value)}
                       className={`flex flex-col items-center gap-1 rounded-xl py-3 px-1 transition-all cursor-pointer ${
                         isPoster
@@ -239,7 +257,7 @@ export function SupportModal({ isOpen, onClose }: SupportModalProps) {
                       isPoster ? "text-[#555555] bg-[#f7f5f0]" : "text-zinc-500 bg-black/20"
                     }`}
                   >
-                    Or enter your own amount
+                    Custom amount · ₹100 minimum
                   </span>
                 </div>
               </div>
@@ -281,8 +299,8 @@ export function SupportModal({ isOpen, onClose }: SupportModalProps) {
               )}
 
               <button
-                onClick={handlePay}
-                disabled={loading || amount < 1}
+                data-action="primary" onClick={handlePay}
+                disabled={loading || amount < 100}
                 className={`w-full h-12 rounded-xl text-sm font-black flex items-center justify-center gap-2 transition-all disabled:opacity-40 cursor-pointer ${
                   isPoster
                     ? "bg-[#111111] text-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] hover:bg-black"

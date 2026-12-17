@@ -1,5 +1,6 @@
 "use client"
 
+import { PageTitle } from "./page-title"
 import { useState, useCallback } from "react"
 import { motion } from "framer-motion"
 import {
@@ -8,7 +9,6 @@ import {
   User,
 } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
-import { AIPromoBadge } from "@/components/ai-promo-badge"
 
 interface FeedbackEntry {
   id: number
@@ -86,10 +86,9 @@ export function FeedbackSection() {
   return (
     <div className="min-h-full pt-[3.75rem] pb-20 px-3 sm:px-4 lg:px-8 lg:pb-8 w-full">
       <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
-        className="flex justify-between items-start mb-8">
+        className="section-intro flex justify-between items-start mb-8">
         <div>
-          <h2 className="text-zinc-500 font-bold text-[10px] uppercase tracking-widest mb-1">Send Feedback</h2>
-          <h1 className="text-3xl font-bold text-zinc-100 tracking-tight font-display">Feedback</h1>
+          <PageTitle page="feedback" label="Account">App <em>feedback</em></PageTitle>
           <p className="text-[11px] mt-1.5 text-zinc-500 leading-relaxed">
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 align-middle mr-1.5" />
             Share your thoughts, or reach out at{' '}
@@ -98,21 +97,20 @@ export function FeedbackSection() {
             </a>
           </p>
         </div>
-        <AIPromoBadge page="feedback" />
       </motion.div>
 
       {/* Submit form */}
       <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
-        className="bg-zinc-900/40 ring-1 ring-white/5 rounded-2xl p-5 mb-8">
+        className="feedback-editor bg-zinc-900/40 ring-1 ring-white/5 rounded-2xl p-5 mb-8">
 
         <div className="mb-5">
           <p className="text-zinc-500 text-[10px] font-bold uppercase tracking-widest mb-3">How do you feel?</p>
-          <div className="flex items-center gap-3">
+          <div className="mood-options">
             {RATINGS.map(r => {
               const Icon = r.icon
               const active = rating === r.value
               return (
-                <button key={r.value} onClick={() => setRating(active ? 0 : r.value)}
+                <button key={r.value} aria-label={r.label} aria-pressed={active} onClick={() => setRating(active ? 0 : r.value)}
                   disabled={isLoading}
                   className="flex flex-col items-center gap-1 group disabled:opacity-50 disabled:cursor-not-allowed">
                   <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all ring-1 ${
@@ -124,7 +122,7 @@ export function FeedbackSection() {
                     <Icon className="w-5 h-5" style={{ color: active ? r.color : "#71717a" }} />
                   </div>
                   <span className={`text-[9px] font-bold uppercase tracking-wider ${active ? "text-zinc-300" : "text-zinc-600"}`}>
-                    {active ? r.label : ""}
+                    {r.label}
                   </span>
                 </button>
               )
@@ -134,12 +132,12 @@ export function FeedbackSection() {
 
         <div className="mb-4">
           <p className="text-zinc-500 text-[10px] font-bold uppercase tracking-widest mb-2">Category</p>
-          <div className="flex flex-wrap gap-2">
+          <div className="topic-choices">
             {CATEGORIES.map(c => {
               const Icon = c.icon
               const active = category === c.value
               return (
-                <button key={c.value} onClick={() => setCategory(c.value)}
+                <button key={c.value} aria-pressed={active} onClick={() => setCategory(c.value)}
                   disabled={isLoading}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ring-1 disabled:opacity-50 disabled:cursor-not-allowed ${
                     active ? "ring-2" : "ring-white/5 hover:ring-white/20"
@@ -158,7 +156,7 @@ export function FeedbackSection() {
         </div>
 
         <div className="mb-4">
-          <p className="text-zinc-500 text-[10px] font-bold uppercase tracking-widest mb-2">Message</p>
+          <p className="text-zinc-500 text-[10px] font-bold uppercase tracking-widest mb-2">Message <span className="float-right normal-case tracking-normal">{message.length} characters</span></p>
           <textarea value={message} onChange={e => setMessage(e.target.value)}
             placeholder="Tell us what's on your mind..."
             disabled={isLoading}
@@ -180,7 +178,7 @@ export function FeedbackSection() {
           </div>
         )}
 
-        <div className="flex items-center gap-3">
+        <div className="feedback-submit">
           <button onClick={handleSubmit} disabled={!message.trim() || isLoading}
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider bg-emerald-500 text-zinc-950 hover:bg-emerald-400 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
             {submitted ? <Check className="w-3.5 h-3.5" /> : <Send className="w-3.5 h-3.5" />}
@@ -194,7 +192,7 @@ export function FeedbackSection() {
             )}
             <span className="text-[9px] text-zinc-700 flex items-center gap-1">
               <User className="w-2.5 h-2.5" />
-              Sent as {user?.name || "Anonymous"}
+              Signed in as {user?.name || "Anonymous"}
             </span>
           </div>
         </div>

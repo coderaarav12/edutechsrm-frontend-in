@@ -1,21 +1,19 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { createPortal } from "react-dom"
+import { useEffect, useRef, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { X, Upload, Palette, Check, RotateCcw, Moon, Sparkles, Contrast, Sliders } from "lucide-react"
-import { PRESETS, useTheme, type ThemeMode, type CustomColors } from "@/lib/theme-context"
+import { X, Upload, Palette, Check, RotateCcw,  } from "lucide-react"
+import { BackgroundPicker } from "./background-picker"
+import { useTheme, type CustomColors } from "@/lib/theme-context"
 
 interface ThemePanelProps {
   open: boolean
   onClose: () => void
 }
 
-const MODES: { id: ThemeMode; label: string; icon: typeof Moon; desc: string }[] = [
-  { id: "dark", label: "Dark", icon: Moon, desc: "Cyberpunk" },
-  { id: "poster", label: "Poster", icon: Sparkles, desc: "Swiss Paper" },
-  { id: "black", label: "Black", icon: Contrast, desc: "OLED" },
-  { id: "custom", label: "Custom", icon: Sliders, desc: "Studio" },
-]
+import { AppearanceControls } from "./appearance-controls"
+import { MODES } from "./theme-options"
 
 const COLOR_SLOTS: { key: keyof CustomColors; label: string; desc: string }[] = [
   { key: "pageBg", label: "Background", desc: "Page background" },
@@ -24,8 +22,23 @@ const COLOR_SLOTS: { key: keyof CustomColors; label: string; desc: string }[] = 
   { key: "accent", label: "Accent", desc: "Highlight color" },
 ]
 
+export function ThemeButton() {
+  const [open,setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  function close() {
+    setOpen(false)
+    trigger.current?.focus()
+  }
+  return <>
+    <button type="button" ref={trigger} onClick={()=>setOpen(true)} aria-label="Choose theme" title="Choose theme" aria-haspopup="dialog" className="theme-trigger">
+      <Palette size={17}/><span className="hidden sm:inline">Theme</span>
+    </button>
+    {open && createPortal(<ThemePanel open onClose={close}/>,document.body)}
+  </>
+}
+
 export function ThemePanel({ open, onClose }: ThemePanelProps) {
-  const { theme, setMode, setPreset, setCustomImage, setCustomColors, resetTheme } = useTheme()
+  const { theme, setMode, setCustomImage, setCustomColors, resetTheme } = useTheme()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
 
@@ -54,13 +67,29 @@ export function ThemePanel({ open, onClose }: ThemePanelProps) {
     setCustomColors({ ...theme.customColors, [key]: value })
   }
 
+  useEffect(()=>{
+    if(!open) return
+    const previous=document.body.style.overflow
+    document.body.style.overflow="hidden"
+    const escape=(e:KeyboardEvent)=>{
+      if(e.key==="Escape") onClose()
+      if(e.key!=="Tab") return
+      const controls=document.querySelectorAll<HTMLElement>('[aria-label="Themes"][role=dialog] :is(button,input):not(:disabled):not(.hidden)')
+      const first=controls[0],last=controls[controls.length-1]
+      if(e.shiftKey && document.activeElement===first){e.preventDefault();last?.focus()}
+      if(!e.shiftKey && document.activeElement===last){e.preventDefault();first?.focus()}
+    }
+    document.addEventListener("keydown",escape)
+    return ()=>{document.removeEventListener("keydown",escape);document.body.style.overflow=previous}
+  },[open,onClose])
+
   const isUsingPreset = theme.mode !== "custom" && !theme.customImage
   const isPoster = theme.mode === "poster"
 
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+        <div role="dialog" aria-modal="true" aria-label="Themes" className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -73,7 +102,7 @@ export function ThemePanel({ open, onClose }: ThemePanelProps) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ type: "spring", stiffness: 350, damping: 30 }}
-            className="relative w-full max-w-lg rounded-2xl border overflow-hidden"
+            className="edition-panel flex flex-col max-h-[92dvh] relative w-full max-w-lg rounded-2xl border overflow-hidden"
             style={
               isPoster
                 ? {
@@ -89,7 +118,7 @@ export function ThemePanel({ open, onClose }: ThemePanelProps) {
                   }
             }
           >
-            <div className="flex items-center justify-between px-5 py-4"
+            <div className="shrink-0 flex items-center justify-between px-5 py-4"
               style={{ borderBottom: isPoster ? "2px solid #111111" : "1px solid var(--border-color, rgba(255,255,255,0.05))" }}>
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl flex items-center justify-center"
@@ -105,7 +134,7 @@ export function ThemePanel({ open, onClose }: ThemePanelProps) {
                   <p className="text-[10px]" style={{ color: isPoster ? "#666666" : "var(--text-subtle)" }}>Customize your look</p>
                 </div>
               </div>
-              <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center transition-all"
+              <button autoFocus aria-label="Close themes" onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center transition-all"
                 style={
                   isPoster
                     ? { color: "#111111", background: "#f7f5f0", border: "1.5px solid #111111" }
@@ -115,18 +144,18 @@ export function ThemePanel({ open, onClose }: ThemePanelProps) {
               </button>
             </div>
 
-            <div className="overflow-y-auto" style={{ maxHeight: "75vh" }}>
+            <div className="min-h-0 overflow-y-auto">
               {/* Mode selector */}
               <div className="px-5 pt-5 pb-3">
                 <p className="text-[11px] font-bold uppercase tracking-wider mb-3" style={{ color: isPoster ? "#111111" : "var(--text-subtle)" }}>Mode</p>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                   {MODES.map((m) => {
                     const active = theme.mode === m.id
                     const Icon = m.icon
                     return (
                       <button
                         key={m.id}
-                        onClick={() => setMode(m.id)}
+                        data-choice={m.id} aria-pressed={active} onClick={() => setMode(m.id)}
                         className="flex flex-col items-center gap-1 rounded-xl py-2.5 px-2 transition-all cursor-pointer"
                         style={
                           isPoster
@@ -142,52 +171,17 @@ export function ThemePanel({ open, onClose }: ThemePanelProps) {
                         }
                       >
                         <Icon className="w-4 h-4" style={{ color: isPoster ? (active ? "#ffffff" : "#111111") : (active ? "var(--accent-theme, #34d399)" : "var(--text-subtle)") }} />
-                        <span className="text-[10px] font-bold" style={{ color: isPoster ? (active ? "#ffffff" : "#111111") : (active ? "var(--accent-theme, #34d399)" : "var(--text-muted)") }}>{m.label}</span>
-                        <span className="text-[8px] opacity-60 truncate" style={{ color: isPoster ? (active ? "#ffffff" : "#555555") : "var(--text-subtle)" }}>{m.desc}</span>
+                        <span className="text-[12px] font-bold" style={{ color: isPoster ? (active ? "#ffffff" : "#111111") : (active ? "var(--accent-theme, #34d399)" : "var(--text-muted)") }}>{m.label}</span>
+                        <span className="text-[10px] truncate" style={{ color: isPoster ? (active ? "#ffffff" : "#555555") : "var(--text-subtle)" }}>{m.desc}</span>
                       </button>
                     )
                   })}
                 </div>
               </div>
 
-              {/* Gallery presets */}
+              <div className="px-5 py-3"><AppearanceControls/></div>
               {(theme.mode === "dark" || theme.mode === "poster" || theme.mode === "black") && (
-                <div className="px-5 pb-3">
-                  <div className="flex items-center justify-between mb-3">
-                    <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--text-subtle)" }}>
-                      {theme.mode === "poster" ? "Poster Paper & Cardstock Presets" : "Gallery Backgrounds"}
-                    </p>
-                    <span className="text-[9px] font-mono opacity-60" style={{ color: "var(--text-faint)" }}>
-                      {theme.mode === "poster" ? "Tactile Textures" : "Atmospheric Glows"}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-4 gap-2.5">
-                    {PRESETS.filter(p => p.theme === (theme.mode === "poster" ? "poster" : "dark")).map((preset) => {
-                      const active = theme.presetId === preset.id && !theme.customImage
-                      return (
-                        <button
-                          key={preset.id}
-                          onClick={() => setPreset(preset.id)}
-                          className="group relative rounded-xl overflow-hidden aspect-[4/3] transition-all"
-                          style={{
-                            outline: active ? "2px solid var(--accent-theme, #34d399)" : "1px solid var(--border-color, rgba(255,255,255,0.06))",
-                            outlineOffset: active ? -2 : 0,
-                          }}
-                        >
-                          <div className="absolute inset-0" style={{ background: preset.preview }} />
-                          {active && (
-                            <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-emerald-500 flex items-center justify-center">
-                              <Check className="w-2.5 h-2.5 text-white" />
-                            </div>
-                          )}
-                          <div className="absolute bottom-0 left-0 right-0 p-1.5 bg-gradient-to-t from-black/60 to-transparent">
-                              <p className="text-[8px] font-semibold truncate leading-tight" style={{ color: "var(--text-muted)" }}>{preset.name}</p>
-                          </div>
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
+                  <div className="px-5 pb-3"><BackgroundPicker/></div>
               )}
 
               {/* Custom mode color pickers */}
@@ -223,7 +217,7 @@ export function ThemePanel({ open, onClose }: ThemePanelProps) {
                 <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFile} className="hidden" />
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full flex items-center justify-center gap-3 rounded-xl px-4 py-4 border-2 border-dashed transition-all"
+                  className="upload-background"
                   style={{ borderColor: "var(--border-medium, rgba(255,255,255,0.08))", background: "color-mix(in srgb, var(--element-bg, rgba(255,255,255,0.02)), transparent 50%)" }}
                 >
                   <Upload className="w-5 h-5" style={{ color: "var(--text-subtle)" }} />

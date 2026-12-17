@@ -1,4 +1,4 @@
-export type TabType = "dashboard" | "timetable" | "attendance" | "courses" | "marks" | "exams" | "calendar" | "gradex" | "about" | "planner" | "notes" | "updates" | "feedback" | "settings" | "ai" | "mess" | "finder" | "calculator" | "map"
+export type TabType = "dashboard" | "timetable" | "attendance" | "courses" | "marks" | "exams" | "calendar" | "gradex" | "about" | "planner" | "notes" | "updates" | "course-feedback" | "feedback" | "settings" | "ai" | "mess" | "finder" | "calculator" | "map"
 
 export const VALID_TABS: TabType[] = [
   "dashboard",
@@ -12,6 +12,7 @@ export const VALID_TABS: TabType[] = [
   "planner",
   "notes",
   "updates",
+  "course-feedback",
   "feedback",
   "ai",
   "mess",
@@ -34,6 +35,7 @@ export const TAB_FROM_PATH: Record<string, TabType> = {
   planner: "planner",
   notes: "notes",
   updates: "updates",
+  "course-feedback": "course-feedback",
   feedback: "feedback",
   mess: "mess",
   about: "about",
