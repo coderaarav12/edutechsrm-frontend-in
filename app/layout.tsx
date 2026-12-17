@@ -106,14 +106,12 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/icon-192-v2.png", type: "image/png", sizes: "48x48" },
-      { url: "/icon-192-v2.png", type: "image/png", sizes: "192x192" },
-      { url: "/icon-512-v2.png", type: "image/png", sizes: "512x512" },
-      { url: "/favicon-v2.svg", type: "image/svg+xml" },
-      { url: "/icon-v2.svg", type: "image/svg+xml", sizes: "512x512" },
+      { url: "/edutechsrm-48.png", type: "image/png", sizes: "48x48" },
+      { url: "/edutechsrm-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/edutechsrm-512.png", type: "image/png", sizes: "512x512" },
     ],
-    shortcut: "/icon-192-v2.png",
-    apple: "/apple-icon-v2.png",
+    shortcut: "/edutechsrm-192.png",
+    apple: "/edutechsrm-180.png",
   },
   robots: {
     index: true,
@@ -150,7 +148,7 @@ export default function RootLayout({
         url: "https://edutechsrm.in",
         logo: {
           "@type": "ImageObject",
-          url: "https://edutechsrm.in/icon-512-v2.png",
+          url: "https://edutechsrm.in/edutechsrm-512.png",
           width: 512,
           height: 512,
         },

@@ -59,7 +59,7 @@ export function LandingSplash({ onFinish }: { onFinish: () => void }) {
         >
           <div className="flex flex-col items-center gap-6">
             <img
-              src="https://edutechsrm.in/favicon.svg"
+              src="/edutechsrm-192.png"
               alt="edutechsrm"
               className="w-12 h-12 sm:w-14 sm:h-14"
               style={{ filter: "brightness(1.1)" }}

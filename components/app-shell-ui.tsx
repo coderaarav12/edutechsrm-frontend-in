@@ -108,7 +108,7 @@ export function UpdateOverlay() {
             }
           >
             <img
-              src="/favicon.svg"
+              src="/edutechsrm-192.png"
               alt="edutechsrm"
               className="w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-4"
               style={{ filter: isPoster ? "none" : "brightness(1.1)" }}

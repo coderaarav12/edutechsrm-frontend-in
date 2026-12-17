@@ -33,8 +33,8 @@ html:not([data-admin]) :is(.login-card-container,.header-nav-island){background:
 .login-card-container::before{content:"";position:absolute;inset:0 0 auto;height:7px;color:var(--echo);background:var(--stripe)}
 html:not([data-admin]) .login-card-title{font-size:clamp(22px,3vw,30px);line-height:1.05;letter-spacing:-.045em}
 [data-masthead]{background:color-mix(in srgb,var(--canvas) 91%,transparent)!important;box-shadow:none!important}
-[data-masthead] button:has(>p)::before,.header-brand-wordmark::before{
-  content:"";display:inline-block;width:23px;height:16px;background:var(--stripe);color:var(--signal);vertical-align:middle;margin-right:4px
+[data-masthead] button:has(>p)::before,.header-brand-wordmark::before,.campus-footer .footer-brand::before{
+  content:"";display:inline-block;width:28px;aspect-ratio:1;flex:none;border-radius:7px;background:#2b2b2b url("/edutechsrm-192.png") center/cover;vertical-align:middle;box-shadow:inset 0 0 0 1px #ffffff20
 }
 [data-masthead] button>p{font-size:17px!important;letter-spacing:-.8px!important}
 [data-masthead] button:has(>p)>span{display:none}
@@ -536,7 +536,10 @@ html[data-skin] body .public-menu nav a[aria-current]{background:var(--element-b
 .campus-footer>div{max-width:1280px;margin:auto}
 .campus-footer section{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:32px}
 .campus-footer .footer-brand{font-size:29px;font-weight:850;letter-spacing:-.055em;line-height:1;display:inline-flex;gap:10px;align-items:center}
-.footer-brand:before{content:"";background:var(--stripe);color:var(--signal);height:21px;width:32px}
+.campus-footer .footer-brand::before{width:40px;border-radius:10px}
+.header-brand-wordmark::before{margin-right:7px}
+@media(max-width:370px){.header-brand-wordmark::before,[data-masthead] button:has(>p)::before{width:23px}}
+
 .campus-footer p{max-width:30ch;line-height:1.55;font-size:15px;margin:14px 0;color:var(--text-muted)}
 .campus-footer nav{display:flex;flex-direction:column;align-items:flex-start}
 .campus-footer nav h2{font-size:16px;font-weight:750;letter-spacing:-.035em;margin:0 0 12px}

@@ -86,7 +86,7 @@ export function SupportModal({ isOpen, onClose }: SupportModalProps) {
         currency: orderData.currency ?? "INR",
         name: "EduTechSRM",
         description: "Support EduTechSRM",
-        image: "/icon-192-v2.png",
+        image: "/edutechsrm-192.png",
         order_id: orderData.order_id,
         prefill: { contact: "", email: "" },
         theme: { color: "#34d399" },

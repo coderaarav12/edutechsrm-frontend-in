@@ -1,0 +1,20 @@
+.card{margin:auto;width:min(396px,92vw);max-height:90dvh;overflow:auto;overscroll-behavior:contain;background:var(--surface);color:var(--text-primary);border:1px solid var(--panel-edge);border-radius:var(--card-radius);box-shadow:0 24px 90px #0005}
+.card::backdrop{background:#090911a6;backdrop-filter:blur(7px)}
+.card>div{padding:clamp(16px,5vw,24px);padding-bottom:8px}
+.card header,.card a,.card button{display:flex;align-items:center;gap:10px}
+.card header img{border-radius:11px}
+.card header strong{font-size:19px;letter-spacing:-.05em}
+.card button{cursor:pointer;justify-content:center;min-height:44px}
+.card header button{border-radius:var(--control-radius);margin-left:auto;width:44px;color:var(--text-muted)}
+.card header button:focus-visible{outline:2px solid var(--echo);outline-offset:-4px}
+.card h2{font-weight:800;letter-spacing:-.055em;font-size:clamp(29px,8vw,36px);line-height:1.04;margin:19px 0 10px}
+.card em{font:italic 1.08em Georgia,serif;color:var(--echo);white-space:nowrap}
+.card p{font-size:14px;line-height:1.5;color:var(--text-muted)}
+.card section{position:relative;overflow:hidden;background:linear-gradient(115deg,color-mix(in srgb,var(--echo) 14%,var(--canvas)),var(--canvas));padding:18px 14px;margin:18px 0;border-radius:var(--control-radius)}
+.card section span{font-size:12px;font-weight:700}
+.card section strong{display:block;line-height:1.05;font-size:42px;letter-spacing:-.06em;color:var(--signal);margin-top:6px}
+.card section img{position:absolute;width:40%;right:3%;top:14px;border:3px solid #24242b;border-radius:16px;transform:rotate(7deg);box-shadow:0 5px 18px #0004}
+.card a{min-height:50px;justify-content:center;border-radius:var(--control-radius);color:white!important;background:#09090b;border:1px solid #ffffff30;font-size:15px;font-weight:700}
+.stay{width:100%;font-size:14px;font-weight:600;color:var(--text-secondary);margin-top:4px}
+@media(prefers-reduced-motion:no-preference){.card[open]{animation:enter .26s ease-out both}}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}}

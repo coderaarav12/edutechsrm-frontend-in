@@ -137,7 +137,7 @@ function fmtDate(date: Date) {
 }
 
 function SRMLogo() {
-  return <img src="/apple-icon-v2.png" alt="edutechsrm" style={{ width: 36, height: 36, borderRadius: 12, objectFit: "contain" }} />
+  return <img src="/edutechsrm-180.png" alt="edutechsrm" style={{ width: 36, height: 36, borderRadius: 12, objectFit: "contain" }} />
 }
 
 export function Navbar({ activeTab, setActiveTab, minimised, setMinimised }: NavbarProps) {

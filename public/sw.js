@@ -1,12 +1,11 @@
-const CACHE = "edutechsrm-v3"
+const CACHE = "edutechsrm-v4"
 const STATIC_ASSETS = [
   "/",
   "/manifest.json",
-  "/icon-192-v2.png",
-  "/icon-512-v2.png",
-  "/apple-icon-v2.png",
-  "/favicon-v2.svg",
-  "/icon-v2.svg",
+  "/edutechsrm-48.png",
+  "/edutechsrm-192.png",
+  "/edutechsrm-512.png",
+  "/edutechsrm-180.png",
 ]
 
 self.addEventListener("install", (event) => {

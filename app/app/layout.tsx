@@ -10,7 +10,7 @@ import { Footer } from "@/components/footer"
 import { MaintenanceOverlay } from "@/components/maintenance-overlay"
 import { AppSidebar } from "@/components/app-sidebar"
 import { LoginSyncScreen, UpdateOverlay, DataUnavailableScreen } from "@/components/app-shell-ui"
-import { AndroidAnnouncementModal, useAndroidAnnouncement } from "@/components/android-announcement"
+import { AndroidAnnouncementModal } from "@/components/android-announcement"
 import type { TabType } from "@/lib/app-types"
 import { VALID_TABS } from "@/lib/app-types"
 import { writeCachedPhoto } from "@/lib/photo-cache"
@@ -215,7 +215,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const [minimised, setMinimised] = useState(false)
   const { show: showMidnightBanner, dismiss: dismissMidnightBanner } = useMidnightRefreshWindow()
-  const { show: showAndroidAnnouncement, dismiss: dismissAndroidAnnouncement } = useAndroidAnnouncement()
 
   const hasShownDashboard = useRef(false)
   const [photoReady, setPhotoReady] = useState(false)
@@ -358,7 +357,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <MidnightRefreshBanner show={showMidnightBanner} dismiss={dismissMidnightBanner} />
       <MaintenanceOverlay />
       <UpdateOverlay />
-      <AndroidAnnouncementModal isOpen={showAndroidAnnouncement} onClose={dismissAndroidAnnouncement} />
+      <AndroidAnnouncementModal />
       <div className="min-h-screen relative overflow-hidden flex flex-col selection:bg-emerald-500/30">
         <Navbar activeTab={activeTab} setActiveTab={(tab) => navigate(tab as TabType)} minimised={minimised} setMinimised={setMinimised} />
         <main className="w-full pb-14 pt-2 sm:pb-10 lg:pb-8 lg:px-6 lg:pt-5 flex-1 flex flex-col">
