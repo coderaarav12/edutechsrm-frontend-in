@@ -3,10 +3,11 @@
 import { ArrowUpRight, Check, Layers, RotateCcw } from "lucide-react"
 import { useTheme, DEFAULT_APPEARANCE, type Appearance } from "@/lib/theme-context"
 
-export function AppearanceControls() {
+export function AppearanceControls({ visible = "all" }: { visible?: "all" | "cards" | "details" } = {}) {
   const { theme: { appearance }, setAppearance } = useTheme()
 
   function choices<K extends keyof Appearance>(key: K, label: string, options: [Appearance[K], string][]) {
+    if (visible === "cards" && key !== "cards" || visible === "details" && key === "cards") return null
     return <fieldset>
       <legend>{label}</legend>
       <div>

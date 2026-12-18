@@ -1,5 +1,7 @@
 "use client"
 
+import { performThemeTransition } from "./theme-transition"
+
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react"
 
 const THEME_KEY = "edutechsrm_theme"
@@ -28,18 +30,18 @@ export const PRESETS: PresetBackground[] = [
   { id: "warm-ember", name: "Warm Ember", css: "linear-gradient(180deg, #2e1a0a 0%, #09090b 50%, #09090b 100%)", preview: "#2e1a0a", theme: "dark" },
   { id: "dots", name: "Dots Pattern", css: "url(\"data:image/svg+xml,%3Csvg width='20' height='20' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='2' cy='2' r='1' fill='rgba(255,255,255,0.14)'/%3E%3C/svg%3E\") #09090b", preview: "#09090b", theme: "dark" },
   { id: "grid", name: "Grid Pattern", css: "url(\"data:image/svg+xml,%3Csvg width='40' height='40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M 40 0 L 0 0 0 40' fill='none' stroke='rgba(255,255,255,0.14)' stroke-width='1'/%3E%3C/svg%3E\") #09090b", preview: "#09090b", theme: "dark" },
-  { id: "poster-cardstock", name: "Ivory Cardstock", css: "#f7f5f0", preview: "#f7f5f0", theme: "poster" },
-  { id: "poster-grid", name: "Drafting Grid", css: "linear-gradient(to right, rgba(17, 17, 17, 0.04) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(to bottom, rgba(17, 17, 17, 0.04) 1px, transparent 1px) 0 0 / 24px 24px, #f7f5f0", preview: "#f7f5f0", theme: "poster" },
-  { id: "poster-newsprint", name: "Tactile Newsprint", css: "#f4f1ea", preview: "#f4f1ea", theme: "poster" },
-  { id: "poster-parchment", name: "Warm Parchment", css: "#fbf8f2", preview: "#fbf8f2", theme: "poster" },
-  { id: "poster-dots", name: "Dot Matrix Paper", css: "radial-gradient(circle, rgba(17, 17, 17, 0.08) 1px, transparent 1px) 0 0 / 16px 16px, #f7f5f0", preview: "#f7f5f0", theme: "poster" },
-  { id: "poster-manila", name: "Warm Manila", css: "#f5efe4", preview: "#f5efe4", theme: "poster" },
-  { id: "poster-swiss", name: "Swiss Minimal", css: "#faf8f5", preview: "#faf8f5", theme: "poster" },
-  { id: "poster-architect", name: "Architect Linen", css: "#eeece6", preview: "#eeece6", theme: "poster" },
-  { id: "poster-graph", name: "Graph Paper", css: "linear-gradient(to right, rgba(17, 17, 17, 0.05) 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(to bottom, rgba(17, 17, 17, 0.05) 1px, transparent 1px) 0 0 / 16px 16px, #f7f5f0", preview: "#f7f5f0", theme: "poster" },
+  { id: "poster-cardstock", name: "Cool Mist", css: "#cdd5da", preview: "#cdd5da", theme: "poster" },
+  { id: "poster-grid", name: "Drafting Grid", css: "linear-gradient(to right, rgba(17, 17, 17, 0.04) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(to bottom, rgba(17, 17, 17, 0.04) 1px, transparent 1px) 0 0 / 24px 24px, #cdd5da", preview: "#cdd5da", theme: "poster" },
+  { id: "poster-newsprint", name: "Tactile Newsprint", css: "#c9c3b7", preview: "#c9c3b7", theme: "poster" },
+  { id: "poster-parchment", name: "Warm Parchment", css: "#d8cbb8", preview: "#d8cbb8", theme: "poster" },
+  { id: "poster-dots", name: "Dot Matrix Paper", css: "radial-gradient(circle, rgba(17, 17, 17, 0.08) 1px, transparent 1px) 0 0 / 16px 16px, #cdd5da", preview: "#cdd5da", theme: "poster" },
+  { id: "poster-manila", name: "Warm Manila", css: "#d4c3a7", preview: "#d4c3a7", theme: "poster" },
+  { id: "poster-swiss", name: "Swiss Minimal", css: "#d4d1cb", preview: "#d4d1cb", theme: "poster" },
+  { id: "poster-architect", name: "Architect Linen", css: "#c6c3b7", preview: "#c6c3b7", theme: "poster" },
+  { id: "poster-graph", name: "Graph Paper", css: "linear-gradient(to right, rgba(17, 17, 17, 0.05) 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(to bottom, rgba(17, 17, 17, 0.05) 1px, transparent 1px) 0 0 / 16px 16px, #cdd5da", preview: "#cdd5da", theme: "poster" },
 ]
 
-export type ThemeMode = "dark" | "poster" | "black" | "custom" | "midnight" | "forest" | "bloom"
+export type ThemeMode = "dark" | "poster" | "black" | "custom" | "midnight" | "forest" | "bloom" | "marigold" | "terracotta" | "glacier" | "denim" | "cinnamon" | "moonstone"
 
 export interface CustomColors {
   pageBg: string
@@ -145,12 +147,10 @@ function resolveBackgroundCss(theme: ThemeState): string {
   if (theme.mode === "custom") {
     return "var(--page-bg, #09090b)"
   }
-  if (theme.mode === "poster" && (!theme.presetId || theme.presetId === "default")) {
-    return "#f7f5f0"
-  }
+  if (!theme.presetId || theme.presetId === "default" || theme.presetId === "poster-cardstock") return "var(--canvas)"
   const preset = PRESETS.find((p) => p.id === theme.presetId)
   if (preset) return preset.css
-  return theme.mode === "poster" ? "#f7f5f0" : "#09090b"
+  return "var(--canvas)"
 }
 
 function hexToRgb(hex: string) {
@@ -266,88 +266,25 @@ export function applyThemeGlobally(theme: ThemeState) {
     html.style.setProperty("--filter-active-bg", `${cc.cardBg}80`)
     html.style.setProperty("--input-bg", cc.pageBg)
     html.style.setProperty("--progress-track", cc.pageBg)
-  } else if (theme.mode === "poster") {
-    html.removeAttribute("data-theme")
-    html.setAttribute("data-theme", "poster")
-    body.removeAttribute("data-theme")
-    body.setAttribute("data-theme", "poster")
-    html.setAttribute("data-landing-mode", "poster")
-    body.setAttribute("data-landing-mode", "poster")
-
-    const activePreset = PRESETS.find(p => p.id === theme.presetId)
-    const pageBg = activePreset?.css || "#f7f5f0"
-
-    html.style.setProperty("--page-bg", pageBg)
-    html.style.setProperty("--card-bg", "#ffffff")
-    html.style.setProperty("--card-solid", "#ffffff")
-    html.style.setProperty("--elevated-bg", "#ffffff")
-    html.style.setProperty("--card-bg-hover", "#fcfbfa")
-    html.style.setProperty("--text-primary", "#111111")
-    html.style.setProperty("--text-secondary", "#27272a")
-    html.style.setProperty("--text-muted", "#52525b")
-    html.style.setProperty("--text-subtle", "#71717a")
-    html.style.setProperty("--text-faint", "#a1a1aa")
-    html.style.setProperty("--accent", "#10b981")
-    html.style.setProperty("--accent-bg", "rgba(16, 185, 129, 0.1)")
-    html.style.setProperty("--accent-border", "rgba(16, 185, 129, 0.25)")
-    html.style.setProperty("--border-color", "rgba(17, 17, 17, 0.15)")
-    html.style.setProperty("--border-medium", "#111111")
-    html.style.setProperty("--element-bg", "rgba(17, 17, 17, 0.04)")
-    html.style.setProperty("--element-bg-hover", "rgba(17, 17, 17, 0.08)")
-    html.style.setProperty("--selection-bg", "rgba(16, 185, 129, 0.2)")
-    html.style.setProperty("--selection-color", "#111111")
-    html.style.setProperty("--filter-group-bg", "#ffffff")
-    html.style.setProperty("--filter-active-bg", "#111111")
-    html.style.setProperty("--filter-active-text", "#ffffff")
-    html.style.setProperty("--filter-inactive-text", "#52525b")
-    html.style.setProperty("--input-bg", "#ffffff")
-    html.style.setProperty("--progress-track", "#e5e2da")
-    html.style.setProperty("--color-background", "#f7f5f0")
-    html.style.setProperty("--color-foreground", "#111111")
-
-    // Clean up any previously set zinc scale overrides so Tailwind's native zinc palette stays intact
-    for (const prop of [
-      "--color-zinc-950", "--color-zinc-900", "--color-zinc-800", "--color-zinc-700",
-      "--color-zinc-600", "--color-zinc-500", "--color-zinc-400", "--color-zinc-300",
-      "--color-zinc-200", "--color-zinc-100", "--color-zinc-50",
-    ]) {
-      html.style.removeProperty(prop)
-    }
   } else {
-    // Dark mode (or black)
-    html.removeAttribute("data-theme")
-    html.setAttribute("data-theme", theme.mode)
-    body.removeAttribute("data-theme")
-    body.setAttribute("data-theme", theme.mode)
-    html.setAttribute("data-landing-mode", "night")
-    body.setAttribute("data-landing-mode", "night")
-
-    // Remove ALL custom properties that poster or custom modes may have set
-    for (const prop of ALL_THEME_PROPERTIES) {
-      html.style.removeProperty(prop)
+    for (const node of [html, body]) {
+      node.dataset.theme = theme.mode
+      node.dataset.landingMode = theme.mode === "poster" ? "poster" : "night"
     }
-
-    if (theme.presetId !== "default") {
-      const preset = PRESETS.find(p => p.id === theme.presetId)
-      if (preset) html.style.setProperty("--page-bg", preset.css)
-    } else {
-      html.style.removeProperty("--page-bg")
-    }
+    for (const prop of ALL_THEME_PROPERTIES) html.style.removeProperty(prop)
   }
 
   if (theme.customImage) {
     body.style.background = `url(${JSON.stringify(theme.customImage)}) center / cover fixed`
-  } else if (theme.mode === "poster") {
-    const preset = PRESETS.find(p => p.id === theme.presetId)
-    body.style.background = preset?.css || "#f7f5f0"
-    body.style.backgroundColor = "#f7f5f0"
-  } else if (theme.mode !== "custom" && theme.presetId !== "default") {
-    const preset = PRESETS.find(p => p.id === theme.presetId)
-    body.style.background = preset?.css || ""
   } else {
-    body.style.background = ""
-    body.style.backgroundColor = ""
+    const preset = PRESETS.find(p => p.id === theme.presetId)
+    const usePreset = theme.mode !== "custom" && preset && preset.id !== "default" && preset.id !== "poster-cardstock"
+    body.style.background = usePreset ? preset.css : ""
+    if (usePreset) html.style.setProperty("--page-bg", preset.css)
   }
+
+  const canvas = theme.mode === "custom" ? theme.customColors.pageBg : getComputedStyle(html).getPropertyValue("--canvas").trim()
+  if (canvas) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", canvas)
 }
 
 const ThemeContext = createContext<ThemeContextType | null>(null)
@@ -407,10 +344,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const defaultPreset = mode === "poster" ? "poster-cardstock" : "default"
     const landingMode = mode === "poster" ? "poster" : "night"
     const next: ThemeState = { ...theme, mode, presetId: defaultPreset, customImage: null }
-    sync(next)
-    if (typeof window !== "undefined") {
+    performThemeTransition(() => {
+      sync(next)
       window.dispatchEvent(new CustomEvent("landing-mode-change", { detail: { mode: landingMode, source: "theme-provider" } }))
-    }
+    })
   }, [theme, sync])
 
   const setAppearance = useCallback((appearance: Appearance) => {

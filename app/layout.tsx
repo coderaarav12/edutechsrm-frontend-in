@@ -277,13 +277,13 @@ export default function RootLayout({
                       });
                     }
                     if (parsed.mode === 'light') skin = 'poster';
-                    else if (['poster','dark','black','custom','midnight','forest','bloom'].includes(parsed.mode)) skin = parsed.mode;
+                    else if (['poster','dark','black','custom','midnight','forest','bloom','marigold','terracotta','glacier','denim','cinnamon','moonstone'].includes(parsed.mode)) skin = parsed.mode;
                   }
                 } catch(e) {
                   skin = 'dark';
                 }
                 document.documentElement.dataset.skin = skin;
-                document.documentElement.dataset.theme = skin === 'poster' ? 'poster' : 'dark';
+                document.documentElement.dataset.theme = skin;
                 document.documentElement.dataset.landingMode = skin === 'poster' ? 'poster' : 'night';
               })();
             `,

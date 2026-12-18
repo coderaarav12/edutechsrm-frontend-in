@@ -1,12 +1,10 @@
 "use client"
 
-import { useTheme } from "@/lib/theme-context"
-import { MODES } from "./theme-options"
+import { ThemeModeChoices } from "./theme-panel"
 import { ArrowRight } from "lucide-react"
 import { useEffect, useRef } from "react"
 
 export function ModeSelectionModal({isOpen,onClose}:{isOpen:boolean;onClose:()=>void}) {
-  const {theme,setMode}=useTheme()
   const ref=useRef<HTMLDialogElement>(null)
   useEffect(()=>{
     const dialog=ref.current
@@ -21,15 +19,9 @@ export function ModeSelectionModal({isOpen,onClose}:{isOpen:boolean;onClose:()=>
       <p className="edition-label">EdutechSRM</p>
       <h2 id="choose-mode">Your <em>theme.</em></h2>
       <p>Preview a look. You can change it anytime from the palette in the navbar.</p>
-      <div className="mode-samples">
-        {MODES.filter(m=>m.id!=="custom").map(({id,label,icon:Icon})=>
-          <button key={id} data-choice={id} aria-pressed={theme.mode===id} onClick={()=>setMode(id)}>
-            <Icon size={19}/>{label}
-          </button>
-        )}
-      </div>
+      <ThemeModeChoices includeCustom={false} />
       <div className="session-actions">
-        <button onClick={onClose}>Continue <ArrowRight size={18}/></button>
+        <button data-action="primary" onClick={onClose}>Continue <ArrowRight size={18}/></button>
       </div>
     </div>
   </dialog>

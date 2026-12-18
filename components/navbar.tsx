@@ -61,6 +61,7 @@ type TabType =
   | "map"
 
 interface NavbarProps {
+  guideCategory?: string | null
   activeTab: string
   setActiveTab: (tab: string) => void
   minimised: boolean
@@ -140,11 +141,12 @@ function SRMLogo() {
   return <img src="/edutechsrm-180.png" alt="edutechsrm" style={{ width: 36, height: 36, borderRadius: 12, objectFit: "contain" }} />
 }
 
-export function Navbar({ activeTab, setActiveTab, minimised, setMinimised }: NavbarProps) {
+export function Navbar({ guideCategory, activeTab, setActiveTab, minimised, setMinimised }: NavbarProps) {
   const isPoster = useIsPosterTheme()
   const [isLoginOpen, setIsLoginOpen] = useState(false)
   const [isSignOutOpen, setIsSignOutOpen] = useState(false)
-  const [openCategory, setOpenCategory] = useState<string | null>(null)
+  const [selectedCategory, setOpenCategory] = useState<string | null>(null)
+  const openCategory = guideCategory === undefined ? selectedCategory : guideCategory
   const [showTop, setShowTop] = useState(true)
   const [menuOpen, setMenuOpen] = useState(false)
   const [showSharePopup, setShowSharePopup] = useState(false)
@@ -262,7 +264,7 @@ export function Navbar({ activeTab, setActiveTab, minimised, setMinimised }: Nav
           boxShadow: "0 12px 40px rgba(0,0,0,0.3)",
         }}
       >
-        <div className="mx-auto flex h-[52px] w-full max-w-full items-center px-3 sm:max-w-lg lg:max-w-full lg:px-6 relative">
+        <div className="student-header-row mx-auto flex h-[52px] w-full max-w-full items-center px-3 sm:max-w-lg lg:max-w-full lg:px-6 relative">
 
           {/* ── Left: brand ── */}
           <div className="flex flex-1 justify-start lg:flex-none lg:w-[280px] xl:w-[318px] lg:justify-center">
@@ -279,7 +281,7 @@ export function Navbar({ activeTab, setActiveTab, minimised, setMinimised }: Nav
           </div>
 
           {/* ── Center: class/batch/DO ── */}
-          <div className="flex flex-1 justify-center lg:fixed lg:left-1/2 lg:-translate-x-1/2 lg:w-auto">
+          <div className="student-header-context flex flex-1 justify-center lg:fixed lg:left-1/2 lg:-translate-x-1/2 lg:w-auto">
             {isAuthenticated && user ? (
               <div className="flex items-center gap-1 leading-none">
                 {user.specialization || user.section ? (
@@ -294,7 +296,7 @@ export function Navbar({ activeTab, setActiveTab, minimised, setMinimised }: Nav
                 {todayDO ? (
                   <>
                     <span style={{ color: "var(--text-faint, rgba(255,255,255,0.1))" }}>·</span>
-                    <span className="flex items-center gap-0.5 text-[10px] font-bold" style={{ color: "#34d399" }}>
+                    <span className="flex items-center gap-0.5 text-[10px] font-bold" style={{ color: "var(--signal)" }}>
                       <Hash style={{ width: 7, height: 7 }} />
                       DO {todayDO}
                     </span>
@@ -303,7 +305,7 @@ export function Navbar({ activeTab, setActiveTab, minimised, setMinimised }: Nav
                 {todayHoliday && !todayDO ? (
                   <>
                     <span style={{ color: "var(--text-faint, rgba(255,255,255,0.1))" }}>·</span>
-                    <span className="text-[10px]" style={{ color: "#34d399" }}>Holiday</span>
+                    <span className="text-[10px]" style={{ color: "var(--signal)" }}>Holiday</span>
                   </>
                 ) : null}
               </div>
@@ -313,7 +315,7 @@ export function Navbar({ activeTab, setActiveTab, minimised, setMinimised }: Nav
           </div>
 
           {/* ── Right: theme toggle + settings ── */}
-          <div className="flex flex-1 justify-end items-center gap-1.5">
+          <div className="student-header-actions flex flex-1 justify-end items-center gap-1.5">
 
             <ThemeButton />
             <button
@@ -529,11 +531,11 @@ export function Navbar({ activeTab, setActiveTab, minimised, setMinimised }: Nav
           </motion.section>
         )}
       </AnimatePresence>
-      <nav className="mobile-destinations lg:hidden" aria-label="Student navigation" hidden={!showMobileNav}>
+      <nav className="mobile-destinations lg:hidden" aria-label="Student navigation" hidden={!showMobileNav && guideCategory === undefined}>
         {MOBILE_TABS.map(({key,label,icon:Icon})=>{
           const menu=key!=="home"
           const active=(activeCategory || "home")===key
-          return <button key={key} aria-current={active?"page":undefined}
+          return <button data-guide-tab={key} key={key} aria-current={active?"page":undefined}
             aria-expanded={menu?openCategory===key:undefined}
             onClick={()=>{
               if(menu){setOpenCategory(openCategory===key?null:key);return}

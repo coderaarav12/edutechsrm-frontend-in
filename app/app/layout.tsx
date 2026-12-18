@@ -15,13 +15,14 @@ import type { TabType } from "@/lib/app-types"
 import { VALID_TABS } from "@/lib/app-types"
 import { writeCachedPhoto } from "@/lib/photo-cache"
 
-export const AppContext = createContext<{ minimised: boolean; navigate: (tab: TabType) => void }>({
+export const AppContext = createContext<{ minimised: boolean; navigate: (tab: TabType, query?: URLSearchParams) => void }>({
   minimised: false,
   navigate: () => {},
 })
 
 export const useAppContext = () => useContext(AppContext)
 
+import { WelcomeGuide } from "@/components/welcome-guide"
 import { StudentGreeting } from "@/components/student-greeting"
 import { DashboardSection } from "@/components/dashboard-section"
 import { TimetableSection } from "@/components/timetable-section"
@@ -228,6 +229,23 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     } catch {}
   }, [])
 
+  const [guideOpen, setGuideOpen] = useState(false)
+  const [finishedGuide, setFinishedGuide] = useState(false)
+  const [guideCategory, setGuideCategory] = useState<string | null>(null)
+  const guideKey = "edutechsrm_welcome_v1_" + (user?.username || user?.name || "student")
+  useEffect(() => {
+    if (!isAuthenticated || !user) return
+    try { setGuideOpen(!localStorage.getItem(guideKey)) }
+    catch { setGuideOpen(true) }
+  }, [isAuthenticated, guideKey, Boolean(user)])
+
+  function finishGuide() {
+    try { localStorage.setItem(guideKey, "1") } catch {}
+    setFinishedGuide(true)
+    setGuideCategory(null)
+    setGuideOpen(false)
+  }
+
   const [activeTab, setActiveTab] = useState<TabType>(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search)
@@ -289,11 +307,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     }
   }, [isAuthenticated])
 
-  const navigate = useCallback((tab: TabType) => {
+  const navigate = useCallback((tab: TabType, query?: URLSearchParams) => {
     window.scrollTo({top:0,behavior:"instant"})
     setActiveTab(tab)
     const hash = tab==="about" && ["#custom-class","#od-ml-planner"].includes(location.hash) ? location.hash : ""
-    window.history.pushState({ tab }, "", "/app"+hash)
+    window.history.pushState({ tab }, "", "/app"+(query ? "?" + query.toString() : "")+hash)
   }, [])
 
   useEffect(() => {
@@ -353,13 +371,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <AppContext.Provider value={{ minimised, navigate }}>
       <BackgroundApplier />
-      <StudentGreeting name={user?.name || "Student"} dayOrders={dateToDoMap || {}} />
+      {!guideOpen && !finishedGuide && <StudentGreeting name={user?.name || "Student"} dayOrders={dateToDoMap || {}} />}
       <MidnightRefreshBanner show={showMidnightBanner} dismiss={dismissMidnightBanner} />
       <MaintenanceOverlay />
       <UpdateOverlay />
-      <AndroidAnnouncementModal />
+      {guideOpen ? <WelcomeGuide name={user?.name || "Student"} onCategory={setGuideCategory} onFinish={finishGuide} /> : <AndroidAnnouncementModal />}
       <div className="min-h-screen relative overflow-hidden flex flex-col selection:bg-emerald-500/30">
-        <Navbar activeTab={activeTab} setActiveTab={(tab) => navigate(tab as TabType)} minimised={minimised} setMinimised={setMinimised} />
+        <Navbar guideCategory={guideOpen ? guideCategory : undefined} activeTab={activeTab} setActiveTab={(tab) => navigate(tab as TabType)} minimised={minimised} setMinimised={setMinimised} />
         <main className="w-full pb-14 pt-2 sm:pb-10 lg:pb-8 lg:px-6 lg:pt-5 flex-1 flex flex-col">
           <div className="w-full lg:grid lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[318px_minmax(0,1fr)] lg:gap-6 lg:items-start">
             <AppSidebar activeTab={activeTab} setActiveTab={(tab) => navigate(tab as TabType)} />

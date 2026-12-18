@@ -6,6 +6,7 @@ import { clockLabel, TIME_SLOTS } from "@/lib/today-plan"
 import { classRecord } from "@/lib/class-record"
 import { useAuth } from "@/lib/auth-context"
 import { useStudentPortal } from "@/lib/student-portal-context"
+import { SubjectResourcesLink } from "./subject-resources-link"
 import { FacultyLink } from "./faculty-link"
 import { getCoveredHoursForClass } from "@/lib/custom-planner"
 import styles from "./timetable-week.module.css"
@@ -226,6 +227,7 @@ function ClassRecord({lesson}:{lesson:Lesson}) {
       {!lesson.custom && <FacultyLink name={lesson.faculty}/>}
     </div>
     {!lesson.custom && <>
+      <SubjectResourcesLink name={lesson.name}/>
       <div className={styles.stats}>
         <div><small>Attendance</small><strong>{total?Math.round(100*attended/total)+"%":"Unavailable"}</strong>
           {total>0 && <small>{attended} of {total} attended</small>}</div>

@@ -1,5 +1,7 @@
 "use client"
 
+import { SubjectResourcesLink } from "./subject-resources-link"
+
 import { SyncButton } from "./sync-button"
 import { PageTitle } from "./page-title"
 import { useState, useEffect } from "react"
@@ -222,12 +224,12 @@ export function CoursesSection() {
                 </header>
               )}
               {(isDesktop || isOpen) && (
-                <dl className="course-details">
+                <><dl className="course-details">
                   <div><dt>Credits</dt><dd>{course.credits}</dd></div>
                   <div><dt>Slot</dt><dd>{course.slot || "TBA"}</dd></div>
                   <div><dt>Room</dt><dd>{roomList.join(" / ") || "TBA"}</dd></div>
                   <div><dt><User size={15}/>Faculty</dt><dd>{facultyClean}</dd></div>
-                </dl>
+                </dl><SubjectResourcesLink name={course.name || ""}/></>
               )}
             </motion.div>
           )

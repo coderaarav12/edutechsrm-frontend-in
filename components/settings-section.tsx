@@ -4,7 +4,7 @@ import { PageTitle } from "./page-title"
 import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import {
-  Bot, Check, ChevronDown, ExternalLink, Github, Heart, Megaphone,
+  ChevronDown, ExternalLink, Github, Heart, Megaphone,
   Palette, RotateCcw, Upload, X, MessageSquareText,
 } from "lucide-react"
 import { BackgroundPicker } from "./background-picker"
@@ -16,6 +16,7 @@ import { QrCode } from "./qr-code"
 type TabType = "dashboard" | "timetable" | "attendance" | "courses" | "marks" | "calendar" | "gradex" | "about" | "planner" | "notes" | "updates" | "feedback" | "settings" | "ai"
 
 import { AppearanceControls } from "./appearance-controls"
+import { ThemeModeChoices } from "./theme-panel"
 import { MODES } from "./theme-options"
 
 const COLOR_SLOTS: { key: keyof CustomColors; label: string; desc: string }[] = [
@@ -30,7 +31,7 @@ interface SettingsSectionProps {
 }
 
 export function SettingsSection({ onNavigate }: SettingsSectionProps) {
-  const { theme, setMode, setCustomImage, setCustomColors, resetTheme } = useTheme()
+  const { theme, setCustomImage, setCustomColors, resetTheme } = useTheme()
   const isPoster = useIsPosterTheme()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { isSupportOpen, handleSupportClick, closeSupport } = useSupport()
@@ -87,7 +88,7 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
         <button onClick={() => onNavigate?.("feedback")}
           className={`group relative rounded-2xl border overflow-hidden p-5 transition-all text-left cursor-pointer ${
             isPoster
-              ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] hover:bg-[#f4f1ea] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[2px_2px_0px_#111111]"
+              ? "bg-[var(--surface)] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] hover:bg-[var(--card-bg-hover)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[2px_2px_0px_#111111]"
               : "bg-zinc-900/40 hover:bg-zinc-900/60 border-white/10"
           }`}
           style={{ borderColor: isPoster ? undefined : "rgba(255,255,255,0.08)" }}>
@@ -113,17 +114,17 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
         <motion.div ref={themeRef} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
           className={`rounded-2xl border overflow-hidden ${
             isPoster
-              ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
+              ? "bg-[var(--surface)] border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
               : "surface-card border-white/10"
           }`}
           style={{
-            background: isPoster ? "#ffffff" : "var(--card-bg, rgba(24,24,27,0.4))",
+            background: "var(--card-bg)",
             borderColor: isPoster ? "#111111" : "var(--border-color, rgba(255,255,255,0.08))",
           }}
         >
           <button aria-expanded={themeOpen} onClick={() => setThemeOpen(o => !o)}
             className={`w-full px-5 py-4 flex items-center gap-3 text-left transition-all cursor-pointer ${
-              isPoster ? "hover:bg-[#f4f1ea]" : "hover:bg-zinc-900/30"
+              isPoster ? "hover:bg-[var(--card-bg-hover)]" : "hover:bg-zinc-900/30"
             }`}
             style={{
               borderBottom: themeOpen
@@ -162,60 +163,7 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
                       <p className={`text-[10px] font-bold uppercase tracking-widest ${isPoster ? "text-zinc-700 font-mono" : "text-zinc-500"}`}>Color theme</p>
                       <span className={`text-[10px] font-mono ${isPoster ? "text-zinc-600 font-bold" : "text-zinc-500"}`}>{MODES.length} styles</span>
                     </div>
-                    <div className="mode-grid grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {MODES.map((m) => {
-                        const active = theme.mode === m.id
-                        const Icon = m.icon
-                        return (
-                          <button key={m.id} data-choice={m.id} aria-pressed={active} onClick={() => setMode(m.id)}
-                            className={`flex flex-col items-center justify-center text-center gap-1.5 rounded-xl py-3 px-2 transition-all group relative cursor-pointer ${
-                              isPoster
-                                ? active
-                                  ? "bg-[#111111] text-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111]"
-                                  : "bg-white text-zinc-800 border-2 border-[#111111]/30 hover:border-[#111111]"
-                                : ""
-                            }`}
-                            style={{
-                              background: isPoster ? undefined : active ? "var(--accent-bg, rgba(52,211,153,0.1))" : "var(--element-bg, rgba(255,255,255,0.02))",
-                              border: isPoster ? undefined : active ? "1.5px solid var(--accent-theme, #34d399)" : "1px solid var(--border-color, rgba(255,255,255,0.08))",
-                            }}
-                          >
-                            {m.badge && (
-                              <span className="absolute top-1.5 right-1.5 text-[8px] font-mono font-bold px-1.5 py-0.5 rounded-full"
-                                style={{
-                                  background: isPoster
-                                    ? active ? "#ffffff" : "rgba(17,17,17,0.08)"
-                                    : active ? "var(--accent-theme, #34d399)" : "rgba(255,255,255,0.06)",
-                                  color: isPoster
-                                    ? active ? "#111111" : "#4b5563"
-                                    : active ? (theme.mode === "poster" ? "#ffffff" : "#09090b") : "var(--text-subtle, #71717a)",
-                                }}>
-                                {m.badge}
-                              </span>
-                            )}
-                            <Icon style={{
-                              width: 18,
-                              height: 18,
-                              color: isPoster
-                                ? active ? "#ffffff" : "#111111"
-                                : active ? "var(--accent-theme, #34d399)" : "var(--text-subtle, rgba(255,255,255,0.5))"
-                            }} />
-                            <div>
-                              <p className="text-xs font-bold leading-tight" style={{
-                                color: isPoster
-                                  ? active ? "#ffffff" : "#111111"
-                                  : active ? "var(--accent-theme, #34d399)" : "var(--text-primary, #f4f4f5)"
-                              }}>{m.label}</p>
-                              <p className={`text-[9px] leading-tight mt-0.5 ${
-                                isPoster
-                                  ? active ? "text-zinc-300" : "text-zinc-600"
-                                  : "text-zinc-500"
-                              }`}>{m.desc}</p>
-                            </div>
-                          </button>
-                        )
-                      })}
-                    </div>
+                    <ThemeModeChoices />
                   </div>
 
                   <AppearanceControls/>
@@ -233,7 +181,7 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
                       <div className="space-y-3">
                         {COLOR_SLOTS.map((slot) => (
                           <div key={slot.key} className={`flex items-center gap-3 rounded-xl px-4 py-3 ${
-                            isPoster ? "bg-white border-2 border-[#111111]/30" : ""
+                            isPoster ? "bg-[var(--surface)] border-2 border-[#111111]/30" : ""
                           }`} 
                             style={{
                               background: isPoster ? undefined : "var(--element-bg, rgba(255,255,255,0.02))",
@@ -266,7 +214,7 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
                     <button onClick={() => fileInputRef.current?.click()}
                       className={`w-full flex items-center justify-center gap-3 rounded-xl px-4 py-4 border-2 border-dashed transition-all cursor-pointer ${
                         isPoster
-                          ? "border-[#111111]/30 bg-white hover:border-[#111111] hover:bg-[#f4f1ea]"
+                          ? "border-[#111111]/30 bg-[var(--surface)] hover:border-[#111111] hover:bg-[var(--card-bg-hover)]"
                           : "border-white/10 bg-white/[0.02] hover:border-emerald-500/40"
                       }`}
                       style={{ 
@@ -282,7 +230,7 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
                     {uploadError && <p className="mt-2 text-[11px] font-medium text-red-500">{uploadError}</p>}
                     {theme.customImage && (
                       <div className={`mt-3 flex items-center gap-3 rounded-xl px-4 py-3 ${
-                        isPoster ? "bg-white border-2 border-[#111111]/30" : ""
+                        isPoster ? "bg-[var(--surface)] border-2 border-[#111111]/30" : ""
                       }`} 
                         style={{ background: isPoster ? undefined : "var(--element-bg, rgba(255,255,255,0.02))", border: isPoster ? undefined : "1px solid var(--border-color, rgba(255,255,255,0.08))" }}>
                         <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 border" style={{ borderColor: isPoster ? "#111111" : "var(--border-color, rgba(255,255,255,0.1))" }}>
@@ -323,11 +271,11 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
           className={`rounded-2xl border overflow-hidden ${
             isPoster
-              ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
+              ? "bg-[var(--surface)] border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
               : "border-white/10"
           }`}
           style={{
-            background: isPoster ? "#ffffff" : "rgba(24,24,27,0.4)",
+            background: "var(--card-bg)",
             borderColor: isPoster ? "#111111" : "rgba(255,255,255,0.08)"
           }}
         >
@@ -368,7 +316,7 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
               <a href="https://github.com/coderaarav12" target="_blank" rel="noopener noreferrer"
                 className={`flex items-center gap-1.5 text-[10px] font-bold rounded-lg px-3 py-2 transition-all cursor-pointer ${
                   isPoster
-                    ? "bg-white text-[#111111] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] hover:bg-[#f4f1ea] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+                    ? "bg-[var(--surface)] text-[#111111] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] hover:bg-[var(--card-bg-hover)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
                     : "bg-zinc-900/50 hover:bg-zinc-900/80 text-zinc-400 border border-white/10"
                 }`}>
                 <Github className={`w-3.5 h-3.5 ${isPoster ? "text-[#111111]" : ""}`} />
@@ -391,11 +339,11 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }}
           className={`rounded-2xl border overflow-hidden ${
             isPoster
-              ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
+              ? "bg-[var(--surface)] border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
               : "border-white/10"
           }`}
           style={{
-            background: isPoster ? "#ffffff" : "rgba(24,24,27,0.4)",
+            background: "var(--card-bg)",
             borderColor: isPoster ? "#111111" : "rgba(255,255,255,0.08)"
           }}
         >
@@ -406,7 +354,7 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
           <div className="p-5">
             <div className="flex items-center gap-3 mb-3">
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                isPoster ? "bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111]" : "bg-white/[0.06] border border-white/10"
+                isPoster ? "bg-[var(--surface)] border-2 border-[#111111] shadow-[2px_2px_0px_#111111]" : "bg-white/[0.06] border border-white/10"
               }`}>
                 <Github className={`w-5 h-5 ${isPoster ? "text-[#111111]" : "text-zinc-400"}`} />
               </div>
@@ -434,11 +382,11 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
           className={`rounded-2xl border overflow-hidden ${
             isPoster
-              ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
+              ? "bg-[var(--surface)] border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
               : "border-white/10"
           }`}
           style={{
-            background: isPoster ? "#ffffff" : "rgba(24,24,27,0.4)",
+            background: "var(--card-bg)",
             borderColor: isPoster ? "#111111" : "rgba(255,255,255,0.08)"
           }}
         >
@@ -449,7 +397,7 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
           <div className="p-2 space-y-1">
             <button onClick={() => onNavigate?.("updates")}
               className={`flex items-center gap-3 rounded-xl px-4 py-3 transition-all w-full text-left cursor-pointer ${
-                isPoster ? "hover:bg-[#f4f1ea] text-zinc-800" : "hover:bg-zinc-900/30 text-zinc-400"
+                isPoster ? "hover:bg-[var(--card-bg-hover)] text-zinc-800" : "hover:bg-zinc-900/30 text-zinc-400"
               }`}
             >
               <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
@@ -464,7 +412,7 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
             </button>
             <a href="https://instagram.com/edutechsrm" target="_blank" rel="noopener noreferrer"
               className={`flex items-center gap-3 rounded-xl px-4 py-3 transition-all cursor-pointer ${
-                isPoster ? "hover:bg-[#f4f1ea] text-zinc-800" : "hover:bg-zinc-900/30 text-zinc-400"
+                isPoster ? "hover:bg-[var(--card-bg-hover)] text-zinc-800" : "hover:bg-zinc-900/30 text-zinc-400"
               }`}
             >
               <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
@@ -480,7 +428,7 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
             </a>
             <a href="https://linkedin.com/company/edutechsrm" target="_blank" rel="noopener noreferrer"
               className={`flex items-center gap-3 rounded-xl px-4 py-3 transition-all cursor-pointer ${
-                isPoster ? "hover:bg-[#f4f1ea] text-zinc-800" : "hover:bg-zinc-900/30 text-zinc-400"
+                isPoster ? "hover:bg-[var(--card-bg-hover)] text-zinc-800" : "hover:bg-zinc-900/30 text-zinc-400"
               }`}
             >
               <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
@@ -501,11 +449,11 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22 }}
           className={`rounded-2xl border overflow-hidden ${
             isPoster
-              ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
+              ? "bg-[var(--surface)] border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
               : "border-white/10"
           }`}
           style={{
-            background: isPoster ? "#ffffff" : "rgba(24,24,27,0.4)",
+            background: "var(--card-bg)",
             borderColor: isPoster ? "#111111" : "rgba(255,255,255,0.08)"
           }}
         >
@@ -525,11 +473,11 @@ export function SettingsSection({ onNavigate }: SettingsSectionProps) {
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.26 }}
           className={`rounded-2xl border overflow-hidden ${
             isPoster
-              ? "bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
+              ? "bg-[var(--surface)] border-2 border-[#111111] shadow-[3px_3px_0px_#111111]"
               : "border-white/10"
           }`}
           style={{
-            background: isPoster ? "#ffffff" : "rgba(24,24,27,0.4)",
+            background: "var(--card-bg)",
             borderColor: isPoster ? "#111111" : "rgba(255,255,255,0.08)"
           }}
         >

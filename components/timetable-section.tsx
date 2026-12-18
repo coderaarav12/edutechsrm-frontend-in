@@ -343,7 +343,7 @@ export function TimetableSection({ onNavigate }: { onNavigate?: (tab: TabType) =
     const matches = c.custom ? [] : courses.filter(course=>course.code===c.code)
     const course = matches.find(course=>c.slot && course.slot===c.slot) ?? matches.find(course=>c.type && course.type===c.type) ?? (matches.length===1 ? matches[0] : undefined)
     return {
-      ...c, name:c.name || course?.name || c.code, credits:course?.credits,
+      ...c, name:course?.name || c.name || c.code, credits:course?.credits,
       faculty:c.faculty || course?.faculty, slot:c.slot?.trim() || course?.slot?.trim(), type:c.type || course?.type,
       start:getClassStartMins(c), end:getClassEndMins(c),
     }
