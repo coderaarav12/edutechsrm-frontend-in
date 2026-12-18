@@ -1,9 +1,9 @@
 "use client"
 
-import { BookOpen } from "lucide-react"
-import { ThemeButton } from "@/components/theme-panel"
+import { createPortal } from "react-dom"
+import styles from "./mobile-navigation.module.css"
+import { ThemeButton, ThemePanel } from "@/components/theme-panel"
 import { useState, useEffect, useRef } from "react"
-import gsap from "gsap"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
@@ -14,16 +14,17 @@ import {
   LayoutDashboard,
   Mail,
   MapPin,
-  Moon,
+  Palette,
+  Menu,
+  ArrowUpRight,
+  BookOpen,
   Share2,
   Smartphone,
-  Sparkles,
   Users,
   X,
 } from "lucide-react"
 import { QrCode } from "./qr-code"
 
-import { applyThemeGlobally } from "@/lib/theme-context"
 
 export type LandingMode = "night" | "poster"
 
@@ -111,11 +112,19 @@ export function Header({ onLoginClick, solid, mode, onModeChange }: HeaderProps 
 
   const { isAuthenticated } = useAuth()
   const pathname = usePathname()
-  const [menuOpen, setMenuOpen] = useState(false)
+  const menu = useRef<HTMLDialogElement>(null)
+  const toggle = useRef<HTMLButtonElement>(null)
+  const [mobileTheme, setMobileTheme] = useState(false)
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)")
+    const closeOnResize = () => { if (desktop.matches) menu.current?.close() }
+    desktop.addEventListener("change", closeOnResize)
+    return () => desktop.removeEventListener("change", closeOnResize)
+  }, [])
   const [scrolled, setScrolled] = useState(false)
   const elevated = scrolled || solid
   const [showSharePopup, setShowSharePopup] = useState(false)
-  const headerRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20)
@@ -123,28 +132,8 @@ export function Header({ onLoginClick, solid, mode, onModeChange }: HeaderProps 
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
-  /* GSAP smooth entrance */
-  useEffect(() => {
-    try {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    } catch {
-      /* noop */
-    }
-    if (!headerRef.current) return
-    const ctx = gsap.context(() => {
-      gsap.from(headerRef.current, {
-        y: -60,
-        opacity: 0,
-        duration: 0.8,
-        ease: "expo.out",
-        delay: 0.05,
-      })
-    })
-    return () => ctx.revert()
-  }, [])
-
   const handleLoginClick = () => {
-    setMenuOpen(false)
+    menu.current?.close()
     if (isAuthenticated) {
       window.location.href = "/"
       return
@@ -188,17 +177,9 @@ export function Header({ onLoginClick, solid, mode, onModeChange }: HeaderProps 
           border: 2px solid #111111 !important;
           box-shadow: 2px 2px 0px #111111 !important;
         }
-        [data-theme="poster"] .header-hamburger-btn,
-        [data-landing-mode="poster"] .header-hamburger-btn {
-          background-color: #ffffff !important;
-          border: 2px solid #111111 !important;
-          color: #111111 !important;
-          box-shadow: 2px 2px 0px #111111 !important;
-        }
       `}</style>
       <header
-        ref={headerRef}
-        className={`site-mast fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        className={`site-mast ${styles.mast} fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
           isPoster
             ? elevated
               ? "bg-[#f7f5f0]/95 backdrop-blur-xl border-b-2 border-[#111111] shadow-[0_4px_20px_rgba(0,0,0,0.06)] py-2.5 sm:py-3 px-3 sm:px-8 lg:px-12"
@@ -311,13 +292,16 @@ export function Header({ onLoginClick, solid, mode, onModeChange }: HeaderProps 
               </button>
             </div>
 
-            <ThemeButton />
+            <div className="hidden lg:flex"><ThemeButton /></div>
+            <button className={styles.login} onClick={handleLoginClick}>
+              {isAuthenticated ? "Dashboard" : "Sign in"}
+            </button>
             {/* Primary Login / Dashboard CTA */}
             <motion.button
               whileTap={{ scale: 0.96 }}
               onClick={handleLoginClick}
               style={{ color: isPoster ? "#ffffff" : undefined }}
-              className={`header-login-cta inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-black tracking-wide uppercase transition-all cursor-pointer keep-white shrink-0 ${
+              className={`header-login-cta hidden lg:inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-black tracking-wide uppercase transition-all cursor-pointer keep-white shrink-0 ${
                 isPoster
                   ? "bg-[#111111] text-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] sm:shadow-[3px_3px_0px_#111111] hover:bg-zinc-800 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
                   : "bg-gradient-to-r from-emerald-400 to-teal-400 text-zinc-950 shadow-[0_0_15px_rgba(52,211,153,0.3)] hover:brightness-110 active:scale-95"
@@ -337,225 +321,53 @@ export function Header({ onLoginClick, solid, mode, onModeChange }: HeaderProps 
               )}
             </motion.button>
 
-            {/* Mobile Hamburger Menu Toggle */}
-            <button
-              onClick={() => setMenuOpen(true)}
-              aria-label="Open menu"
-              className={`header-hamburger-btn lg:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center transition-all cursor-pointer shrink-0 ${
-                isPoster
-                  ? "bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] text-[#111111]"
-                  : "bg-white/[0.06] border border-white/10 text-white hover:bg-white/10"
-              }`}
-            >
-              <svg width="16" height="16" className="sm:w-[18px] sm:h-[18px]" viewBox="0 0 20 20" fill="none">
-                <rect x="2" y="5" width="16" height="2" rx="1" fill="currentColor" />
-                <rect x="2" y="9" width="16" height="2" rx="1" fill="currentColor" />
-                <rect x="2" y="13" width="16" height="2" rx="1" fill="currentColor" />
-              </svg>
+            <button type="button" className={styles.toggle} ref={toggle}
+              onClick={() => menu.current?.showModal()} aria-label="Open menu" aria-haspopup="dialog">
+              <Menu size={23} strokeWidth={1.8} />
             </button>
           </div>
         </div>
       </header>
 
-      {/* ── Mobile Bottom-Sheet Navigation Menu ── */}
-      <AnimatePresence>
-        {menuOpen && (
-          <>
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setMenuOpen(false)}
-              className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
-            />
-
-            {/* Bottom Drawer */}
-            <motion.div
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", damping: 28, stiffness: 300 }}
-              className={`edition-menu public-menu fixed left-0 right-0 bottom-0 z-50 max-h-[85vh] rounded-t-3xl p-6 flex flex-col overflow-y-auto ${
-                isPoster
-                  ? "bg-[#f7f5f0] border-t-3 border-[#111111] text-[#111111] shadow-[0_-10px_35px_rgba(0,0,0,0.15)]"
-                  : "bg-zinc-950/95 border-t border-white/10 text-white backdrop-blur-2xl shadow-[0_-20px_60px_rgba(0,0,0,0.8)]"
-              }`}
-            >
-              {/* Drag Pill */}
-              <div
-                className={`w-10 h-1 rounded-full mx-auto mb-4 shrink-0 ${
-                  isPoster ? "bg-black/20" : "bg-white/20"
-                }`}
-              />
-
-              {/* Close Button & Header */}
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h3
-                    className={`text-base font-black font-display leading-none ${
-                      isPoster ? "text-[#111111]" : "text-white"
-                    }`}
-                  >
-                    edutechsrm
-                  </h3>
-                  <p
-                    className={`text-[11px] font-mono mt-0.5 ${
-                      isPoster ? "text-[#111111]/60" : "text-zinc-400"
-                    }`}
-                  >
-                    SRM Academic Companion
-                  </p>
-                </div>
-
-                <button
-                  onClick={() => setMenuOpen(false)}
-                  className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all ${
-                    isPoster
-                      ? "bg-white border-1.5 border-[#111111] text-[#111111]"
-                      : "bg-white/10 text-zinc-300 hover:text-white"
-                  }`}
-                  aria-label="Close menu"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-
-              <div className="flex items-center justify-between mb-4">
-                <span className="edition-label">Appearance</span>
-                <ThemeButton/>
-              </div>
-
-              {/* Navigation Links */}
-              <nav className="flex flex-col gap-2 mb-6">
-                {navLinks.map((link) => {
-                  const Icon = link.icon
-                  const isActive = pathname === link.href || (link.href === "/home" && pathname === "/")
-                  return (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      aria-current={isActive ? "page" : undefined}
-                      onClick={() => setMenuOpen(false)}
-                      className={`flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold transition-all no-underline ${
-                        isActive
-                          ? isPoster
-                            ? "bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] text-[#111111]"
-                            : "bg-emerald-500/15 border border-emerald-500/30 text-emerald-300"
-                          : isPoster
-                            ? "text-[#111111]/80 hover:bg-black/5"
-                            : "text-zinc-300 hover:bg-white/5 hover:text-white"
-                      }`}
-                    >
-                      <div
-                        className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-                          isPoster
-                            ? "bg-black/5 text-[#111111]"
-                            : "bg-white/5 text-emerald-400"
-                        }`}
-                      >
-                        <Icon size={15} />
-                      </div>
-                      <span className="flex-1">{link.label}</span>
-                      {isActive && (
-                        <span
-                          style={{ color: isPoster ? "#ffffff" : undefined }}
-                          className={`text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full keep-white ${
-                            isPoster ? "bg-[#111111] text-white" : "bg-emerald-400/20 text-emerald-300"
-                          }`}
-                        >
-                          Active
-                        </span>
-                      )}
-                    </Link>
-                  )
-                })}
-              </nav>
-
-              {/* Mobile Socials */}
-              <div className="flex gap-2.5 mb-6">
-                <a
-                  href="https://instagram.com/edutechsrm"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`flex-1 py-2.5 rounded-xl flex items-center justify-center gap-2 text-xs font-bold no-underline transition-all ${
-                    isPoster
-                      ? "bg-white border-1.5 border-[#111111] text-[#111111]"
-                      : "bg-pink-500/10 border border-pink-500/25 text-pink-300"
-                  }`}
-                >
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-                  </svg>
-                  <span>Instagram</span>
-                </a>
-
-                <a
-                  href="https://linkedin.com/company/edutechsrm"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`flex-1 py-2.5 rounded-xl flex items-center justify-center gap-2 text-xs font-bold no-underline transition-all ${
-                    isPoster
-                      ? "bg-white border-1.5 border-[#111111] text-[#111111]"
-                      : "bg-sky-500/10 border border-sky-500/25 text-sky-300"
-                  }`}
-                >
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-                    <rect x="2" y="9" width="4" height="12" />
-                    <circle cx="4" cy="4" r="2" />
-                  </svg>
-                  <span>LinkedIn</span>
-                </a>
-              </div>
-
-              {/* Mobile CTA */}
-              <button
-                onClick={handleLoginClick}
-                style={{ color: isPoster ? "#ffffff" : undefined }}
-                className={`w-full py-3.5 rounded-2xl text-sm font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer keep-white ${
-                  isPoster
-                    ? "bg-[#111111] text-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
-                    : "bg-gradient-to-r from-emerald-400 to-teal-400 text-zinc-950 font-black shadow-lg"
-                }`}
-              >
-                {isAuthenticated ? (
-                  <>
-                    <LayoutDashboard size={16} />
-                    <span style={{ color: isPoster ? "#ffffff" : undefined }}>Go to Dashboard</span>
-                  </>
-                ) : (
-                  <>
-                    <span style={{ color: isPoster ? "#ffffff" : undefined }}>Connect SRM Academia</span>
-                    <ArrowRight size={16} />
-                  </>
-                )}
-              </button>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+      <dialog ref={menu} className={styles.menu} aria-label="Site menu"
+        onClick={event => { if (event.target === event.currentTarget) menu.current?.close() }}>
+        <div>
+          <div className={styles.bar}>
+            <h2>Menu</h2>
+            <button type="button" aria-label="Close menu" onClick={() => menu.current?.close()}><X size={22}/></button>
+          </div>
+          <nav aria-label="Explore pages">
+            {navLinks.map(({href, label, icon: Icon}) => {
+              const active = pathname === href || (href === "/home" && pathname === "/")
+              return (
+                <Link key={href} href={href} aria-current={active ? "page" : undefined}
+                  onClick={() => menu.current?.close()}>
+                  <Icon size={19} strokeWidth={1.8}/>
+                  {label}
+                </Link>
+              )
+            })}
+          </nav>
+          <div className={styles.tools}>
+            <button type="button" onClick={() => { menu.current?.close(); setMobileTheme(true) }}>
+              <Palette size={18}/>Theme
+            </button>
+            <a href="https://instagram.com/edutechsrm" target="_blank" rel="noopener noreferrer">
+              Instagram <ArrowUpRight size={14}/>
+            </a>
+            <a href="https://linkedin.com/company/edutechsrm" target="_blank" rel="noopener noreferrer">
+              LinkedIn <ArrowUpRight size={14}/>
+            </a>
+          </div>
+          <button className={styles.enter} onClick={handleLoginClick}>
+            {isAuthenticated ? "Open dashboard" : "Sign in to Academia"} <ArrowRight size={18}/>
+          </button>
+        </div>
+      </dialog>
+      {mobileTheme && createPortal(<ThemePanel open onClose={() => {
+        setMobileTheme(false)
+        toggle.current?.focus()
+      }}/>, document.body)}
 
       {/* ── Share Modal ── */}
       <AnimatePresence>
