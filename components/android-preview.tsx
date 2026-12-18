@@ -58,7 +58,7 @@ export function AndroidPreview({ startAtStudio = false }: { startAtStudio?: bool
   function settle(target: number) {
     focus.stop()
     if (reduced) focus.set(target)
-    else animate(focus, target, { type: "spring", stiffness: 135, damping: 23, mass: 1, restDelta: .001 })
+    else animate(focus, target, { type: "spring", stiffness: 380, damping: 36, restDelta: .001 })
     setCursor(target)
   }
 
@@ -77,9 +77,9 @@ export function AndroidPreview({ startAtStudio = false }: { startAtStudio?: bool
     if (!autoplay || !visible || hovered) return
     const timer = window.setInterval(() => {
       if (document.hidden || drag.current) return
-      animate(focus, cursor + 1, { duration: 1.05, ease: [.4, 0, .15, 1] })
+      animate(focus, cursor + 1, { duration: .48, ease: [.25, .1, .2, 1] })
       setCursor(cursor + 1)
-    }, 4800)
+    }, 2200)
     return () => window.clearInterval(timer)
   }, [autoplay, cursor, focus, hovered, visible])
 

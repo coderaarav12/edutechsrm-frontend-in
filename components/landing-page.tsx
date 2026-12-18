@@ -37,7 +37,7 @@ export function AboutStory() {
               {scenes.map(({screen}, index) => (
                 <motion.img key={screen} src={"/android-preview/" + screen + ".png"} alt=""
                   initial={false} animate={{ opacity: index === active ? 1 : 0, y: index === active ? 0 : 22 }}
-                  transition={{ duration: reduce ? 0 : .32 }} />
+                  transition={{ duration: reduce ? 0 : .18 }} />
               ))}
             </motion.div>
           </div>
